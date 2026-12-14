@@ -63,6 +63,10 @@ button:disabled{opacity:.4;cursor:default}
 .tn .ar{display:inline-block;width:18px;text-align:center;font-size:.7rem;color:var(--ink);cursor:pointer;border-radius:4px}
 .tn .ar:hover{background:var(--line)}
 #fbc p{line-height:1.5}
+.task.cur{background:var(--accbg);outline:2px solid var(--acc);font-weight:600}
+.task.lock{opacity:.5}
+.task.bad{background:var(--bar);border-left:4px solid var(--warn)}
+.hintbox{background:var(--bar);border-left:4px solid var(--warn);padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:.88rem}
 .sum{background:var(--okbg);border:2px solid var(--ok);border-radius:10px;padding:10px;margin-bottom:12px;font-size:.92rem}
 </style>
 </head>
@@ -92,9 +96,11 @@ button:disabled{opacity:.4;cursor:default}
 <div class="side">
 <h2>🎯 Zadaci</h2>
 <div class="win-banner" id="banner">🎉 Bravo! Riješio/la si sve zadatke!</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><b id="score"></b><button class="pri" id="bChk">✔ Provjeri zadatak</button></div>
 <div class="prog"><i id="pg"></i></div>
+<div class="hintbox" id="hintbox" style="display:none"></div>
 <div id="tasks"></div>
-<div class="tip"><b>Savjet:</b> povuci datoteku na mapu = <b>premještanje</b>. Drži <b>Ctrl</b> (ili Alt) dok povlačiš = <b>kopiranje</b>. Povlačiti možeš i na mapu u lijevom stablu ili na put iznad.</div>
+<div class="tip"><b>Bodovanje:</b> zadaci idu redom. Kad misliš da je zadatak gotov, klikni „Provjeri zadatak“. Točno iz prvog pokušaja = 2 boda, nakon hinta = 1 bod. Nakon druge pogreške zadatak se zatvara (0 bodova).<br><br><b>Savjet:</b> povuci datoteku na mapu = <b>premještanje</b>. Drži <b>Ctrl</b> (ili Alt) dok povlačiš = <b>kopiranje</b>. Povlačiti možeš i na mapu u lijevom stablu ili na put iznad.</div>
 </div>
 </div>
 </div>
@@ -106,7 +112,7 @@ button:disabled{opacity:.4;cursor:default}
 let nid=0;
 const F=(n,c=[])=>({id:++nid,name:n,dir:true,ch:c});
 const D=n=>({id:++nid,name:n,dir:false});
-let root,cwd,sel,clip,expanded,done,tg;
+let root,cwd,sel,clip,expanded,done,tg,res,cur;const pend=[];
 function init(){
   nid=0;
   root=F('Moje računalo',[
@@ -116,7 +122,7 @@ function init(){
     F('Preuzimanja',[D('smece.txt'),D('bilješke.txt')])
   ]);
   link(root,null);cwd=root;sel=new Set();clip=null;expanded=new Set([root.id]);
-  done=TASKS.map(()=>false);tg={e:false,c:false};
+  done=TASKS.map(()=>false);tg={e:false,c:false};res=TASKS.map(()=>({st:'open',pts:0,tries:0}));cur=0;pend.length=0;
 }
 function link(n,p){n.parent=p;if(n.dir)n.ch.forEach(c=>link(c,n));}
 function get(path){let n=root;for(const p of path.split('/')){if(!n.dir)return null;n=n.ch.find(c=>c.name===p);if(!n)return null;}return n;}
@@ -147,10 +153,53 @@ const FB=[
  'Izreži + Zalijepi daje isti rezultat kao premještanje povlačenjem: datoteka završi samo na novom mjestu. Povlačenje je brže, a Izreži i Zalijepi korisno je kad je odredišna mapa daleko. Datoteka se stvarno preseli tek kad klikneš Zalijepi! (Kopiraj + Zalijepi = kopiranje.)',
  'Strelica pokraj mape sakriva ili prikazuje njezine podmape u stablu. Time se ništa ne briše ni ne mijenja – mape su i dalje tu, samo ih ne vidiš. To je korisno kad je stablo preveliko i želiš imati pregledniji prikaz.'
 ];
-function showFb(ids){let h='';ids.forEach(i=>{h+='<h3 style="margin:0 0 6px">✅ Zadatak '+(i+1)+' riješen!</h3><p style="margin:0 0 6px"><b>'+TASKS[i].t+'</b></p><p style="margin:0 0 12px">'+FB[i]+'</p>';});
- if(done.every(Boolean))h+='<div class="sum"><b>🎉 Bravo, riješio/la si sve zadatke! Sažetak:</b><br>📋 <b>KOPIRANJE</b> (Ctrl + povlačenje ili Kopiraj + Zalijepi): datoteka je na dva mjesta.<br>✂ <b>PREMJEŠTANJE</b> (povlačenje ili Izreži + Zalijepi): datoteka je samo na novom mjestu.<br>✏ <b>PREIMENOVANJE</b>: mijenja se samo ime.<br>🗑 <b>BRISANJE</b>: datoteke više nema.</div>';
- $('fbc').innerHTML=h;$('fb').style.display='flex';}
+function showFb(ids){let h='';ids.forEach(i=>{h+=hdr(i)+'<p style="margin:0 0 6px"><b>'+TASKS[i].t+'</b></p>'+(res[i].st==='bad'?'<p style="margin:0 0 6px">Evo kako se to radi: '+HNT[i]+' <i>Mi smo to napravili umjesto tebe da možeš nastaviti.</i></p>':'')+'<p style="margin:0 0 12px">'+FB[i]+'</p>';});
+ if(done.every(Boolean))h+='<div class="sum"><b>📚 Zapamti – sažetak:</b><br>📋 <b>KOPIRANJE</b> (Ctrl + povlačenje ili Kopiraj + Zalijepi): datoteka je na dva mjesta.<br>✂ <b>PREMJEŠTANJE</b> (povlačenje ili Izreži + Zalijepi): datoteka je samo na novom mjestu.<br>✏ <b>PREIMENOVANJE</b>: mijenja se samo ime.<br>🗑 <b>BRISANJE</b>: datoteke više nema.</div>';
+ $('fbc').innerHTML=(done.every(Boolean)?resultHtml():'')+h;$('fb').style.display='flex';}
 $('fbok').onclick=()=>{$('fb').style.display='none';};
+const HNT=[
+'Mapa mora nastati UNUTAR mape Dokumenti. Otvori Dokumenti (dvaput klikni), klikni gumb „Nova mapa“ i upiši točno ime Škola.',
+'Datoteka zadaca.docx je u mapi Dokumenti. Povuci je mišem na mapu Škola, ili je označi, klikni Izreži, otvori Škola i klikni Zalijepi.',
+'Otvori mapu Slike i u njoj stvori novu mapu s imenom Ljeto.',
+'Datoteka slika_more.jpg je u mapi Slike. Povuci je na mapu Ljeto. Ovo je premještanje, a ne kopiranje – ne drži Ctrl!',
+'Ovdje treba KOPIRATI: povuci slika_pas.jpg na mapu Dokumenti držeći Ctrl, ili je označi, klikni Kopiraj, otvori Dokumenti i klikni Zalijepi. Original mora ostati u Slikama.',
+'Označi recept.txt u mapi Dokumenti i klikni Preimenuj (ili F2). Upiši kolac.txt – pazi na nastavak .txt.',
+'Otvori mapu Preuzimanja, označi smece.txt i klikni Izbriši (ili tipku Delete).',
+'Sada kopiraš cijelu mapu: označi mapu Ljeto u mapi Slike, kopiraj je (Ctrl + povlačenje ili Kopiraj) i zalijepi u Dokumente. Mapa Ljeto mora ostati i u Slikama.',
+'Otvori mapu Glazba, označi pjesma.mp3, klikni Izreži, otvori mapu Dokumenti i klikni Zalijepi.',
+'Strelica je lijevo od imena mape u lijevom stablu (mapa Slike mora imati podmapu). Klikni je jednom, pa još jednom – treba isprobati i sakrivanje i prikazivanje podmapa.'
+];
+const FIX=[
+()=>mkp('Dokumenti/Škola'),
+()=>{place('Dokumenti/Škola/zadaca.docx');rmv('Dokumenti/zadaca.docx');},
+()=>mkp('Slike/Ljeto'),
+()=>{place('Slike/Ljeto/slika_more.jpg');rmv('Slike/slika_more.jpg');},
+()=>{place('Dokumenti/slika_pas.jpg');place('Slike/slika_pas.jpg');},
+()=>{place('Dokumenti/kolac.txt');rmv('Dokumenti/recept.txt');},
+()=>{mkp('Preuzimanja');rmv('Preuzimanja/smece.txt');},
+()=>{place('Dokumenti/Ljeto/slika_more.jpg');mkp('Slike/Ljeto');},
+()=>{place('Dokumenti/pjesma.mp3');rmv('Glazba/pjesma.mp3');},
+()=>{tg.e=true;tg.c=true;}
+];
+const GR=[[90,'odličan (5)'],[75,'vrlo dobar (4)'],[60,'dobar (3)'],[50,'dovoljan (2)'],[0,'nedovoljan (1)']];
+function mkp(p){let n=root;for(const s of p.split('/')){let c=n.ch.find(x=>x.name===s);if(!c){c=F(s);c.parent=n;n.ch.push(c);}n=c;}return n;}
+function place(p){const a=p.split('/'),nm=a.pop(),d=mkp(a.join('/'));if(!d.ch.some(c=>c.name===nm)){const f=D(nm);f.parent=d;d.ch.push(f);}}
+function rmv(p){const n=get(p);if(n)n.parent.ch=n.parent.ch.filter(c=>c!==n);}
+function bod(p){return p===1?'1 bod':p===2?'2 boda':'0 bodova';}
+function hdr(i){const r=res[i];return '<h3 style="margin:0 0 6px">'+(r.st==='bad'?'❌ Zadatak '+(i+1)+' nije riješen':'✅ Zadatak '+(i+1)+(r.tries?' riješen nakon hinta':' riješen iz prvog pokušaja!'))+' · '+bod(r.pts)+'</h3>';}
+function resultHtml(){const pts=res.reduce((a,r)=>a+r.pts,0),mx=TASKS.length*2,pc=Math.round(pts/mx*100),g=GR.find(x=>pc>=x[0])[1];
+ return '<div class="sum" style="text-align:center"><div style="font-size:2.4rem;font-weight:700">'+pc+'%</div><div>Bodovi: <b>'+pts+' / '+mx+'</b></div><div style="font-size:1.2rem;margin-top:4px">Ocjena: <b>'+g+'</b></div><div style="margin-top:6px;font-size:.85rem">'+res.map(r=>r.st==='ok'?(r.pts===2?'🟢':'🟡'):'🔴').join(' ')+'<br>🟢 iz prvog pokušaja · 🟡 nakon hinta · 🔴 nije riješeno</div></div>';}
+function showMsg(h){$('fbc').innerHTML=h;$('fb').style.display='flex';}
+function updCur(){const pts=res.reduce((a,r)=>a+r.pts,0),fin=cur>=TASKS.length;$('score').textContent='Bodovi: '+pts+' / '+TASKS.length*2;
+ $('bChk').textContent=fin?'📊 Prikaži rezultat':'✔ Provjeri zadatak';
+ const hb=$('hintbox');if(!fin&&res[cur].tries===1){hb.style.display='block';hb.innerHTML='💡 <b>Hint:</b> '+HNT[cur]+'<br><small>Najviše 1 bod. Ako opet pogriješiš, zadatak se zatvara.</small>';}else hb.style.display='none';}
+function provjeri(){if(cur>=TASKS.length)return;const i=cur,r=res[i];
+ if(TASKS[i].ok()){r.st='ok';r.pts=r.tries?1:2;done[i]=true;cur++;pend.push(i);render();return;}
+ r.tries++;
+ if(r.tries>=2){FIX[i]();r.st='bad';r.pts=0;done[i]=true;cur++;pend.push(i);render();return;}
+ say('Još nije točno – pročitaj hint i pokušaj ponovno.',1);render();
+ showMsg('<h3 style="margin:0 0 6px">❌ Još nije točno</h3><p>💡 <b>Hint:</b> '+HNT[i]+'</p><p>Pokušaj ponovno. Sada za ovaj zadatak možeš dobiti najviše <b>1 bod</b> (pola). Ako opet pogriješiš, zadatak se zatvara.</p>');}
+$('bChk').onclick=()=>cur>=TASKS.length?showFb([]):provjeri();
 function icon(n){if(n.dir)return '📁';const e=n.name.split('.').pop().toLowerCase();
  return {jpg:'🖼️',png:'🖼️',mp3:'🎵',docx:'📘',txt:'📝'}[e]||'📄';}
 function path(n){const a=[];while(n){a.unshift(n);n=n.parent;}return a;}
@@ -250,12 +299,12 @@ document.addEventListener('keydown',e=>{if($('ov').style.display==='flex'||$('fb
  if(c&&e.key==='c'){e.preventDefault();doClip('copy');}else if(c&&e.key==='x'){e.preventDefault();doClip('cut');}
  else if(c&&e.key==='v'){e.preventDefault();paste();}else if(e.key==='Delete'){del();}else if(e.key==='F2'){rename();}});
 function checkTasks(){
-  const nw=[];TASKS.forEach((t,i)=>{if(!done[i]&&t.ok()){done[i]=true;nw.push(i);}});
+  const nw=pend.splice(0);
   const box=$('tasks');box.innerHTML='';
-  TASKS.forEach((t,i)=>{const d=document.createElement('div');d.className='task'+(done[i]?' done':'');
-   d.innerHTML='<b>'+(done[i]?'✅':(i+1)+'.')+'</b><span></span>';d.lastChild.textContent=t.t;if(done[i]){d.style.cursor='pointer';d.title='Klikni za objašnjenje';d.onclick=()=>showFb([i]);}box.append(d);});
+  TASKS.forEach((t,i)=>{const d=document.createElement('div');d.className='task'+(done[i]?' done':'')+(res[i].st==='bad'?' bad':'')+(i===cur?' cur':'')+(i>cur?' lock':'');
+   d.innerHTML='<b>'+(res[i].st==='ok'?'✅':res[i].st==='bad'?'❌':i>cur?'🔒':(i+1)+'.')+'</b><span></span>';d.lastChild.textContent=i>cur?'Zadatak '+(i+1)+' (još zaključan)':t.t+(done[i]?' ('+bod(res[i].pts)+')':'');if(done[i]){d.style.cursor='pointer';d.title='Klikni za objašnjenje';d.onclick=()=>showFb([i]);}box.append(d);});
   const n=done.filter(Boolean).length;$('pg').style.width=(n/TASKS.length*100)+'%';
-  $('banner').style.display=n===TASKS.length?'block':'none';
+  $('banner').style.display='none';updCur();
   if(nw.length)showFb(nw);
 }
 init();render();
