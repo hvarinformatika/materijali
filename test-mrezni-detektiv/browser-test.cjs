@@ -25,8 +25,8 @@ const data=await page.evaluate(i=>({pairs:typeof MATCH[i]==='undefined'?0:MATCH[
 if(data.pairs){for(let j=0;j<data.pairs;j++){await click('#ml'+j);await click('#mr'+j);}}
 else await click('button[onclick="practice('+i+','+data.questions[0].c+')"]');
 await click('#unlock');
-if(i===5){for(const [a,b] of [[0,3],[1,4],[2,5],[6,7],[8,9]]){await port('#labsvg',a);await port('#labsvg',b);}await click('#labtest');await page.waitForFunction(()=>s.labTested);}
-if(i===6){await click('button[onclick="wifiTry(\'test\',1)"]');await click('#wifiConfirm');}
+if(i===5){for(const [a,b] of [[0,3],[1,4],[2,5],[6,7],[8,9]]){if(a===0){const p=page.locator('#labsvg g[role="button"]');const x=await p.nth(a).boundingBox(),y=await p.nth(b).boundingBox();await page.mouse.move(x.x+x.width/2,x.y+x.height/2);await page.mouse.down();await page.mouse.move(y.x+y.width/2,y.y+y.height/2,{steps:12});await page.mouse.up();assert.equal(await page.evaluate(()=>s.links.length),1);}else{await port('#labsvg',a);await port('#labsvg',b);}}await click('#labtest');assert.ok(await page.locator('#labsvg animateMotion').count());await page.waitForFunction(()=>s.labTested);}
+if(i===6){for(const v of [1,10,11,20,2]){await page.locator('#btrange').evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));},v);assert.equal(await page.locator('#btmeters').innerText(),v+' m');assert.ok((await page.locator('#btstatus').innerText()).includes(v<=10?'VEZA RADI':'VEZA PREKINUTA'));}await click('button[onclick="wifiTry(\'test\',1)"]');await click('#wifiConfirm');}
 if(i===7)await click('button[onclick="special(\'ip\',1)"]');
 if(i===9){await port('#repairSvg',1);await port('#repairSvg',3);await click('button[onclick="repairTest()"]');await click('#repairNext');await click('button[onclick="repairSet(\'remove\')"]');await port('#repairSvg',6);await click('button[onclick="repairSet(\'wire\')"]');await port('#repairSvg',4);await port('#repairSvg',5);await port('#repairSvg',6);await port('#repairSvg',7);await click('button[onclick="repairTest()"]');}
 for(const [j,q] of data.questions.entries()){
