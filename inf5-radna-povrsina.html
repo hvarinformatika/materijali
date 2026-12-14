@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radna površina – simulacija</title>
+<meta name="claude:search" content="Interaktivna simulacija radne površine računala za učenike 5. razreda (informatika). Učenik pogađa dijelove radne površine (ikone programa, prečaca, datoteka i mapa, programska traka, Start, sat, gumbi prozora) i rješava zadatke s povratnom informacijom; riješeni se prekriže. Izgleda kao pojednostavljeni Windows.">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--text:#1c2434;--muted:#5a6579;--accent:#2563eb;--accent-t:#fff;--border:#d6dde9;--ok:#16a34a;--bad:#dc2626}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141d;--card:#19202f;--text:#e8ecf5;--muted:#9aa5bd;--accent:#6ea0ff;--accent-t:#0b1020;--border:#2b3550;--ok:#4ade80;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#0f141d;--card:#19202f;--text:#e8ecf5;--muted:#9aa5bd;--accent:#6ea0ff;--accent-t:#0b1020;--border:#2b3550;--ok:#4ade80;--bad:#f87171}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:1.6rem;margin:4px 0 2px}
+.sub{margin:0 0 12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tab,.chip{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:.95rem;cursor:pointer;min-height:40px}
+.tab[aria-selected=true]{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
+.muted{color:var(--muted);font-size:.9rem}
+.bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.cur{margin:10px 0;font-size:1.05rem}
+.fb{border-left:4px solid var(--border);background:var(--bg);padding:8px 10px;border-radius:6px;font-size:.92rem;min-height:3.4em}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}.fb.info{border-color:var(--accent)}
+.q{list-style:none;margin:10px 0;padding:0;max-height:210px;overflow:auto;position:relative;font-size:.9rem}
+.q li{padding:4px 6px;border-radius:6px}
+.q li b{display:inline-block;width:1.3em;font-weight:400}
+.q li.cur{background:var(--bg);font-weight:600;margin:0}
+.q li.done{text-decoration:line-through;color:var(--muted)}
+.q li.done b{text-decoration:none;color:var(--ok)}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.stage{position:relative;height:420px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1e5fa8,#2aa8a0 60%,#f0a65a);user-select:none;-webkit-user-select:none}
+.ic{position:absolute;width:78px;text-align:center;color:#fff;font-size:12px;line-height:1.2;padding:4px;border-radius:6px;touch-action:none;cursor:default;text-shadow:0 1px 3px #000;z-index:5}
+.ic .g{font-size:34px;line-height:1.15;position:relative;display:inline-block}
+.ar{position:absolute;left:-3px;bottom:0;width:16px;height:16px;background:#fff;color:#1d4ed8;border-radius:3px;font-size:12px;line-height:16px;font-weight:700;text-shadow:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.ic.sel{background:rgba(255,255,255,.28);outline:1px solid rgba(255,255,255,.75)}
+.ic.hid{display:none}
+.tbar{position:absolute;left:0;right:0;bottom:0;height:42px;background:rgba(18,24,40,.9);display:flex;align-items:center;gap:6px;padding:0 6px;color:#fff;z-index:5000}
+.start{width:38px;height:32px;border:0;border-radius:6px;background:#2563eb;color:#fff;font-size:20px;cursor:pointer}
+.tasks{flex:1;display:flex;gap:4px;overflow:hidden}
+.tbtn{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:4px;padding:5px 8px;font-size:12px;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tbtn.act{background:rgba(255,255,255,.38)}
+.tray{display:flex;gap:8px;align-items:center;font-size:12px}
+#clock{text-align:center;line-height:1.15;font-size:11px;padding:2px 5px;border-radius:4px;cursor:default}
+.sm{position:absolute;left:4px;bottom:46px;width:200px;background:#1e2538;color:#fff;border-radius:8px;padding:6px;display:none;z-index:5001;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#cm{bottom:auto;z-index:5002}
+.smi{padding:8px 10px;border-radius:6px;font-size:14px;cursor:pointer}
+.smi:hover{background:rgba(255,255,255,.18)}
+.sm hr{border:0;border-top:1px solid rgba(255,255,255,.2);margin:4px 0}
+.toast{position:absolute;top:8px;right:8px;max-width:75%;background:rgba(0,0,0,.82);color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6000}
+.win{position:absolute;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden}
+.win.max{left:0!important;top:0!important;width:100%!important;height:calc(100% - 42px)!important;border-radius:0}
+.wt{background:var(--accent);color:var(--accent-t);display:flex;align-items:center;gap:6px;padding:4px 6px;touch-action:none;cursor:move}
+.wt b{flex:1;font-size:13px}
+.wt button{width:30px;height:24px;border:0;border-radius:4px;background:rgba(255,255,255,.28);color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.wt .bx:hover{background:#dc2626;color:#fff}
+.wb{padding:6px 12px 10px;max-height:230px;overflow:auto;font-size:14px}
+.win.max .wb{max-height:none;height:calc(100% - 34px)}
+.wb p{margin:6px 0}
+.wb canvas{width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:4px;touch-action:none;display:block;margin-top:6px}
+.sw{display:flex;gap:6px;margin-top:6px}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
+.rb{margin-left:6px;font:inherit;font-size:12px;cursor:pointer}
+.pulse{outline:3px solid #ffd43b;outline-offset:-3px;animation:pl .8s 4}
+@keyframes pl{50%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>🖥️ Radna površina</h1>
+<p class="sub">Pogodi dijelove radne površine i riješi zadatke mišem.</p>
+<div class="tabs"><button class="tab" id="tL" aria-selected="true">🔍 Upoznaj dijelove</button><button class="tab" id="tP" aria-selected="false">🎯 Vježbaj zadatke</button></div>
+<div class="grid">
+  <div class="stage" id="stage" data-part="desktop">
+    <div class="tbar" id="tb" data-part="taskbar">
+      <button class="start" id="startBtn" data-part="start">⊞</button>
+      <div class="tasks" id="tasks"></div>
+      <div class="tray"><span data-part="tray">🔊 📶</span><div id="clock" data-part="clock"><div id="ct"></div><div id="cd"></div></div></div>
+    </div>
+    <div class="sm" id="sm" data-part="startmenu"></div>
+    <div class="sm" id="cm"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <aside class="panel">
+    <div class="muted" id="tn"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="cur" id="cur"></div>
+    <div class="fb" id="fb"></div>
+    <ul class="q" id="q"></ul>
+    <div class="btns"><button class="chip" id="hint">💡 Pomoć</button><button class="chip" id="rst">↺ Ispočetka</button></div>
+  </aside>
+</div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const st=$('#stage'),sm=$('#sm'),cm=$('#cm'),tasks=$('#tasks');
+const TP={folder:'ifolder',prog:'iprog',short:'ishort',data:'idata'};
+const A={pc:{n:'Ovo računalo',g:'💻',t:'folder'},docs:{n:'Dokumenti',g:'📁',t:'folder'},pics:{n:'Slike',g:'🖼️',t:'folder'},paint:{n:'Crtež.exe',g:'🎨',t:'prog'},zad:{n:'Zadaća.docx',g:'📄',t:'data'},slika:{n:'More.jpg',g:'🌅',t:'data'},web:{n:'Preglednik – prečac',g:'🌐',t:'short'},trash:{n:'Koš za smeće',g:'🗑️'}};
+const DEF={pc:[8,8],docs:[8,92],pics:[8,176],paint:[8,260],zad:[92,8],slika:[92,92],web:[92,176]};
+const BODY={
+docs:'<p>📄 Pisani rad.docx</p><p>📊 Ocjene.xlsx</p><p>📁 Projekti</p>',
+pics:'<p>🌅 Zalazak.jpg</p><p>🏝️ Hvar.jpg</p><p>👫 Prijatelji.png</p>',
+pc:'<p>💾 Lokalni disk (C:)</p><p>🔌 USB memorija (D:)</p><p>💿 DVD uređaj (E:)</p>',
+web:'<p><b>🌐 Preglednik</b></p><p>Ovdje bi se otvorila web-stranica.</p>',
+zad:'<p><b>Moja zadaća</b></p><p>Danas sam naučio/la kako izgleda radna površina računala.</p>',
+slika:'<p style="font-size:60px;margin:0">🌅</p><p>More.jpg</p>'};
+const SV={
+min:'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 9h8" stroke="currentColor" stroke-width="1.6"/></svg>',
+max:'<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+rest:'<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="3.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 3.5v-2h7v7h-2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+x:'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6"/></svg>'};
+let wins={},trashed=[],z=10,mode='learn',nf=0,lastTap={},ti=0,gi=0,ft=[],qt=0;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2800)}
+function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),3400)}
+function hideMenus(){sm.style.display=cm.style.display='none'}
+function fb(c,h){const e=$('#fb');e.className='fb '+c;e.innerHTML=h}
+
+/* ---------- ikone ---------- */
+function mk(id,x,y){const a=A[id],d=document.createElement('div');d.className='ic';d.dataset.id=id;d.dataset.part=id==='trash'?'trash':TP[a.t];d.style.left=x+'px';d.style.top=y+'px';d.innerHTML='<div class="g">'+a.g+(a.t==='short'?'<span class="ar">↗</span>':'')+'</div><br>'+a.n;st.append(d);return d}
+function init(){$$('.ic').forEach(e=>e.remove());for(const k in DEF)mk(k,DEF[k][0],DEF[k][1]);mk('trash',st.clientWidth-86,st.clientHeight-130)}
+
+st.addEventListener('pointerdown',e=>{
+  if(mode==='learn')return;
+  const ic=e.target.closest('.ic');
+  if(!ic||e.button)return;
+  const id=ic.dataset.id;
+  $$('.ic').forEach(x=>x.classList.remove('sel'));ic.classList.add('sel');emit('sel:'+id);
+  const sx=e.clientX,sy=e.clientY,ox=ic.offsetLeft,oy=ic.offsetTop;let mv=0;
+  ic.setPointerCapture(e.pointerId);
+  const tr=$('.ic[data-id=trash]');
+  const over=()=>{const a=ic.getBoundingClientRect(),b=tr.getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2;return id!=='trash'&&cx>b.left&&cx<b.right&&cy>b.top&&cy<b.bottom};
+  const m=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!mv&&Math.hypot(dx,dy)<5)return;mv=1;
+    ic.style.left=Math.max(0,Math.min(st.clientWidth-78,ox+dx))+'px';
+    ic.style.top=Math.max(0,Math.min(st.clientHeight-118,oy+dy))+'px';
+    tr.classList.toggle('sel',over())};
+  const u=()=>{
+    ic.removeEventListener('pointermove',m);ic.removeEventListener('pointerup',u);ic.removeEventListener('pointercancel',u);
+    if(mv){if(over()){tr.classList.remove('sel');ic.classList.add('hid');ic.classList.remove('sel');trashed.push(id);renderTrash();toast('🗑️ '+A[id].n+' je u košu. Iz koša ga možeš vratiti.');emit('trash:'+id)}}
+    else{const t=Date.now();if(t-(lastTap[id]||0)<450){lastTap[id]=0;openApp(id)}else lastTap[id]=t}
+  };
+  ic.addEventListener('pointermove',m);ic.addEventListener('pointerup',u);ic.addEventListener('pointercancel',u);
+});
+st.addEventListener('pointerdown',e=>{
+  if(mode==='learn')return;
+  if(!e.target.closest('#sm,#cm,#startBtn'))hideMenus();
+  if(!e.target.closest('.ic'))$$('.ic').forEach(x=>x.classList.remove('sel'));
+});
+
+/* ---------- Start i desni klik ---------- */
+sm.innerHTML=['docs','pics','paint','pc'].map(k=>'<div class="smi" data-id="'+k+'">'+A[k].g+' '+A[k].n.replace('.exe','')+'</div>').join('')+'<hr><div class="smi" data-off="1">⏻ Isključi</div>';
+sm.onclick=e=>{const i=e.target.closest('.smi');if(!i)return;hideMenus();if(i.dataset.off)toast('Računalo isključujemo pravilno: Start → Isključi.');else openApp(i.dataset.id)};
+$('#startBtn').onclick=()=>{cm.style.display='none';const o=sm.style.display==='block';sm.style.display=o?'none':'block';if(!o)emit('start')};
+cm.innerHTML='<div class="smi" data-a="r">🔄 Osvježi</div><div class="smi" data-a="n">📁 Nova mapa</div><div class="smi" data-a="s">⚙️ Postavke zaslona</div>';
+function showCtx(x,y){hideMenus();const r=st.getBoundingClientRect();cm.style.left=Math.max(0,Math.min(x-r.left,st.clientWidth-205))+'px';cm.style.top=Math.max(0,Math.min(y-r.top,st.clientHeight-160))+'px';cm.style.display='block';emit('ctx')}
+st.addEventListener('contextmenu',e=>{e.preventDefault();if(mode==='practice'&&e.target===st)showCtx(e.clientX,e.clientY)});
+let lp;
+st.addEventListener('pointerdown',e=>{if(mode==='practice'&&e.pointerType==='touch'&&e.target===st)lp=setTimeout(()=>showCtx(e.clientX,e.clientY),650)});
+['pointerup','pointercancel'].forEach(t=>st.addEventListener(t,()=>clearTimeout(lp)));
+cm.onclick=e=>{const i=e.target.closest('.smi');if(!i)return;hideMenus();const a=i.dataset.a;
+  if(a==='r')toast('Radna površina je osvježena.');
+  else if(a==='n'){nf++;const id='nf'+nf;A[id]={n:'Nova mapa'+(nf>1?' ('+nf+')':''),g:'📁',t:'folder'};BODY[id]='<p>Mapa je prazna.</p>';mk(id,176+((nf-1)%3)*80,8);toast('Napravljena je nova mapa.')}
+  else toast('Ovdje bi se mijenjala pozadina i veličina ikona.')};
+
+/* ---------- prozori ---------- */
+function foc(id){z++;wins[id].el.style.zIndex=z;$$('.tbtn').forEach(x=>x.classList.remove('act'));wins[id].b.classList.add('act')}
+function closeW(id){
+  wins[id].el.remove();wins[id].b.remove();delete wins[id];emit('close');
+  if(!Object.keys(wins).length){emit('allclosed');
+    if(mode==='practice'&&T[ti]&&T[ti][4]){fb('info','Prozor sam opet otvaram da možeš nastaviti.');setTimeout(()=>{qt=1;openApp('docs');qt=0},600)}}
+}
+function openApp(id){
+  emit('open:'+id);
+  let w=wins[id];
+  if(w){w.el.style.display='';foc(id);return}
+  const a=A[id],el=document.createElement('div'),n=Object.keys(wins).length,wide=st.clientWidth>520;
+  el.className='win';el.dataset.part='window';
+  el.style.cssText='left:'+(wide?190+n*20:30+n*16)+'px;top:'+(wide?16+n*24:110+n*20)+'px;width:'+Math.min(320,st.clientWidth-(wide?200:40))+'px';
+  el.innerHTML='<div class="wt" data-part="titlebar"><span>'+a.g+'</span><b>'+a.n+'</b><button class="bmin" data-part="bmin">'+SV.min+'</button><button class="bmax" data-part="bmax">'+SV.max+'</button><button class="bx" data-part="bx">'+SV.x+'</button></div><div class="wb"></div>';
+  st.append(el);
+  const b=document.createElement('button');b.className='tbtn';b.dataset.part='taskbar';b.textContent=a.g+' '+a.n;tasks.append(b);
+  wins[id]={el,b};
+  const wb=el.querySelector('.wb');
+  if(id==='paint')paint(wb);else if(id==='trash')renderTrash();else wb.innerHTML=BODY[id]||'';
+  el.addEventListener('pointerdown',()=>{if(wins[id])foc(id)});
+  el.querySelector('.wt').addEventListener('pointerdown',e=>{
+    if(mode==='learn'||e.target.closest('button')||e.button)return;
+    const t=e.currentTarget,sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;
+    t.setPointerCapture(e.pointerId);
+    const m=ev=>{el.style.left=Math.max(0,Math.min(st.clientWidth-60,ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(st.clientHeight-84,ev.clientY-sy))+'px'};
+    const u=()=>{t.removeEventListener('pointermove',m);t.removeEventListener('pointerup',u)};
+    t.addEventListener('pointermove',m);t.addEventListener('pointerup',u);
+  });
+  const bm=el.querySelector('.bmax');
+  el.querySelector('.bx').onclick=()=>closeW(id);
+  el.querySelector('.bmin').onclick=()=>{el.style.display='none';emit('min')};
+  bm.onclick=()=>{const m=el.classList.toggle('max');bm.innerHTML=m?SV.rest:SV.max;emit(m?'max':'rest')};
+  b.onclick=()=>{if(el.style.display==='none'){el.style.display='';foc(id);emit('tbrest')}else if(+el.style.zIndex===z)el.style.display='none';else foc(id)};
+  foc(id);
+}
+function paint(wb){
+  wb.innerHTML='<canvas width="300" height="160"></canvas><div class="sw"></div>';
+  const c=wb.firstChild,x=c.getContext('2d');let col='#e11d48',d=0;
+  ['#e11d48','#2563eb','#16a34a','#f59e0b','#111827'].forEach(k=>{const s=document.createElement('button');s.style.background=k;s.onclick=()=>col=k;wb.lastChild.append(s)});
+  const P=(e,s)=>{const r=c.getBoundingClientRect(),X=(e.clientX-r.left)*c.width/r.width,Y=(e.clientY-r.top)*c.height/r.height;x.lineWidth=4;x.lineCap='round';x.strokeStyle=col;if(s){x.beginPath();x.moveTo(X,Y)}x.lineTo(X,Y);x.stroke();emit('draw')};
+  c.onpointerdown=e=>{d=1;c.setPointerCapture(e.pointerId);P(e,1)};
+  c.onpointermove=e=>{if(d)P(e)};
+  c.onpointerup=c.onpointercancel=()=>{d=0};
+}
+function renderTrash(){
+  const w=wins.trash;if(!w)return;
+  const wb=w.el.querySelector('.wb');
+  wb.innerHTML=trashed.length?trashed.map(k=>'<p>'+A[k].g+' '+A[k].n+' <button class="rb" data-r="'+k+'">Vrati</button></p>').join(''):'<p>Koš je prazan.</p>';
+  wb.onclick=e=>{const k=e.target.dataset.r;if(k){$('.ic[data-id='+k+']').classList.remove('hid');trashed=trashed.filter(x=>x!==k);renderTrash();emit('restore:'+k)}};
+}
+
+/* ---------- sat ---------- */
+function tick(){const d=new Date();$('#ct').textContent=d.toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'});$('#cd').textContent=d.toLocaleDateString('hr-HR')}
+tick();setInterval(tick,15000);
+$('#clock').onclick=()=>{toast('📅 Danas je '+new Date().toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.');emit('clock')};
+
+/* ---------- opisi dijelova ---------- */
+const P={
+desktop:['Radna površina','Glavno radno područje računala. Na njoj su ikone, a na dnu programska traka. Pozadinsku sliku možemo mijenjati.'],
+ifolder:['Ikona mape','Mapa je „kutija” za datoteke. Dvoklikom je otvaramo i vidimo što je unutra.'],
+iprog:['Ikona programske datoteke','Programska datoteka pokreće program (npr. Crtež.exe). Dvoklikom pokrećemo program.'],
+ishort:['Ikona prečaca','Prečac je brzi put do programa ili datoteke. Prepoznaš ga po maloj strelici na ikoni. Ako obrišeš prečac, program ostaje na računalu.'],
+idata:['Ikona podatkovne datoteke','Podatkovna datoteka čuva podatke, npr. tekst ili sliku. Otvara se u nekom programu. Ime joj završava nastavkom (.docx, .jpg).'],
+trash:['Koš za smeće','Ovdje završavaju obrisane datoteke. Dok koš ne isprazniš, možeš ih vratiti.'],
+taskbar:['Programska traka','Traka na dnu zaslona. Pokazuje koji su programi i prozori otvoreni.'],
+start:['Gumb Start','Otvara izbornik Start iz kojeg pokrećemo programe i pravilno isključujemo računalo.'],
+startmenu:['Izbornik Start','Popis programa i mapa. Klikni naziv i otvorit će se prozor. Ovdje je i gumb Isključi.'],
+tray:['Područje obavijesti','Male ikone uz sat, npr. zvuk i mreža (Wi-Fi). Pokazuju stanje računala.'],
+clock:['Sat i datum','Pokazuje točno vrijeme i današnji datum.'],
+window:['Prozor','Pravokutno područje u kojem radi program ili se vidi sadržaj mape.'],
+titlebar:['Naslovna traka prozora','Gornja traka s nazivom prozora. Povlačenjem nje pomičeš prozor.'],
+bmin:['Gumb – (minimiziraj)','Smanjuje prozor na programsku traku. Prozor se ne zatvara i program i dalje radi. Vratiš ga klikom na njegov gumb na programskoj traci.'],
+bmax:['Gumb □ (maksimiziraj)','Povećava prozor na cijeli zaslon. Kad je prozor povećan, gumb dobiva dva kvadratića i njime prozor vraćaš na prijašnju veličinu.'],
+bx:['Gumb ✕ (zatvori)','Zatvara prozor i program.']};
+const G=[['desktop','Radna površina (pozadina)'],['ifolder','Ikona mape'],['iprog','Ikona programske datoteke'],['ishort','Ikona prečaca'],['idata','Ikona podatkovne datoteke'],['trash','Koš za smeće'],['taskbar','Programska traka'],['start','Gumb Start'],['startmenu','Izbornik Start (otvorio se sam)'],['tray','Područje obavijesti'],['clock','Sat i datum'],['window','Prozor (njegov sadržaj)'],['titlebar','Naslovna traka prozora'],['bmin','Gumb za smanjivanje prozora na traku'],['bmax','Gumb za povećavanje prozora'],['bx','Gumb za zatvaranje prozora']];
+
+/* ---------- zadaci ---------- */
+const T=[
+['Jednom klikni na ikonu Dokumenti.','sel:docs','.ic[data-id=docs]','Jedan klik ikonu samo označi (osvijetli).'],
+['Dvaput brzo klikni na ikonu Dokumenti.','open:docs','.ic[data-id=docs]','Dvoklik otvara mapu, program ili datoteku. Mapa se otvorila u prozoru.'],
+['Povećaj prozor gumbom □ (jedan kvadratić).','max','.win .bmax','Gumb □ povećava prozor na cijeli zaslon.',1],
+['Vrati prozor na prijašnju veličinu gumbom s dva kvadratića.','rest','.win .bmax','Kad je prozor povećan, gumb dobije dva kvadratića i vraća prozor na prijašnju veličinu.',1],
+['Smanji prozor na programsku traku gumbom –.','min','.win .bmin','Gumb – sakriva prozor na programsku traku. Prozor nije zatvoren, program i dalje radi.',1],
+['Vrati prozor klikom na njegov gumb na programskoj traci.','tbrest','.tbtn','Gumb na programskoj traci vraća sakriveni prozor.',1],
+['Zatvori prozor gumbom ✕.','close','.win .bx','Gumb ✕ zatvara prozor i program.'],
+['Dvaput klikni na prečac Preglednik (ikona sa strelicom).','open:web','.ic[data-id=web]','Prečac je samo brzi put do programa. Strelica na ikoni pokazuje da je to prečac, a ne sam program.'],
+['Dvaput klikni na datoteku Zadaća.docx.','open:zad','.ic[data-id=zad]','Podatkovna datoteka čuva podatke (ovdje tekst) i otvara se u programu.'],
+['Zatvori sve otvorene prozore.','allclosed','.win .bx','Svaki otvoreni prozor troši računalo, pa ih zatvaramo kad ih ne trebamo.'],
+['Klikni gumb Start u donjem lijevom kutu.','start','#startBtn','Gumb Start otvara izbornik Start s popisom programa.'],
+['U izborniku Start klikni na Crtež.','open:paint','#sm .smi[data-id=paint]','Programe možemo pokrenuti iz izbornika Start. Crtež je program za crtanje.'],
+['Nacrtaj nešto mišem (ili prstom) u prozoru Crtež.','draw','.win canvas','Program radi ono za što je napravljen, a Crtež služi za crtanje.'],
+['Zatvori prozor Crtež.','allclosed','.win .bx','Zatvaranjem prozora zatvara se i program.'],
+['Desnom tipkom miša klikni prazno mjesto na radnoj površini. (Na mobitelu: drži prst na praznom mjestu.)','ctx','#stage','Desni klik otvara izbornik s dodatnim mogućnostima, npr. Nova mapa.'],
+['Povuci datoteku More.jpg u Koš za smeće.','trash:slika','.ic[data-id=slika]','Obrisane datoteke idu u koš. Nisu odmah izgubljene.'],
+['Dvaput klikni Koš za smeće, pa uz More.jpg klikni Vrati.','restore:slika','.rb,.ic[data-id=trash]','Dok koš nije ispražnjen, datoteku možeš vratiti.'],
+['Klikni na sat u donjem desnom kutu.','clock','#clock','Sat pokazuje vrijeme i datum.']];
+const DS={close:'zatvorio/la si prozor',start:'otvorio/la si izbornik Start',ctx:'otvorio/la si izbornik desnim klikom',min:'smanjio/la si prozor na traku',max:'povećao/la si prozor',rest:'vratio/la si prozor na prijašnju veličinu',tbrest:'vratio/la si sakriveni prozor',clock:'kliknuo/la si na sat'};
+function dsc(ev){return DS[ev]||(ev.startsWith('open:')?'otvorio/la si „'+A[ev.slice(5)].n+'”':ev.startsWith('trash:')?'bacio/la si ikonu u koš':ev.startsWith('restore:')?'vratio/la si datoteku iz koša':null)}
+function emit(ev){
+  if(qt||mode!=='practice'||ti>=T.length)return;
+  if(ev===T[ti][1]){const t=T[ti];ti++;rq();fb('ok','<b>✔ Točno!</b> '+t[3]+(ti>=T.length?'<br>🎉 Riješio/la si sve zadatke!':''))}
+  else{const d=dsc(ev);if(d&&!(ev==='close'&&T[ti][1]==='allclosed'))fb('info','ℹ️ '+d[0].toUpperCase()+d.slice(1)+', ali sada treba: <b>'+T[ti][0]+'</b>')}
+}
+
+/* ---------- pogađanje dijelova ---------- */
+st.addEventListener('click',e=>{
+  if(mode!=='learn')return;
+  e.stopPropagation();e.preventDefault();
+  if(gi>=G.length)return;
+  const p=e.target.closest('[data-part]'),k=p?p.dataset.part:'desktop',g=G[gi];
+  if(k===g[0]){fb('ok','<b>✔ Točno! '+P[k][0]+'.</b> '+P[k][1]);gi++;rq();prep();
+    if(gi>=G.length)fb('ok','<b>🎉 Bravo!</b> Iz prvog pokušaja pogodio/la si '+ft.filter(Boolean).length+' od '+G.length+' dijelova. Sad probaj „Vježbaj zadatke”.')}
+  else{ft[gi]=false;fb('bad','<b>✖ Nije to.</b> Kliknuo/la si na: <b>'+P[k][0]+'</b>. '+P[k][1]+'<br>Traži: <b>'+g[1]+'</b>.')}
+},true);
+function prep(){
+  const k=G[gi]&&G[gi][0],nw=['window','titlebar','bmin','bmax','bx'].includes(k);
+  if(nw&&!wins.docs)openApp('docs');
+  if(!nw&&wins.docs)closeW('docs');
+  sm.style.display=k==='startmenu'?'block':'none';
+}
+
+/* ---------- popis i način rada ---------- */
+function rq(){
+  const lg=mode==='learn',L=lg?G.map(x=>'Pronađi: '+x[1]):T.map(x=>x[0]),i=lg?gi:ti,n=L.length;
+  $('#q').innerHTML=L.map((t,j)=>'<li class="'+(j<i?'done':j===i?'cur':'')+'"><b>'+(j<i?'✔':j===i?'▶':'○')+'</b>'+t+'</li>').join('');
+  const c=$('#q .cur');if(c)$('#q').scrollTop=c.offsetTop-70;
+  $('#bar').style.width=(i/n*100)+'%';
+  $('#tn').textContent=i>=n?'Gotovo!':(lg?'Dio ':'Zadatak ')+(i+1)+' od '+n;
+  $('#cur').innerHTML=i>=n?'🎉 <b>Bravo!</b>':(lg?'Klikni na: <b>'+G[i][1]+'</b>':'<b>'+T[i][0]+'</b>');
+  $('#hint').hidden=i>=n;
+}
+function reset(){
+  Object.keys(wins).forEach(k=>{wins[k].el.remove();wins[k].b.remove()});
+  wins={};trashed=[];nf=0;for(const k in A)if(k.startsWith('nf')){delete A[k];delete BODY[k]}
+  hideMenus();init();
+}
+function start(){
+  reset();
+  if(mode==='learn'){gi=0;ft=G.map(()=>true);rq();prep();fb('info','Klikni na dio zaslona koji traži zadatak. Ako pogriješiš, objasnit ću ti što si kliknuo/la.')}
+  else{ti=0;rq();fb('info','Rješavaj zadatke redom. Nakon svakog dobit ćeš objašnjenje, a riješeni se prekriže.')}
+}
+function setMode(m){mode=m;$('#tL').setAttribute('aria-selected',m==='learn');$('#tP').setAttribute('aria-selected',m==='practice');start()}
+$('#tL').onclick=()=>setMode('learn');
+$('#tP').onclick=()=>setMode('practice');
+$('#rst').onclick=start;
+$('#hint').onclick=()=>{
+  if(mode==='learn'){const g=G[gi];if(g)pulse($('[data-part='+g[0]+']:not(.hid)'));return}
+  const s=T[ti][2];if(s.startsWith('#sm')){cm.style.display='none';sm.style.display='block'}
+  const l=$$(s);if(!l.length)return toast('Pročitaj zadatak još jednom 🙂');pulse(l[l.length-1]);
+};
+addEventListener('resize',()=>{const t=$('.ic[data-id=trash]');if(t)t.style.left=(st.clientWidth-86)+'px'});
+setMode('learn');
+</script>
+</body>
+</html>
