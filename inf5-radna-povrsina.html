@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Radna površina – simulacija</title>
-<meta name="claude:search" content="Interaktivna simulacija radne površine računala za učenike 5. razreda (informatika). Učenik pogađa dijelove radne površine (ikone programa, prečaca, datoteka i mapa, programska traka, Start, sat, gumbi prozora) i rješava zadatke s povratnom informacijom; riješeni se prekriže. Izgleda kao pojednostavljeni Windows.">
+<meta name="claude:search" content="Interaktivna simulacija radne površine računala za učenike 5. razreda (informatika). Učenik pogađa dijelove radne površine (ikone programa, prečaca, datoteka i mapa, programska traka, Start, sat, gumbi prozora) i rješava zadatke (gumbi prozora, preimenovanje, kopiranje, brisanje) s dva pokušaja, bodovima, ukupnim postotkom i ocjenom; riješeni se prekriže. Izgleda kao pojednostavljeni Windows.">
 <style>
 :root{--bg:#f3f6fb;--card:#fff;--text:#1c2434;--muted:#5a6579;--accent:#2563eb;--accent-t:#fff;--border:#d6dde9;--ok:#16a34a;--bad:#dc2626}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141d;--card:#19202f;--text:#e8ecf5;--muted:#9aa5bd;--accent:#6ea0ff;--accent-t:#0b1020;--border:#2b3550;--ok:#4ade80;--bad:#f87171}}
@@ -35,6 +35,8 @@ h1{font-size:1.6rem;margin:4px 0 2px}
 .q li.cur{background:var(--bg);font-weight:600;margin:0}
 .q li.done{text-decoration:line-through;color:var(--muted)}
 .q li.done b{text-decoration:none;color:var(--ok)}
+.q li.wr,.q li.wr b{color:var(--bad)}
+.ic input{width:72px;font-size:12px;font-family:inherit;text-align:center;user-select:text;-webkit-user-select:text;touch-action:auto}
 .btns{display:flex;gap:6px;flex-wrap:wrap}
 .stage{position:relative;height:420px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1e5fa8,#2aa8a0 60%,#f0a65a);user-select:none;-webkit-user-select:none}
 .ic{position:absolute;width:78px;text-align:center;color:#fff;font-size:12px;line-height:1.2;padding:4px;border-radius:6px;touch-action:none;cursor:default;text-shadow:0 1px 3px #000;z-index:5}
@@ -104,15 +106,15 @@ h1{font-size:1.6rem;margin:4px 0 2px}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const st=$('#stage'),sm=$('#sm'),cm=$('#cm'),tasks=$('#tasks');
 const TP={folder:'ifolder',prog:'iprog',short:'ishort',data:'idata'};
-const A={pc:{n:'Ovo računalo',g:'💻',t:'folder'},docs:{n:'Dokumenti',g:'📁',t:'folder'},pics:{n:'Slike',g:'🖼️',t:'folder'},paint:{n:'Crtež.exe',g:'🎨',t:'prog'},zad:{n:'Zadaća.docx',g:'📄',t:'data'},slika:{n:'More.jpg',g:'🌅',t:'data'},web:{n:'Preglednik – prečac',g:'🌐',t:'short'},trash:{n:'Koš za smeće',g:'🗑️'}};
-const DEF={pc:[8,8],docs:[8,92],pics:[8,176],paint:[8,260],zad:[92,8],slika:[92,92],web:[92,176]};
+const A={pc:{n:'Ovo računalo',g:'💻',t:'folder'},docs:{n:'Dokumenti',g:'📁',t:'folder'},pics:{n:'Slike',g:'🖼️',t:'folder'},paint:{n:'Crtež.exe',g:'🎨',t:'prog'},zad:{n:'Zadaća.docx',g:'📄',t:'data'},slika:{n:'More.jpg',g:'🌅',t:'data'},web:{n:'Preglednik – prečac',g:'🌐',t:'short'},pptx:{n:'Prezentacija.pptx',g:'📊',t:'data'},mp3:{n:'Pjesma.mp3',g:'🎵',t:'data'},trash:{n:'Koš za smeće',g:'🗑️'}};
+const DEF={pc:[8,8],docs:[8,92],pics:[8,176],paint:[8,260],zad:[92,8],slika:[92,92],web:[92,176],pptx:[176,8],mp3:[176,92]};
 const BODY={
 docs:'<p>📄 Pisani rad.docx</p><p>📊 Ocjene.xlsx</p><p>📁 Projekti</p>',
 pics:'<p>🌅 Zalazak.jpg</p><p>🏝️ Hvar.jpg</p><p>👫 Prijatelji.png</p>',
 pc:'<p>💾 Lokalni disk (C:)</p><p>🔌 USB memorija (D:)</p><p>💿 DVD uređaj (E:)</p>',
 web:'<p><b>🌐 Preglednik</b></p><p>Ovdje bi se otvorila web-stranica.</p>',
 zad:'<p><b>Moja zadaća</b></p><p>Danas sam naučio/la kako izgleda radna površina računala.</p>',
-slika:'<p style="font-size:60px;margin:0">🌅</p><p>More.jpg</p>'};
+slika:'<p style="font-size:60px;margin:0">🌅</p><p>More.jpg</p>',pptx:'<p><b>📊 Prezentacija</b></p><p>Slajd 1: Moj školski projekt</p>',mp3:'<p><b>🎵 Pjesma.mp3</b></p><p>▶ ━━●────── 0:42</p>'};
 const SV={
 min:'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 9h8" stroke="currentColor" stroke-width="1.6"/></svg>',
 max:'<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
@@ -126,26 +128,26 @@ function hideMenus(){sm.style.display=cm.style.display='none'}
 function fb(c,h){const e=$('#fb');e.className='fb '+c;e.innerHTML=h}
 
 /* ---------- ikone ---------- */
-function mk(id,x,y){const a=A[id],d=document.createElement('div');d.className='ic';d.dataset.id=id;d.dataset.part=id==='trash'?'trash':TP[a.t];d.style.left=x+'px';d.style.top=y+'px';d.innerHTML='<div class="g">'+a.g+(a.t==='short'?'<span class="ar">↗</span>':'')+'</div><br>'+a.n;st.append(d);return d}
+function mk(id,x,y){const a=A[id],d=document.createElement('div');d.className='ic';d.dataset.id=id;d.dataset.part=id==='trash'?'trash':TP[a.t];d.style.left=x+'px';d.style.top=y+'px';d.innerHTML='<div class="g">'+a.g+(a.t==='short'?'<span class="ar">↗</span>':'')+'</div><br><span class="nm">'+a.n+'</span>';st.append(d);return d}
 function init(){$$('.ic').forEach(e=>e.remove());for(const k in DEF)mk(k,DEF[k][0],DEF[k][1]);mk('trash',st.clientWidth-86,st.clientHeight-130)}
 
 st.addEventListener('pointerdown',e=>{
   if(mode==='learn')return;
   const ic=e.target.closest('.ic');
-  if(!ic||e.button)return;
+  if(!ic||e.button||e.target.tagName==='INPUT')return;
   const id=ic.dataset.id;
   $$('.ic').forEach(x=>x.classList.remove('sel'));ic.classList.add('sel');emit('sel:'+id);
   const sx=e.clientX,sy=e.clientY,ox=ic.offsetLeft,oy=ic.offsetTop;let mv=0;
   ic.setPointerCapture(e.pointerId);
   const tr=$('.ic[data-id=trash]');
   const over=()=>{const a=ic.getBoundingClientRect(),b=tr.getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2;return id!=='trash'&&cx>b.left&&cx<b.right&&cy>b.top&&cy<b.bottom};
-  const m=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!mv&&Math.hypot(dx,dy)<5)return;mv=1;
+  const m=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!mv&&Math.hypot(dx,dy)<5)return;mv=1;clearTimeout(lp);
     ic.style.left=Math.max(0,Math.min(st.clientWidth-78,ox+dx))+'px';
     ic.style.top=Math.max(0,Math.min(st.clientHeight-118,oy+dy))+'px';
     tr.classList.toggle('sel',over())};
   const u=()=>{
     ic.removeEventListener('pointermove',m);ic.removeEventListener('pointerup',u);ic.removeEventListener('pointercancel',u);
-    if(mv){if(over()){tr.classList.remove('sel');ic.classList.add('hid');ic.classList.remove('sel');trashed.push(id);renderTrash();toast('🗑️ '+A[id].n+' je u košu. Iz koša ga možeš vratiti.');emit('trash:'+id)}}
+    if(mv){if(over()){tr.classList.remove('sel');trashIc(id)}}
     else{const t=Date.now();if(t-(lastTap[id]||0)<450){lastTap[id]=0;openApp(id)}else lastTap[id]=t}
   };
   ic.addEventListener('pointermove',m);ic.addEventListener('pointerup',u);ic.addEventListener('pointercancel',u);
@@ -156,19 +158,34 @@ st.addEventListener('pointerdown',e=>{
   if(!e.target.closest('.ic'))$$('.ic').forEach(x=>x.classList.remove('sel'));
 });
 
+/* ---------- datoteke: brisanje, kopiranje, preimenovanje ---------- */
+const slot=k=>[260+Math.floor(k/3)*16,8+(k%3)*84+Math.floor(k/3)*16];
+function trashIc(id){if(trashed.includes(id))return;const ic=$('.ic[data-id='+id+']');ic.classList.add('hid');ic.classList.remove('sel');trashed.push(id);renderTrash();toast('🗑️ '+A[id].n+' je u košu. Iz koša ga možeš vratiti.');emit('trash:'+id)}
+function restoreIc(k){$('.ic[data-id='+k+']').classList.remove('hid');trashed=trashed.filter(x=>x!==k);renderTrash();emit('restore:'+k)}
+function copyIc(id){clip=id;toast('📋 Kopirano: '+A[id].n);emit('copy:'+id)}
+function pasteIc(){if(!clip)return toast('Najprije kopiraj neku datoteku (desni klik → Kopiraj).');const s=A[clip],i=s.n.lastIndexOf('.');nf++;const id='nf'+nf;A[id]={n:i>0?s.n.slice(0,i)+' – kopija'+s.n.slice(i):s.n+' – kopija',g:s.g,t:s.t};BODY[id]=BODY[clip]||'<p>Mapa je prazna.</p>';mk(id,...slot(nf-1));toast('📥 Zalijepljena je kopija.');emit('paste')}
+function setName(id,v){A[id].n=v;const s=$('.ic[data-id='+id+'] .nm');if(s)s.textContent=v}
+function rename(id){
+  const ic=$('.ic[data-id='+id+']'),sp=ic.querySelector('.nm'),o=A[id].n,inp=document.createElement('input');
+  inp.value=o;sp.replaceWith(inp);inp.focus();inp.select();let dn=0;
+  const fin=()=>{if(dn)return;dn=1;const v=inp.value.trim(),s=document.createElement('span');s.className='nm';s.textContent=o;inp.replaceWith(s);
+    if(v&&v!==o){setName(id,v);const x=o.includes('.')?o.slice(o.lastIndexOf('.')):'';if(x&&!v.endsWith(x))toast('Pazi: nastavak '+x+' treba ostati u imenu.');emit('rename:'+id)}};
+  inp.onkeydown=e=>{if(e.key==='Enter')fin();if(e.key==='Escape'){inp.value=o;fin()}};inp.onblur=fin;
+}
+
 /* ---------- Start i desni klik ---------- */
 sm.innerHTML=['docs','pics','paint','pc'].map(k=>'<div class="smi" data-id="'+k+'">'+A[k].g+' '+A[k].n.replace('.exe','')+'</div>').join('')+'<hr><div class="smi" data-off="1">⏻ Isključi</div>';
 sm.onclick=e=>{const i=e.target.closest('.smi');if(!i)return;hideMenus();if(i.dataset.off)toast('Računalo isključujemo pravilno: Start → Isključi.');else openApp(i.dataset.id)};
 $('#startBtn').onclick=()=>{cm.style.display='none';const o=sm.style.display==='block';sm.style.display=o?'none':'block';if(!o)emit('start')};
-cm.innerHTML='<div class="smi" data-a="r">🔄 Osvježi</div><div class="smi" data-a="n">📁 Nova mapa</div><div class="smi" data-a="s">⚙️ Postavke zaslona</div>';
-function showCtx(x,y){hideMenus();const r=st.getBoundingClientRect();cm.style.left=Math.max(0,Math.min(x-r.left,st.clientWidth-205))+'px';cm.style.top=Math.max(0,Math.min(y-r.top,st.clientHeight-160))+'px';cm.style.display='block';emit('ctx')}
-st.addEventListener('contextmenu',e=>{e.preventDefault();if(mode==='practice'&&e.target===st)showCtx(e.clientX,e.clientY)});
+let clip=null;
+function showCtx(x,y,id){hideMenus();cm.dataset.id=id||'';cm.innerHTML=id?'<div class="smi" data-a="rn">✏️ Preimenuj</div><div class="smi" data-a="cp">📋 Kopiraj</div><div class="smi" data-a="rm">🗑️ Izbriši</div>':'<div class="smi" data-a="r">🔄 Osvježi</div><div class="smi" data-a="n">📁 Nova mapa</div><div class="smi" data-a="pa"'+(clip?'':' style="opacity:.45"')+'>📥 Zalijepi</div><div class="smi" data-a="s">⚙️ Postavke zaslona</div>';const r=st.getBoundingClientRect();cm.style.left=Math.max(0,Math.min(x-r.left,st.clientWidth-205))+'px';cm.style.top=Math.max(0,Math.min(y-r.top,st.clientHeight-160))+'px';cm.style.display='block';if(!id)emit('ctx')}
+st.addEventListener('contextmenu',e=>{e.preventDefault();if(mode!=='practice')return;const ic=e.target.closest('.ic');if(ic&&ic.dataset.id!=='trash')showCtx(e.clientX,e.clientY,ic.dataset.id);else if(e.target===st)showCtx(e.clientX,e.clientY)});
 let lp;
-st.addEventListener('pointerdown',e=>{if(mode==='practice'&&e.pointerType==='touch'&&e.target===st)lp=setTimeout(()=>showCtx(e.clientX,e.clientY),650)});
+st.addEventListener('pointerdown',e=>{if(mode==='practice'&&e.pointerType==='touch'){const ic=e.target.closest('.ic');if(e.target===st||(ic&&ic.dataset.id!=='trash'))lp=setTimeout(()=>showCtx(e.clientX,e.clientY,ic&&ic.dataset.id),650)}});
 ['pointerup','pointercancel'].forEach(t=>st.addEventListener(t,()=>clearTimeout(lp)));
 cm.onclick=e=>{const i=e.target.closest('.smi');if(!i)return;hideMenus();const a=i.dataset.a;
-  if(a==='r')toast('Radna površina je osvježena.');
-  else if(a==='n'){nf++;const id='nf'+nf;A[id]={n:'Nova mapa'+(nf>1?' ('+nf+')':''),g:'📁',t:'folder'};BODY[id]='<p>Mapa je prazna.</p>';mk(id,176+((nf-1)%3)*80,8);toast('Napravljena je nova mapa.')}
+  const d=cm.dataset.id;if(a==='rn')rename(d);else if(a==='cp')copyIc(d);else if(a==='rm'){if(d==='pc')toast('Ovo računalo ne možemo obrisati.');else trashIc(d)}else if(a==='pa')pasteIc();else if(a==='r')toast('Radna površina je osvježena.');
+  else if(a==='n'){nf++;const id='nf'+nf;A[id]={n:'Nova mapa'+(nf>1?' ('+nf+')':''),g:'📁',t:'folder'};BODY[id]='<p>Mapa je prazna.</p>';mk(id,...slot(nf-1));toast('Napravljena je nova mapa.')}
   else toast('Ovdje bi se mijenjala pozadina i veličina ikona.')};
 
 /* ---------- prozori ---------- */
@@ -220,7 +237,7 @@ function renderTrash(){
   const w=wins.trash;if(!w)return;
   const wb=w.el.querySelector('.wb');
   wb.innerHTML=trashed.length?trashed.map(k=>'<p>'+A[k].g+' '+A[k].n+' <button class="rb" data-r="'+k+'">Vrati</button></p>').join(''):'<p>Koš je prazan.</p>';
-  wb.onclick=e=>{const k=e.target.dataset.r;if(k){$('.ic[data-id='+k+']').classList.remove('hid');trashed=trashed.filter(x=>x!==k);renderTrash();emit('restore:'+k)}};
+  wb.onclick=e=>{const k=e.target.dataset.r;if(k)restoreIc(k)};
 }
 
 /* ---------- sat ---------- */
@@ -234,7 +251,7 @@ desktop:['Radna površina','Glavno radno područje računala. Na njoj su ikone, 
 ifolder:['Ikona mape','Mapa je „kutija” za datoteke. Dvoklikom je otvaramo i vidimo što je unutra.'],
 iprog:['Ikona programske datoteke','Programska datoteka pokreće program (npr. Crtež.exe). Dvoklikom pokrećemo program.'],
 ishort:['Ikona prečaca','Prečac je brzi put do programa ili datoteke. Prepoznaš ga po maloj strelici na ikoni. Ako obrišeš prečac, program ostaje na računalu.'],
-idata:['Ikona podatkovne datoteke','Podatkovna datoteka čuva podatke, npr. tekst ili sliku. Otvara se u nekom programu. Ime joj završava nastavkom (.docx, .jpg).'],
+idata:['Ikona podatkovne datoteke','Podatkovna datoteka čuva podatke, npr. tekst ili sliku. Otvara se u nekom programu. Ime joj završava nastavkom (.docx, .jpg, .pptx, .mp3).'],
 trash:['Koš za smeće','Ovdje završavaju obrisane datoteke. Dok koš ne isprazniš, možeš ih vratiti.'],
 taskbar:['Programska traka','Traka na dnu zaslona. Pokazuje koji su programi i prozori otvoreni.'],
 start:['Gumb Start','Otvara izbornik Start iz kojeg pokrećemo programe i pravilno isključujemo računalo.'],
@@ -246,34 +263,62 @@ titlebar:['Naslovna traka prozora','Gornja traka s nazivom prozora. Povlačenjem
 bmin:['Gumb – (minimiziraj)','Smanjuje prozor na programsku traku. Prozor se ne zatvara i program i dalje radi. Vratiš ga klikom na njegov gumb na programskoj traci.'],
 bmax:['Gumb □ (maksimiziraj)','Povećava prozor na cijeli zaslon. Kad je prozor povećan, gumb dobiva dva kvadratića i njime prozor vraćaš na prijašnju veličinu.'],
 bx:['Gumb ✕ (zatvori)','Zatvara prozor i program.']};
-const G=[['desktop','Radna površina (pozadina)'],['ifolder','Ikona mape'],['iprog','Ikona programske datoteke'],['ishort','Ikona prečaca'],['idata','Ikona podatkovne datoteke'],['trash','Koš za smeće'],['taskbar','Programska traka'],['start','Gumb Start'],['startmenu','Izbornik Start (otvorio se sam)'],['tray','Područje obavijesti'],['clock','Sat i datum'],['window','Prozor (njegov sadržaj)'],['titlebar','Naslovna traka prozora'],['bmin','Gumb za smanjivanje prozora na traku'],['bmax','Gumb za povećavanje prozora'],['bx','Gumb za zatvaranje prozora']];
+const G=[['desktop','Radna površina (pozadina)','To je cijelo područje iza ikona i prozora.'],['ifolder','Ikona mape','Unutar mape čuvaju se druge datoteke.'],['iprog','Ikona programske datoteke','Ime joj završava nastavkom .exe.'],['ishort','Ikona prečaca','Pogledaj malu sličicu u kutu ikone.'],['idata','Ikona podatkovne datoteke','Ime joj završava nastavkom poput .docx, .jpg, .pptx ili .mp3.'],['trash','Koš za smeće','Nalazi se u donjem desnom dijelu radne površine.'],['taskbar','Programska traka','Nalazi se na dnu zaslona.'],['start','Gumb Start','Nalazi se na lijevom kraju programske trake.'],['startmenu','Izbornik Start (otvorio se sam)','Otvorio se iznad programske trake.'],['tray','Područje obavijesti','Nalazi se na desnom kraju programske trake, uz sat.'],['clock','Sat i datum','Nalazi se na desnom kraju programske trake.'],['window','Prozor (njegov sadržaj)','Pravokutno područje ispod obojene trake; ne klikaj gumbe.'],['titlebar','Naslovna traka prozora','To je gornji obojeni dio prozora s nazivom.'],['bmin','Gumb za smanjivanje prozora na traku','Gumbi su u gornjem desnom kutu prozora; traži onaj koji prozor samo sakriva.'],['bmax','Gumb za povećavanje prozora','U gornjem desnom kutu, to je srednji od tri gumba.'],['bx','Gumb za zatvaranje prozora','To je zadnji gumb u gornjem desnom kutu prozora.']];
 
 /* ---------- zadaci ---------- */
 const T=[
-['Jednom klikni na ikonu Dokumenti.','sel:docs','.ic[data-id=docs]','Jedan klik ikonu samo označi (osvijetli).'],
-['Dvaput brzo klikni na ikonu Dokumenti.','open:docs','.ic[data-id=docs]','Dvoklik otvara mapu, program ili datoteku. Mapa se otvorila u prozoru.'],
-['Povećaj prozor gumbom □ (jedan kvadratić).','max','.win .bmax','Gumb □ povećava prozor na cijeli zaslon.',1],
-['Vrati prozor na prijašnju veličinu gumbom s dva kvadratića.','rest','.win .bmax','Kad je prozor povećan, gumb dobije dva kvadratića i vraća prozor na prijašnju veličinu.',1],
-['Smanji prozor na programsku traku gumbom –.','min','.win .bmin','Gumb – sakriva prozor na programsku traku. Prozor nije zatvoren, program i dalje radi.',1],
-['Vrati prozor klikom na njegov gumb na programskoj traci.','tbrest','.tbtn','Gumb na programskoj traci vraća sakriveni prozor.',1],
-['Zatvori prozor gumbom ✕.','close','.win .bx','Gumb ✕ zatvara prozor i program.'],
-['Dvaput klikni na prečac Preglednik (ikona sa strelicom).','open:web','.ic[data-id=web]','Prečac je samo brzi put do programa. Strelica na ikoni pokazuje da je to prečac, a ne sam program.'],
-['Dvaput klikni na datoteku Zadaća.docx.','open:zad','.ic[data-id=zad]','Podatkovna datoteka čuva podatke (ovdje tekst) i otvara se u programu.'],
-['Zatvori sve otvorene prozore.','allclosed','.win .bx','Svaki otvoreni prozor troši računalo, pa ih zatvaramo kad ih ne trebamo.'],
-['Klikni gumb Start u donjem lijevom kutu.','start','#startBtn','Gumb Start otvara izbornik Start s popisom programa.'],
-['U izborniku Start klikni na Crtež.','open:paint','#sm .smi[data-id=paint]','Programe možemo pokrenuti iz izbornika Start. Crtež je program za crtanje.'],
-['Nacrtaj nešto mišem (ili prstom) u prozoru Crtež.','draw','.win canvas','Program radi ono za što je napravljen, a Crtež služi za crtanje.'],
-['Zatvori prozor Crtež.','allclosed','.win .bx','Zatvaranjem prozora zatvara se i program.'],
-['Desnom tipkom miša klikni prazno mjesto na radnoj površini. (Na mobitelu: drži prst na praznom mjestu.)','ctx','#stage','Desni klik otvara izbornik s dodatnim mogućnostima, npr. Nova mapa.'],
-['Povuci datoteku More.jpg u Koš za smeće.','trash:slika','.ic[data-id=slika]','Obrisane datoteke idu u koš. Nisu odmah izgubljene.'],
-['Dvaput klikni Koš za smeće, pa uz More.jpg klikni Vrati.','restore:slika','.rb,.ic[data-id=trash]','Dok koš nije ispražnjen, datoteku možeš vratiti.'],
-['Klikni na sat u donjem desnom kutu.','clock','#clock','Sat pokazuje vrijeme i datum.']];
+['Označi ikonu Dokumenti.','sel:docs','Označena ikona se osvijetli.','Jedan klik ikonu samo označi (osvijetli).'],
+['Otvori mapu Dokumenti.','open:docs','Probaj s dva brza klika.','Dvoklik otvara mapu, program ili datoteku. Mapa se otvorila u prozoru.'],
+['Povećaj prozor na cijeli zaslon.','max','Gumbi za upravljanje prozorom nalaze se u gornjem desnom kutu prozora.','Gumb □ povećava prozor na cijeli zaslon.',1],
+['Vrati prozor na prijašnju veličinu.','rest','Jedan od gumba u gornjem desnom kutu sada izgleda drukčije nego prije.','Kad je prozor povećan, gumb dobije dva kvadratića i vraća prozor na prijašnju veličinu.',1],
+['Sakrij prozor na programsku traku, ali ga nemoj zatvoriti.','min','Od tri gumba u gornjem desnom kutu jedan prozor samo sakriva, a ne zatvara.','Gumb – sakriva prozor na programsku traku. Prozor nije zatvoren, program i dalje radi.',1],
+['Vrati sakriveni prozor.','tbrest','Sakriveni prozor i dalje ima svoj gumb na dnu zaslona.','Gumb na programskoj traci vraća sakriveni prozor.',1],
+['Zatvori prozor.','close','Zadnji od tri gumba u gornjem desnom kutu zatvara prozor.','Gumb ✕ zatvara prozor i program.'],
+['Otvori prečac Preglednik.','open:web','Prečac prepoznaješ po strelici na ikoni. Otvara se kao i druge ikone.','Prečac je samo brzi put do programa. Strelica na ikoni pokazuje da je to prečac, a ne sam program.'],
+['Otvori datoteku Zadaća.docx.','open:zad','Datoteka se otvara kao i mapa.','Podatkovna datoteka čuva podatke (ovdje tekst) i otvara se u programu.'],
+['Zatvori sve otvorene prozore.','allclosed','Svaki otvoreni prozor ima svoj gumb za zatvaranje.','Svaki otvoreni prozor troši računalo, pa ih zatvaramo kad ih ne trebamo.'],
+['Otvori izbornik Start.','start','Gumb se nalazi na lijevom kraju programske trake.','Gumb Start otvara izbornik Start s popisom programa.'],
+['Pokreni program Crtež iz izbornika Start.','open:paint','Popis programa vidiš kad otvoriš izbornik Start.','Programe možemo pokrenuti iz izbornika Start. Crtež je program za crtanje.'],
+['Nacrtaj nešto u programu Crtež.','draw','Pritisni i povuci mišem (ili prstom) po bijeloj površini.','Program radi ono za što je napravljen, a Crtež služi za crtanje.'],
+['Zatvori program Crtež.','allclosed','Program se zatvara kao i svaki drugi prozor.','Zatvaranjem prozora zatvara se i program.'],
+['Otvori izbornik radne površine s dodatnim mogućnostima (kontekstni izbornik).','ctx','Koristi drugu (desnu) tipku miša na praznom mjestu. Na mobitelu drži prst dulje.','Desni klik otvara izbornik s dodatnim mogućnostima, npr. Nova mapa.'],
+['Izbriši datoteku More.jpg tako da završi u košu za smeće.','trash:slika','Datoteku možeš povući mišem.','Obrisane datoteke idu u koš. Nisu odmah izgubljene.'],
+['Vrati datoteku More.jpg iz koša za smeće.','restore:slika','Otvori koš i pogledaj što je u njemu.','Dok koš nije ispražnjen, datoteku možeš vratiti.'],
+['Preimenuj datoteku Pjesma.mp3.','rename:mp3','Izbornik s mogućnostima otvara se desnim klikom na ikonu. Nastavak imena ostavi.','Preimenovanjem mijenjamo samo ime. Nastavak (.mp3) ostavljamo jer on računalu kaže o kakvoj je datoteci riječ.'],
+['Kopiraj datoteku Prezentacija.pptx.','copy:pptx','Izbornik s mogućnostima otvara se desnim klikom na ikonu.','Kopiraj samo zapamti datoteku. Kopija još ne postoji dok je ne zalijepiš.'],
+['Zalijepi kopiju na radnu površinu.','paste','Mogućnost se nalazi u izborniku praznog dijela radne površine.','Zalijepi je napravilo kopiju. Sad imaš dvije iste datoteke: original i kopiju.'],
+['Izbriši datoteku Prezentacija.pptx.','trash:pptx','Možeš je povući u koš ili upotrijebiti izbornik desnog klika.','Izbriši šalje datoteku u koš, isto kao i povlačenje. Kopija ostaje na radnoj površini.'],
+['Klikni na sat da vidiš današnji datum.','clock','Sat je na desnom kraju programske trake.','Sat pokazuje vrijeme i datum.']];
 const DS={close:'zatvorio/la si prozor',start:'otvorio/la si izbornik Start',ctx:'otvorio/la si izbornik desnim klikom',min:'smanjio/la si prozor na traku',max:'povećao/la si prozor',rest:'vratio/la si prozor na prijašnju veličinu',tbrest:'vratio/la si sakriveni prozor',clock:'kliknuo/la si na sat'};
-function dsc(ev){return DS[ev]||(ev.startsWith('open:')?'otvorio/la si „'+A[ev.slice(5)].n+'”':ev.startsWith('trash:')?'bacio/la si ikonu u koš':ev.startsWith('restore:')?'vratio/la si datoteku iz koša':null)}
+function dsc(ev){return DS[ev]||(ev.startsWith('open:')?'otvorio/la si „'+A[ev.slice(5)].n+'”':ev.startsWith('trash:')?'bacio/la si ikonu u koš':ev.startsWith('restore:')?'vratio/la si datoteku iz koša':ev.startsWith('rename:')?'preimenovao/la si datoteku':ev.startsWith('copy:')?'kopirao/la si datoteku':ev==='paste'?'zalijepio/la si kopiju':null)}
 function emit(ev){
   if(qt||mode!=='practice'||ti>=T.length)return;
-  if(ev===T[ti][1]){const t=T[ti];ti++;rq();fb('ok','<b>✔ Točno!</b> '+t[3]+(ti>=T.length?'<br>🎉 Riješio/la si sve zadatke!':''))}
-  else{const d=dsc(ev);if(d&&!(ev==='close'&&T[ti][1]==='allclosed'))fb('info','ℹ️ '+d[0].toUpperCase()+d.slice(1)+', ali sada treba: <b>'+T[ti][0]+'</b>')}
+  if(ev===T[ti][1]){hit(T[ti][3])}
+  else{const d=dsc(ev);if(d&&!(EX[T[ti][1]]||[]).includes(ev))miss(d[0].toUpperCase()+d.slice(1)+', ali traži se: <b>'+T[ti][0]+'</b>.')}
+}
+
+/* ---------- bodovanje: 2 pokušaja ---------- */
+let tries=0,res=[];
+const EX={allclosed:['close'],'open:paint':['start'],'restore:slika':['open:trash'],paste:['ctx']};
+const AU={'sel:docs':()=>$('.ic[data-id=docs]').classList.add('sel'),'open:docs':()=>openApp('docs'),'open:web':()=>openApp('web'),'open:zad':()=>openApp('zad'),'open:paint':()=>{hideMenus();openApp('paint')},max:()=>$('.win .bmax').click(),rest:()=>$('.win .bmax').click(),min:()=>$('.win .bmin').click(),tbrest:()=>$('.tbtn').click(),close:()=>$('.win .bx').click(),allclosed:()=>Object.keys(wins).forEach(k=>closeW(k)),start:()=>{sm.style.display='block'},'trash:slika':()=>trashIc('slika'),'trash:pptx':()=>trashIc('pptx'),'restore:slika':()=>restoreIc('slika'),'rename:mp3':()=>setName('mp3','Moja pjesma.mp3'),'copy:pptx':()=>{clip='pptx'},paste:pasteIc};
+const IX=()=>mode==='learn'?gi:ti,LEN=()=>mode==='learn'?G.length:T.length,done=()=>IX()>=LEN();
+function adv(p){res[IX()]=p;tries=0;if(mode==='learn'){gi++;rq();prep()}else{ti++;rq()}}
+const FIN={},NM={learn:'Upoznaj dijelove',practice:'Vježbaj zadatke'};
+const gr=p=>p>=90?'Odličan (5)':p>=75?'Vrlo dobar (4)':p>=65?'Dobar (3)':p>=50?'Dovoljan (2)':'Nedovoljan (1)';
+function sum(){
+  FIN[mode]=res.slice();
+  const L={learn:G.map(x=>x[1]),practice:T.map(x=>x[0])},ks=Object.keys(FIN),pt=k=>FIN[k].reduce((a,b)=>a+b,0),t=ks.reduce((a,k)=>a+pt(k),0),m=ks.reduce((a,k)=>a+FIN[k].length*2,0),p=Math.round(t/m*100),w=[];
+  ks.forEach(k=>FIN[k].forEach((r,i)=>{if(r===0)w.push(L[k][i])}));
+  const o=mode==='learn'?'practice':'learn',tm=pt(mode),mm=FIN[mode].length*2;
+  return '<hr><b>🏁 '+NM[mode]+': '+tm+' od '+mm+' bodova ('+Math.round(tm/mm*100)+'%)</b>'+(ks.length>1?'<br><b>⭐ Ukupno: '+t+' od '+m+' bodova = '+p+'%<br>Ocjena: '+gr(p)+'</b>':'<br>Za ukupni rezultat i ocjenu riješi još i dio „'+NM[o]+'”.')+(w.length?'<br>Za ponavljanje: '+w.join('; '):'')}
+function hit(m){const p=tries?1:2;adv(p);fb('ok','<b>✔ Točno! +'+p+(p>1?' boda':' bod')+'</b> '+m+(done()?sum():''))}
+function miss(why){
+  tries++;const lg=mode==='learn',i=IX();
+  if(tries<2){fb('bad','<b>✖ Nije točno.</b> '+why+'<br>Imaš još <b>1 pokušaj</b>.');rq();return}
+  const sol=lg?'<b>'+G[i][1]+'</b>. '+P[G[i][0]][1]:'<b>'+T[i][0]+'</b><br>'+T[i][3];
+  if(!lg){qt=1;try{(AU[T[i][1]]||(()=>{}))()}catch(x){}qt=0}
+  adv(0);
+  fb('bad','<b>✖ Zadatak je zatvoren (0 bodova).</b> '+why+'<br>Točno je: '+sol+(lg?'':'<br><i>Računalo je to napravilo umjesto tebe da možeš nastaviti.</i>')+(done()?sum():''));
 }
 
 /* ---------- pogađanje dijelova ---------- */
@@ -282,9 +327,9 @@ st.addEventListener('click',e=>{
   e.stopPropagation();e.preventDefault();
   if(gi>=G.length)return;
   const p=e.target.closest('[data-part]'),k=p?p.dataset.part:'desktop',g=G[gi];
-  if(k===g[0]){fb('ok','<b>✔ Točno! '+P[k][0]+'.</b> '+P[k][1]);gi++;rq();prep();
-    if(gi>=G.length)fb('ok','<b>🎉 Bravo!</b> Iz prvog pokušaja pogodio/la si '+ft.filter(Boolean).length+' od '+G.length+' dijelova. Sad probaj „Vježbaj zadatke”.')}
-  else{ft[gi]=false;fb('bad','<b>✖ Nije to.</b> Kliknuo/la si na: <b>'+P[k][0]+'</b>. '+P[k][1]+'<br>Traži: <b>'+g[1]+'</b>.')}
+  if(k===g[0]){hit('<b>'+P[k][0]+'.</b> '+P[k][1]);
+    }
+  else miss('Kliknuo/la si na: <b>'+P[k][0]+'</b>. '+P[k][1]+'<br>Traži: <b>'+g[1]+'</b>.');
 },true);
 function prep(){
   const k=G[gi]&&G[gi][0],nw=['window','titlebar','bmin','bmax','bx'].includes(k);
@@ -296,32 +341,28 @@ function prep(){
 /* ---------- popis i način rada ---------- */
 function rq(){
   const lg=mode==='learn',L=lg?G.map(x=>'Pronađi: '+x[1]):T.map(x=>x[0]),i=lg?gi:ti,n=L.length;
-  $('#q').innerHTML=L.map((t,j)=>'<li class="'+(j<i?'done':j===i?'cur':'')+'"><b>'+(j<i?'✔':j===i?'▶':'○')+'</b>'+t+'</li>').join('');
+  $('#q').innerHTML=L.map((t,j)=>'<li class="'+(j<i?(res[j]===0?'wr':'done'):j===i?'cur':'')+'"><b>'+(j<i?(res[j]===0?'✖':'✔'):j===i?'▶':'○')+'</b>'+t+'</li>').join('');
   const c=$('#q .cur');if(c)$('#q').scrollTop=c.offsetTop-70;
   $('#bar').style.width=(i/n*100)+'%';
-  $('#tn').textContent=i>=n?'Gotovo!':(lg?'Dio ':'Zadatak ')+(i+1)+' od '+n;
-  $('#cur').innerHTML=i>=n?'🎉 <b>Bravo!</b>':(lg?'Klikni na: <b>'+G[i][1]+'</b>':'<b>'+T[i][0]+'</b>');
+  $('#tn').textContent=(i>=n?'Gotovo!':(lg?'Dio ':'Zadatak ')+(i+1)+' od '+n+' · pokušaj '+(tries+1)+' od 2')+' · bodovi: '+res.reduce((a,b)=>a+b,0)+' od '+n*2;
+  $('#cur').innerHTML=i>=n?'🏁 <b>Kraj!</b> Rezultat je u okviru ispod.':(lg?'Klikni na: <b>'+G[i][1]+'</b>':'<b>'+T[i][0]+'</b>');
   $('#hint').hidden=i>=n;
 }
 function reset(){
   Object.keys(wins).forEach(k=>{wins[k].el.remove();wins[k].b.remove()});
-  wins={};trashed=[];nf=0;for(const k in A)if(k.startsWith('nf')){delete A[k];delete BODY[k]}
+  wins={};trashed=[];nf=0;clip=null;for(const k in A)if(k.startsWith('nf')){delete A[k];delete BODY[k]}
   hideMenus();init();
 }
 function start(){
   reset();
-  if(mode==='learn'){gi=0;ft=G.map(()=>true);rq();prep();fb('info','Klikni na dio zaslona koji traži zadatak. Ako pogriješiš, objasnit ću ti što si kliknuo/la.')}
-  else{ti=0;rq();fb('info','Rješavaj zadatke redom. Nakon svakog dobit ćeš objašnjenje, a riješeni se prekriže.')}
+  if(mode==='learn'){gi=0;tries=0;res=[];rq();prep();fb('info','Klikni na dio zaslona koji traži zadatak. Imaš 2 pokušaja: 2 boda ako pogodiš odmah, 1 bod iz drugog pokušaja. Nakon druge pogreške zadatak se zatvara (0 bodova).')}
+  else{ti=0;tries=0;res=[];rq();fb('info','Rješavaj zadatke redom. Imaš 2 pokušaja: 2 boda ako uspiješ odmah, 1 bod iz drugog pokušaja. Nakon druge pogreške zadatak se zatvara, računalo ga riješi umjesto tebe i ideš dalje (0 bodova).')}
 }
 function setMode(m){mode=m;$('#tL').setAttribute('aria-selected',m==='learn');$('#tP').setAttribute('aria-selected',m==='practice');start()}
 $('#tL').onclick=()=>setMode('learn');
 $('#tP').onclick=()=>setMode('practice');
 $('#rst').onclick=start;
-$('#hint').onclick=()=>{
-  if(mode==='learn'){const g=G[gi];if(g)pulse($('[data-part='+g[0]+']:not(.hid)'));return}
-  const s=T[ti][2];if(s.startsWith('#sm')){cm.style.display='none';sm.style.display='block'}
-  const l=$$(s);if(!l.length)return toast('Pročitaj zadatak još jednom 🙂');pulse(l[l.length-1]);
-};
+$('#hint').onclick=()=>{const g=mode==='learn'?G[gi]:T[ti];if(g)fb('info','💡 <b>Savjet:</b> '+g[2])};
 addEventListener('resize',()=>{const t=$('.ic[data-id=trash]');if(t)t.style.left=(st.clientWidth-86)+'px'});
 setMode('learn');
 </script>
