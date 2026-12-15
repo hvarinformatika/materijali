@@ -34,6 +34,15 @@ section{border-top:0;box-shadow:0 6px 18px #123c6918}h2{color:#123c69;border-bot
 .q{border:2px solid #c7d7fe;border-left:8px solid #1d4ed8;border-radius:10px;padding:12px;margin:10px 0;background:#f5f8ff}
 .q.ok{background:#d9f3df;border-color:#2f9e44}.q.bad{background:#ffe1dc;border-color:#e03131}
 .mi,.info .card .mi{width:2em;height:1.25em;vertical-align:-.3em}
+body{font-size:18px}.q label{font-size:1.2rem;font-weight:700}
+.upute{font-size:1.3rem;font-weight:700;background:#ffe066;color:#3b2f00;border:3px solid #f08c00;border-radius:12px;padding:12px 16px;margin:12px 0}
+.banner{font-size:1.25rem;font-weight:700;background:#d0ebff;color:#0b3d66;border:3px solid #1c7ed6;border-radius:12px;padding:12px 16px;margin:12px 0}
+.res{font-size:1.15rem}.pg{height:16px;background:#dee2e6;border-radius:8px;overflow:hidden;margin:8px 0}.pg i{display:block;height:100%;background:#2f9e44}
+.st{display:inline-block;width:2em;height:2em;line-height:2em;text-align:center;border-radius:50%;background:#dee2e6;margin:0 3px}.st.done{background:#b2f2bb}.st.now{background:#ffc43d;outline:3px solid #f08c00}
+/* ujednačene upute */
+body{font-size:17px}.q label{font-size:1.08rem;font-weight:600}.res{font-size:1rem}
+.upute,.banner{font-size:1.08rem;font-weight:400;background:#eaf4ff;color:#14303a;border:0;border-left:6px solid #1c7ed6;border-radius:8px;padding:10px 14px;margin:12px 0}
+.upute b,.banner b{font-weight:700}
 </style>
 </head>
 <body>
@@ -42,7 +51,7 @@ section{border-top:0;box-shadow:0 6px 18px #123c6918}h2{color:#123c69;border-bot
 <main>
 <section>
 <label>Ime i prezime: <input id="ime"></label> <label>Razred: <input id="razred" size="5"></label>
-<p>Pročitaj objašnjenje u svakom dijelu, a zatim <b>samostalno</b> riješi zadatke. Kada si siguran/sigurna, klikni <b>Provjeri</b>. Odgovore nakon provjere više ne možeš mijenjati.</p>
+<p class="upute">Pročitaj objašnjenje u svakom dijelu, a zatim <b>samostalno</b> riješi zadatke. Kada si siguran/sigurna, klikni <b>Provjeri</b>. Odgovore nakon provjere više ne možeš mijenjati.</p>
 </section>
 <div id="dijelovi"></div>
 <section id="gradnja"></section>
@@ -184,7 +193,7 @@ function labs(){build();faults()}
 function fix(j){if(j===F[s.f].a){s.f++;found=false;fmsg='✓ Kvar je uklonjen.';save()}else fmsg='✗ To ne rješava problem. Razmisli ponovno.';faults()}
 function tap(e){
  const g=e.target.closest('[data-k]');if(!g)return;const k=g.dataset.k,box=g.closest('section').id;
- if(box==='kvar'){if(!F[s.f]||found)return;found=k===F[s.f].k;fmsg=found?'':'✗ Ovaj uređaj radi. Pročitaj opis još jednom.';return faults()}
+ if(box==='kvar')return;
  if(!sel||sel===k){sel=sel?null:k;return build()}
  const key=[sel,k].sort().join('-'),need=NEED.find(n=>n.replace('*','')===key);sel=null;
  if(!need)msg='✗ Ta dva uređaja ne spajamo izravno. Koji ih mrežni uređaj povezuje?';
@@ -257,7 +266,7 @@ build=function(){
  if(cur===null)cur=Math.min(s.sc,SC.length-1);
  s.pl=s.pl||{};const c=SC[cur],l=s.l[cur]||[],full=l.length===c.l.length,a=s.qa[cur],pl=full?Object.keys(c.p):(s.pl[cur]||[]);
  el('gradnja').innerHTML=head+SC.map((x,n)=>`<button class="o ${n===cur?'on':''}" data-sc="${n}" ${n>s.sc?'disabled':''}>${n<s.sc?'✅':n+1+'.'} ${x.n}</button>`).join('')+
- `<h3>Scenarij ${cur+1}: ${c.n}</h3><div class="info"><p>${c.t}</p></div><p>🖱️ <b>Zadatak:</b> ${c.z} Shema je prazna. <b>1. korak:</b> klikni uređaje koji ti trebaju. <b>2. korak:</b> povuci strelicu mišem (ili prstom) od uređaja do uređaja.</p><p>🧰 Kutija s opremom: ${Object.entries(DEV).map(([k,v])=>`<button class="o" data-add="${k}" ${pl.includes(k)?'disabled':''}>➕ ${v[1]}</button>`).join('')}</p>
+ `<div class="banner">📌 <b>Scenarij ${cur+1} od ${SC.length}</b>: ${c.n}. Riješeno: ${s.sc} / ${SC.length}.<br>Dok ne riješiš svih ${SC.length} scenarija, ne možeš dalje (8. dio).</div><div class="pg"><i style="width:${s.sc/SC.length*100}%"></i></div><div class="info"><p>${c.t}</p></div><p class="upute">🖱️ <b>ZADATAK:</b> ${c.z} Shema je prazna. <b>1. korak:</b> klikni uređaje koji ti trebaju. <b>2. korak:</b> povuci strelicu mišem (ili prstom) od uređaja do uređaja.</p><p>🧰 Kutija s opremom: ${Object.entries(DEV).map(([k,v])=>`<button class="o" data-add="${k}" ${pl.includes(k)?'disabled':''}>➕ ${v[1]}</button>`).join('')}</p>
  <svg class="lab" viewBox="0 0 600 360" style="touch-action:none"><defs><marker id="vrh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#123c69"/></marker></defs>${pl.length?'':'<text x="300" y="185">Prazna shema: dodaj uređaje iz kutije s opremom</text>'}${l.map(k=>arrow(c,k)).join('')}${Object.entries(c.p).filter(([k])=>pl.includes(k)).map(([k,q])=>`<g data-n="${k}" tabindex="0" style="cursor:grab" role="button" aria-label="${DEV[k][1]}" class="${k===from?'sel':''}">${node(DEV[k][0],q[0],q[1],DEV[k][1])}</g>`).join('')}</svg>
  <p role="status"><b>Veze: ${l.length} / ${c.l.length}.</b> ${full?'🎉 Mreža radi!':hint} <button data-reset>↩️ Isprazni shemu</button></p>`+
  (full?`<p>❓ <b>${c.q}</b></p>${c.o.map((o,n)=>`<button class="o ${a===n?'on':''}" data-a="${n}">${o}</button>`).join('')}<p>${a===undefined?'':a===c.a?'✓ Točno! '+(cur<SC.length-1?'Prijeđi na sljedeći scenarij.':'Sada otkloni kvarove u 8. dijelu.'):'✗ Pročitaj gradivo i pokušaj ponovno.'}</p>`:'');
@@ -355,7 +364,7 @@ function plan(){
  return `<svg class="pic" viewBox="0 0 600 500" aria-label="Tlocrt učionice">${all}${route?`<path d="${route}" fill="none" stroke="#e8590c" stroke-width="6"/>`+(still?'':`<circle r="10" fill="#ffc43d" stroke="#123c69"><animateMotion dur="3s" repeatCount="indefinite" path="${route}"/></circle>`):''}${pcs}<rect x="440" y="8" width="152" height="72" rx="8" fill="#123c69"/><rect x="446" y="14" width="44" height="60" rx="6" fill="#fff"/>${ico('sw',468,30,.26)}${ico('rt',468,57,.24)}<text x="540" y="35" style="fill:#fff;font-size:13px">preklopnik</text><text x="540" y="62" style="fill:#fff;font-size:13px">usmjerivač</text><text x="150" y="35">🧑‍🏫 ploča</text>${two?'':a!==undefined?'<text x="370" y="35">➡️ 🌍</text>':''}<text x="145" y="490">1. stupac</text><text x="415" y="490">2. stupac</text></svg>`+
  `<p class="res">${a===undefined?'👆 Klikni jedno računalo.':two?`Računalo ${a+1} → <b>preklopnik</b> → računalo ${b+1}. Podaci ostaju u učionici (LAN).`:`Računalo ${a+1} → <b>preklopnik</b> → <b>usmjerivač</b> → internet. Klikni još jedno računalo.`}</p>`;
 }
-const room='<h3>🏫 Primjer: mreža u našoj učionici</h3><p>Imamo <b>24 računala</b> u dva stupca. Svaki stupac ima <b>4 reda po 3 računala</b>. U gornjem desnom kutu je <b>računalni ormarić</b> na zidu, a u njemu preklopnik i usmjerivač (ruter).</p>'+L(['🔌 Svako računalo ima <b>svoj LAN kabel</b> do preklopnika. Kabeli su skupljeni i vode se do ormarića.','🔀 <b>Preklopnik</b> prima podatke i prosljeđuje ih samo računalu kojem su namijenjeni.','📡 <b>Usmjerivač</b> povezuje učionicu s internetom. Odgovor se istim putem vraća do tvog računala.','🧮 Za 24 računala i vezu s usmjerivačem preklopnik treba <b>najmanje 25 priključaka</b>.'])+'<p><b>Isprobaj:</b> klikni jedno računalo, a zatim drugo, i prati žuti paket.</p>';
+const room='<h3>🏫 Primjer: mreža u našoj učionici</h3><p>Imamo <b>24 računala</b> u dva stupca. Svaki stupac ima <b>4 reda po 3 računala</b>. U gornjem desnom kutu je <b>računalni ormarić</b> na zidu, a u njemu preklopnik i usmjerivač (ruter).</p>'+L(['🔌 Svako računalo ima <b>svoj LAN kabel</b> do preklopnika. Kabeli su skupljeni i vode se do ormarića.','🔀 <b>Preklopnik</b> prima podatke i prosljeđuje ih samo računalu kojem su namijenjeni.','📡 <b>Usmjerivač</b> povezuje učionicu s internetom. Odgovor se istim putem vraća do tvog računala.','🧮 Za 24 računala i vezu s usmjerivačem preklopnik treba <b>najmanje 25 priključaka</b>.'])+'<p class="upute"><b>Isprobaj:</b> klikni jedno računalo, a zatim drugo, i prati žuti paket.</p>';
 const base4=D[3].i;
 Object.defineProperty(D[3],'i',{get:()=>base4+room+'<div id="ucionica">'+plan()+'</div>'});
 function choose(e){const g=e.target.closest('[data-u]');if(!g)return false;const n=+g.dataset.u;sel4=sel4.length===1&&sel4[0]!==n?[sel4[0],n]:[n];el('ucionica').innerHTML=plan();return true}
@@ -406,6 +415,43 @@ function ipScheme(){
 const ipTask=B('',['192.168.1.12','192.168.1.13','192.168.1.10','192.168.1.11'],1,'Svaki uređaj u istoj mreži mora imati svoju adresu: .10 ima poslužitelj, .11 računalo 1, a .12 računalo 3.');
 Object.defineProperty(ipTask,'q',{get:()=>'🚨 <b>Riješi problem u mreži!</b> Računala 1 i 2 imaju istu IP adresu pa mreža ne radi ispravno. Koju <b>novu adresu</b> treba dobiti računalo 2?'+ipScheme()});
 if(ipk>=0)D[4].z[ipk]=ipTask;
+
+// 8. dio: popravci povlačenjem
+F.length=0;
+F.push({t:'Računalo ne vidi mrežu: ne može ispisivati ni otvoriti web. Ostali uređaji rade. Kabel mu je ispao.',task:'Ponovno spoji računalo na preklopnik: povuci strelicu od računala do preklopnika.',type:'link',link:'pc-sw',cut:'pc-sw',hint:'Potraži vezu označenu škarama ✂️.'},
+{t:'Računala se vide i ispisuju, ali nitko nema internet.',task:'Povuci strelicu od usmjerivača do interneta.',type:'link',link:'net-rt',cut:'net-rt',hint:'Potraži vezu označenu škarama ✂️.'},
+{t:'Samo tablet nema mrežu. Na njemu je isključen Wi-Fi.',task:'Povuci žuti gumb na tablet.',type:'token',label:'📶 Uključi Wi-Fi',target:['tab'],cut:'rt-tab*',hint:'Pročitaj opis problema.'},
+{t:'Računalo i pisač imaju istu adresu 192.168.1.5 pa ispis ne radi.',task:'Povuci slobodnu adresu na pisač.',type:'token',label:'🏷️ 192.168.1.6',target:['pr'],ip:1,hint:'Pročitaj opis problema.'});
+const FH='<h2>8. 🧑‍🔧 Mrežni serviser: otkloni kvarove</h2><span class="tag">📖 PROČITAJ: nastavno gradivo</span><div class="info"><p>Kvar tražimo redom: 1. Je li kabel priključen ili je Wi-Fi uključen? 2. Radi li problem samo na jednom uređaju ili na svima? 3. Ima li svaki uređaj svoju IP adresu?</p><p>🔧 <b>Popravci:</b> kabel koji je ispao ponovno <b>spojimo</b>, isključeni Wi-Fi <b>uključimo</b>, a uređaju sa zauzetom adresom <b>dodijelimo novu, slobodnu IP adresu</b>.</p></div><div class="zad">✏️ ZADACI: sada ti!</div>';
+let kfrom=null,kd=null;
+faults=function(){
+ s.f=s.f||0;const f=F[s.f],n=s.sc||0;
+ if(n<SC.length){el('kvar').innerHTML=FH+`<div class="banner">🔒 Ovaj dio ima ${F.length} kvara. Otključava se kada riješiš svih ${SC.length} scenarija u 7. dijelu (riješeno: ${n} / ${SC.length}).</div>`;return}
+ const steps=F.map((_,i)=>`<span class="st ${i<s.f?'done':i===s.f?'now':''}">${i<s.f?'✅':i+1}</span>`).join('');
+ const bar=`<div class="banner">🔧 <b>Kvar ${Math.min(s.f+1,F.length)} od ${F.length}</b> ${steps}<br>Dok ne popraviš sva ${F.length} kvara, ne možeš završiti listić.</div><div class="pg"><i style="width:${s.f/F.length*100}%"></i></div>`;
+ if(!f){el('kvar').innerHTML=FH+bar+scheme(NEED)+`<div class="upute">🏆 Sva ${F.length} kvara su popravljena! Rezultat vidiš na kraju listića.</div>`;score();return}
+ let svg=scheme(NEED,f.cut,kfrom);
+ if(f.ip)svg=svg.replace('</svg>','<text x="80" y="135" style="fill:#c92a2a">192.168.1.5</text><text x="300" y="135" style="fill:#c92a2a">192.168.1.5</text></svg>');
+ if(f.type==='token')svg=svg.replace('0 0 600 410','0 0 600 480').replace('</svg>',`<g data-k="tokn" tabindex="0" role="button" aria-label="${f.label}" class="${kfrom==='tokn'?'sel':''}" style="cursor:grab"><rect x="170" y="418" width="260" height="46" rx="23" fill="#ffc43d" stroke="${kfrom==='tokn'?'#ff8a00':'#123c69'}" stroke-width="4"/><text x="300" y="448" style="font-size:19px">${f.label}</text></g></svg>`);
+ el('kvar').innerHTML=FH+bar+`<div class="upute">🖱️ <b>ZADATAK:</b> ${f.task}</div><p class="res">🩺 <b>Problem:</b> ${f.t}</p>${svg}<p role="status" class="res">${fmsg}</p>`;
+};
+function attempt(a,b){const f=F[s.f];kfrom=null;if(!f)return;
+ const tk=a==='tokn'?b:b==='tokn'?a:null;
+ const ok=f.type==='link'?tk===null&&key(a,b)===f.link:tk!==null&&f.target.includes(tk);
+ fmsg=ok?'✓ Kvar je uklonjen!':'✗ To ne rješava kvar. '+f.hint;
+ if(ok){s.f++;save()}faults()}
+const KG=t=>t&&t.closest?t.closest('#kvar [data-k]'):null;
+const kpos=k=>k==='tokn'?[300,441]:[P[k][1],P[k][2]];
+document.addEventListener('pointerdown',e=>{const g=KG(e.target);if(!g||!F[s.f]||(s.sc||0)<SC.length)return;e.preventDefault();const svg=g.closest('svg'),q=kpos(g.dataset.k),l=document.createElementNS('http://www.w3.org/2000/svg','line');
+ [['x1',q[0]],['y1',q[1]],['x2',q[0]],['y2',q[1]],['stroke','#ff8a00'],['marker-end','url(#vrh)']].forEach(([a,v])=>l.setAttribute(a,v));l.style.pointerEvents='none';svg.appendChild(l);kd={k:g.dataset.k,svg,l}});
+document.addEventListener('pointermove',e=>{if(!kd)return;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(kd.svg.getScreenCTM().inverse());kd.l.setAttribute('x2',q.x);kd.l.setAttribute('y2',q.y)});
+document.addEventListener('pointerup',e=>{if(!kd)return;const a=kd.k,g=KG(document.elementFromPoint(e.clientX,e.clientY));kd.l.remove();kd=null;if(!g)return;const b=g.dataset.k;if(a!==b)attempt(a,b);else if(kfrom&&kfrom!==a)attempt(kfrom,a);else{kfrom=kfrom?null:a;faults()}});
+document.addEventListener('pointercancel',()=>{if(kd){kd.l.remove();kd=null}});
+document.addEventListener('keydown',e=>{const g=KG(e.target);if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const a=g.dataset.k;if(kfrom&&kfrom!==a)attempt(kfrom,a);else{kfrom=kfrom?null:a;faults()}}});
+// završetak tek nakon svega
+const sc2=score;
+score=function(){sc2();if(D.every((d,i)=>s.c[i])&&(s.sc||0)>=SC.length&&(s.f||0)>=F.length)return;
+ el('kraj').textContent=`🔒 Za završetak riješi sve: 6 poglavlja, ${SC.length} scenarija (7. dio) i ${F.length} kvara (8. dio). Riješeno: poglavlja ${D.filter((d,i)=>s.c[i]).length} / 6, scenarija ${s.sc||0} / ${SC.length}, kvarova ${s.f||0} / ${F.length}.`};
 const KEY='mreze6d';let s={v:{},c:{}};
 try{s=JSON.parse(localStorage.getItem(KEY))||s}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
