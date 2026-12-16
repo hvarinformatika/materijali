@@ -1,0 +1,17 @@
+POVEZNICA RAZREDA + PIN · nadogradnja postojeće Cloudflare probe
+Na GitHub naslovnici se ništa ne mijenja. Ovo ažurira isti probni Worker,
+bez nove baze i bez vraćanja stare nastavničke zaporke.
+
+U Terminalu upiši bash i razmak. Povuci datoteku azuriraj.sh u Terminal.
+Dodaj razmak i povuci mapu u kojoj si prvi put pokrenuo postavljanje
+Cloudflare portala (mapu u kojoj je wrangler.toml). Pritisni Enter.
+Ako se prikazuje Worker ucimo-pilot-49beda73 i račun je na Free planu,
+upiši DA. Ne pokreći ponovno stari instalacijski skript.
+
+Kad objava završi:
+1. Otvori nastavnički ulaz i prijavi se svojom sadašnjom zaporkom.
+2. Ako su prijave već bile otvorene, zatvori pa ponovno otvori 5.a.
+   Ako nisu, samo ih otvori. Klikni „Kopiraj poveznicu razreda”.
+3. Na drugom uređaju otvori poveznicu, izaberi svoje probno ime i upiši
+   postojeći PIN. Poveznica istječe kad zatvoriš prijave ili nakon 90 min.
+   Provjeri da se vraćaju zadatak i bodovi.

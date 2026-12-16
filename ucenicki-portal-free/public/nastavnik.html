@@ -39,6 +39,23 @@ function render(group){
  list.replaceChildren();note.replaceChildren();
  const controls=document.querySelector('#controls');controls.replaceChildren();
  const open=Number(data.windows[group])>Date.now();
+ const showLink=async()=>{
+  const url=new URL('/',location.origin);
+  url.hash=new URLSearchParams({razred:group,ulaz:data.links[group]}).toString();
+  note.replaceChildren();
+  const label=document.createElement('label'),field=document.createElement('input');
+  label.htmlFor='share-link';label.textContent='Aktivna poveznica za '+group+': ';
+  field.id='share-link';field.type='url';field.value=url.href;field.readOnly=true;
+  note.append(label,field);field.select();
+  try{await navigator.clipboard.writeText(url.href);note.append(' Poveznica je kopirana.');}
+  catch{note.append(' Kopiraj označenu poveznicu.');}
+ };
+ if(open&&data.links[group]){
+  const share=document.createElement('button');share.type='button';share.textContent='Kopiraj poveznicu razreda';
+  share.onclick=showLink;controls.append(share,' ');
+ }else if(open){
+  const n=document.createElement('p');n.textContent='Za izdavanje poveznice zatvori pa ponovno otvori prijave.';controls.append(n);
+ }
  for(const [label,action] of [
   [open?'Zatvori prijave':'Otvori prijave (90 min)',async()=>{await api('window',{group,open:!open});await load(group);}],
   ['Jednokratni kod za registraciju',async()=>{const x=await api('invite',{group});note.textContent='Privatni kod za '+group+' (vrijedi 1 sat): '+x.code;}]
@@ -51,13 +68,13 @@ function render(group){
  if(!rows.length){list.textContent='Nema probnih računa u ovom razredu.';return;}
  rows.forEach(a=>{
   const row=document.createElement('div'), label=document.createElement('strong'), button=document.createElement('button');
-  row.className='row';label.textContent=a.name+(a.requested?' · traži novi PIN':'');button.type='button';button.textContent='Novi PIN';button.setAttribute('aria-label','Novi PIN za '+a.name);
+  row.className='row';label.textContent=a.name+' (učeniku piše '+a.label+')'+(a.requested?' · traži novi PIN':'');button.type='button';button.textContent='Novi PIN';button.setAttribute('aria-label','Novi PIN za '+a.name);
   button.onclick=async()=>{
    if(!confirm('Izdati novi PIN za '+a.name+'? Stari PIN i postojeće prijave prestat će vrijediti. Napredak ostaje.'))return;
    const pick=document.querySelector('#class');pick.disabled=true;const buttons=view.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);note.replaceChildren();
    try{
     const x=await api('reset',{id:a.id,group:a.group}), out=document.createElement('output');
-    note.append('Novi PIN za '+x.name+' ('+x.group+'): ');out.textContent=x.pin;a.requested=false;label.textContent=a.name;note.append(out,'. Zapiši ga prije odlaska s ove stranice.');
+    note.append('Novi PIN za '+x.name+' ('+x.group+'): ');out.textContent=x.pin;a.requested=false;label.textContent=a.name+' (učeniku piše '+a.label+')';note.append(out,'. Zapiši ga prije odlaska s ove stranice.');
    }catch(e){note.textContent=e.message;}finally{pick.disabled=false;buttons.forEach(b=>b.disabled=false);}
   };
   row.append(label,button);list.append(row);

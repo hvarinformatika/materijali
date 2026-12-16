@@ -16,6 +16,21 @@ async function throttle(key,limit){
   if(next>limit)return false;tx.set(r,{n:next,expiresAt:new Date(Date.now()+3600000)});return true;});
  if(!ok)fail(429,"Previše zahtjeva. Pokušaj za minutu.");
 }
+function studentLabels(pupils){
+ const rows=Object.entries(pupils||{}).map(([id,a])=>{
+  const parts=a.name.trim().split(/\s+/u), first=parts[0], last=parts[parts.length-1];
+  return {id,label:first+(parts.length>1?" "+[...last][0]+".":"")};
+ }).sort((a,b)=>a.label.localeCompare(b.label,"hr")||a.id.localeCompare(b.id));
+ const counts=new Map(), seen=new Map();
+ for(const x of rows)counts.set(x.label,(counts.get(x.label)||0)+1);
+ return rows.map(x=>{
+  if(counts.get(x.label)===1)return x;
+  const n=(seen.get(x.label)||0)+1;seen.set(x.label,n);return {...x,label:x.label+" ("+n+")"};
+ });
+}
+const joinKey=(group,d)=>d?.joinNonce?tag("class-link",group,d.joinNonce):null;
+const open=(d)=>(d?.openUntil||0)>Date.now();
+const onClassLink=(group,d,provided)=>open(d)&&typeof provided==="string"&&provided.length===64&&same(provided,joinKey(group,d));
 function selectPin(group,pupils){
  const used=new Set(Object.values(pupils).flatMap(x=>[x.pin,...(x.retired||[])]));
  if(used.size>=9000)fail(409,"Nema dovoljno slobodnih PIN-ova.");
@@ -52,14 +67,19 @@ return async(req,res)=>{
   if(!teacherSession(s))fail(401,"Najprije se prijavi kao nastavnik.");
   if(path==="teacher/roster"&&!isPost){
    const docs=await db.getAll(...classes.map(getClass));
-   return res.json({classes,windows:Object.fromEntries(docs.map(x=>[x.id,x.data()?.openUntil||0])),accounts:docs.flatMap(x=>Object.entries(x.data()?.pupils||{}).map(([id,a])=>({id,group:x.id,name:a.name,requested:!!a.requested})))});
+   return res.json({classes,windows:Object.fromEntries(docs.map(x=>[x.id,x.data()?.openUntil||0])),
+    links:Object.fromEntries(docs.map(x=>[x.id,open(x.data())?joinKey(x.id,x.data()):null])),
+    accounts:docs.flatMap(x=>{
+     const pupils=x.data()?.pupils||{};
+     return studentLabels(pupils).map(({id,label})=>({id,label,group:x.id,name:pupils[id].name,requested:!!pupils[id].requested}));
+    })});
   }
   if(!isPost)fail(405,"Zahtjev nije dopušten.");
   if(path==="teacher/logout"){await sr.delete();return res.json({});}
   askGroup();
   const cr=getClass(group);
   if(path==="teacher/window"){
-   await cr.set({openUntil:body.open===true?now+90*60000:0},{merge:true});return res.json({});
+   await cr.set({openUntil:body.open===true?now+90*60000:0,joinNonce:body.open===true?randomBytes(24).toString("base64url"):null},{merge:true});return res.json({});
   }
   if(path==="teacher/invite"){
    const code=randomBytes(9).toString("base64url");
@@ -100,12 +120,25 @@ return async(req,res)=>{
    if(a&&!a.requested){a.requested=true;tx.set(cr,{pupils},{merge:true});}
   });return res.json({});
  }
+ if(path==="class-link"&&isPost){
+  askGroup();
+  if(typeof body.link!=="string"||!/^[a-f0-9]{64}$/.test(body.link))fail(403,"Poveznica razreda nije aktivna.");
+  await throttle("class-link:"+ip+":"+group,90);
+  const d=(await getClass(group).get()).data();
+  if(!onClassLink(group,d,body.link))fail(403,"Poveznica razreda nije aktivna. Zatraži novu od nastavnika.");
+  return res.json({students:studentLabels(d.pupils)});
+ }
  if(path==="login"&&isPost){
   askGroup();await throttle("login:"+ip+":"+group,80);
   if(typeof body.pin!=="string"||!/^\d{4}$/.test(body.pin))fail(400,"Upiši četiri znamenke.");
   const d=(await getClass(group).get()).data();if((d?.openUntil||0)<=now)fail(403,"Nastavnik još nije otvorio prijavu za taj razred.");
   const wanted=tag("pin",group,body.pin);
-  const pair=Object.entries(d.pupils||{}).find(([,x])=>same(x.pin,wanted));
+  let pair;
+  if(Object.hasOwn(body,"link")||Object.hasOwn(body,"student")){
+   if(!onClassLink(group,d,body.link))fail(403,"Poveznica razreda više nije aktivna.");
+   const candidate=typeof body.student==="string"&&Object.hasOwn(d.pupils||{},body.student)?d.pupils[body.student]:null;
+   if(candidate&&same(candidate.pin,wanted))pair=[body.student,candidate];
+  }else pair=Object.entries(d.pupils||{}).find(([,x])=>same(x.pin,wanted));
   if(!pair){await throttle("pin-error:"+ip+":"+group,8);fail(401,"Razred ili PIN nije točan.");}
   const [id,a]=pair, work=(await ref("digitalna",id).get()).data();
   return res.json({name:a.name,work:work?.work||null,rev:work?.rev||0,token:await issue({kind:"pupil",group,id,ver:a.ver,exp:d.openUntil})});

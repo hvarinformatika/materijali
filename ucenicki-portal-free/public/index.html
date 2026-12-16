@@ -95,7 +95,7 @@ document.querySelector('header').insertAdjacentHTML('beforeend','<small>UČIMO Z
 async function signOutPilot(){
  if(pilotSaving)await pilotSaving;
  if(pilotFailure&&!confirm('Posljednja promjena nije spremljena. Odjaviti se svejedno?'))return;
- try{await api('logout',{});}catch{}sessionStorage.removeItem('ucimo-pupil-v1');location.href='/';
+ try{await api('logout',{});}catch{}sessionStorage.removeItem('ucimo-pupil-v1');location.reload();
 }
 document.querySelector('#signout').onclick=signOutPilot;
 const groupsPilot=Array.from({length:4},(_,i)=>i+5).flatMap(n=>['a','b'].map(l=>n+'.'+l));
@@ -136,5 +136,30 @@ function loginPilot(selected=''){
   catch(e){error.textContent=e.message;button.disabled=false;}
  };
 }
-api('state').then(enterPilot).catch(()=>{sessionStorage.removeItem('ucimo-pupil-v1');loginPilot();});
+const classQuery=new URLSearchParams(location.hash.slice(1));
+const classGroup=classQuery.get('razred'), classProof=classQuery.get('ulaz');
+async function enterClassLink(){
+ if(!classQuery.has('ulaz'))return loginPilot();
+ app.innerHTML='<h2>Prijava putem poveznice razreda</h2><p role="status">Učitavam popis…</p>';
+ try{
+  const x=await api('class-link',{group:classGroup,link:classProof});
+  app.innerHTML='<h2 id="class-name"></h2><p>Odaberi svoje ime i upiši svoj postojeći PIN.</p><form id="link-form"><p><label for="student">Moje ime</label><br><select id="student" required><option value="" selected disabled>Odaberi svoje ime</option></select></p><p><label for="link-pin">PIN</label><br><input id="link-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" required></p><button class="primary">Uđi</button></form><p><button type="button" id="ordinary-login">Obična prijava ili registracija</button></p><p id="link-error" role="alert"></p>';
+  document.querySelector('#class-name').textContent='Prijava za '+classGroup;
+  const sel=document.querySelector('#student');
+  x.students.forEach(a=>{const option=document.createElement('option');option.value=a.id;option.textContent=a.label;sel.append(option);});
+  const err=document.querySelector('#link-error');
+  if(!x.students.length)err.textContent='Na popisu još nema učenika. Najprije se registriraj uz jednokratni kod nastavnika.';
+  document.querySelector('#ordinary-login').onclick=()=>loginPilot(classGroup);
+  document.querySelector('#link-form').onsubmit=async ev=>{
+   ev.preventDefault();const button=ev.currentTarget.querySelector('button');button.disabled=true;err.textContent='';
+   try{enterPilot(await api('login',{group:classGroup,link:classProof,student:sel.value,pin:document.querySelector('#link-pin').value}));}
+   catch(e){err.textContent=e.message;button.disabled=false;}
+  };
+ }catch(e){
+  app.innerHTML='<h2>Poveznica razreda nije otvorena</h2><p id="link-message"></p><button type="button" id="link-back">Na običnu prijavu</button>';
+  document.querySelector('#link-message').textContent=e.message;
+  document.querySelector('#link-back').onclick=()=>loginPilot(groupsPilot.includes(classGroup)?classGroup:'');
+ }
+}
+api('state').then(enterPilot).catch(()=>{sessionStorage.removeItem('ucimo-pupil-v1');enterClassLink();});
 </script></html>
