@@ -60,9 +60,7 @@ body{font-size:17px}.q label{font-size:1.08rem;font-weight:600}.res{font-size:1r
 <h2>Kraj listića</h2>
 <details class="info"><summary><b>📚 Mali pojmovnik (otvori za ponavljanje)</b></summary>
 <p><b>Mreža:</b> povezani uređaji koji razmjenjuju podatke.<br><b>Klijent:</b> uređaj koji traži podatke ili uslugu.<br><b>Poslužitelj:</b> računalo koje ih daje.<br><b>Preklopnik:</b> povezuje uređaje u lokalnoj mreži.<br><b>Usmjerivač:</b> povezuje mrežu s internetom.<br><b>Paket:</b> mali dio podataka.<br><b>IP adresa:</b> adresa uređaja u mreži.<br><b>Protokol:</b> pravilo komunikacije.</p></details>
-<h3>📊 Kriteriji ocjenjivanja (ukupno 60 bodova)</h3>
-<div class="scroll"><table><tr><th>Bodovi</th><th>Postotak</th><th>Ocjena</th></tr><tr><td>54–60</td><td>90–100 %</td><td>odličan (5)</td></tr><tr><td>45–53</td><td>75–89 %</td><td>vrlo dobar (4)</td></tr><tr><td>39–44</td><td>65–74 %</td><td>dobar (3)</td></tr><tr><td>30–38</td><td>50–64 %</td><td>dovoljan (2)</td></tr><tr><td>0–29</td><td>0–49 %</td><td>nedovoljan (1)</td></tr></table></div>
-<p>Za ocjenu se broje bodovi iz <b>prvog pokušaja</b>. Ponovni pokušaj služi za učenje i otključavanje.</p>
+<h3>📊 Kriteriji ocjenjivanja</h3><div class="scroll" id="tablica"></div><p>Za ocjenu se broje bodovi iz <b>prvog pokušaja</b> u poglavljima, uz bodove za svaki uspješno riješen scenarij (7. dio) i svaki popravljen kvar (8. dio). Ponovni pokušaj služi za učenje i otključavanje.</p>
 <p id="kraj"></p>
 <button onclick="window.print()">Ispiši ili spremi kao PDF</button> <button onclick="ispocetka()">Počni ispočetka</button>
 <p id="potvrda" hidden><b>Brišu se svi odgovori.</b> <button onclick="obrisi()">Da, obriši</button></p>
@@ -266,7 +264,7 @@ build=function(){
  if(cur===null)cur=Math.min(s.sc,SC.length-1);
  s.pl=s.pl||{};const c=SC[cur],l=s.l[cur]||[],full=l.length===c.l.length,a=s.qa[cur],pl=full?Object.keys(c.p):(s.pl[cur]||[]);
  el('gradnja').innerHTML=head+SC.map((x,n)=>`<button class="o ${n===cur?'on':''}" data-sc="${n}" ${n>s.sc?'disabled':''}>${n<s.sc?'✅':n+1+'.'} ${x.n}</button>`).join('')+
- `<div class="banner">📌 <b>Scenarij ${cur+1} od ${SC.length}</b>: ${c.n}. Riješeno: ${s.sc} / ${SC.length}.<br>Dok ne riješiš svih ${SC.length} scenarija, ne možeš dalje (8. dio).</div><div class="pg"><i style="width:${s.sc/SC.length*100}%"></i></div><div class="info"><p>${c.t}</p></div><p class="upute">🖱️ <b>ZADATAK:</b> ${c.z} Shema je prazna. <b>1. korak:</b> klikni uređaje koji ti trebaju. <b>2. korak:</b> povuci strelicu mišem (ili prstom) od uređaja do uređaja.</p><p>🧰 Kutija s opremom: ${Object.entries(DEV).map(([k,v])=>`<button class="o" data-add="${k}" ${pl.includes(k)?'disabled':''}>➕ ${v[1]}</button>`).join('')}</p>
+ `<div class="banner">📌 <b>Scenarij ${cur+1} od ${SC.length}</b>: ${c.n}. Riješeno: ${s.sc} / ${SC.length}.<br>Dok ne riješiš svih ${SC.length} scenarija, ne možeš dalje (8. dio). Svaki riješen scenarij nosi 1 bod.</div><div class="pg"><i style="width:${s.sc/SC.length*100}%"></i></div><div class="info"><p>${c.t}</p></div><p class="upute">🖱️ <b>ZADATAK:</b> ${c.z} Shema je prazna. <b>1. korak:</b> klikni uređaje koji ti trebaju. <b>2. korak:</b> povuci strelicu mišem (ili prstom) od uređaja do uređaja.</p><p>🧰 Kutija s opremom: ${Object.entries(DEV).map(([k,v])=>`<button class="o" data-add="${k}" ${pl.includes(k)?'disabled':''}>➕ ${v[1]}</button>`).join('')}</p>
  <svg class="lab" viewBox="0 0 600 360" style="touch-action:none"><defs><marker id="vrh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#123c69"/></marker></defs>${pl.length?'':'<text x="300" y="185">Prazna shema: dodaj uređaje iz kutije s opremom</text>'}${l.map(k=>arrow(c,k)).join('')}${Object.entries(c.p).filter(([k])=>pl.includes(k)).map(([k,q])=>`<g data-n="${k}" tabindex="0" style="cursor:grab" role="button" aria-label="${DEV[k][1]}" class="${k===from?'sel':''}">${node(DEV[k][0],q[0],q[1],DEV[k][1])}</g>`).join('')}</svg>
  <p role="status"><b>Veze: ${l.length} / ${c.l.length}.</b> ${full?'🎉 Mreža radi!':hint} <button data-reset>↩️ Isprazni shemu</button></p>`+
  (full?`<p>❓ <b>${c.q}</b></p>${c.o.map((o,n)=>`<button class="o ${a===n?'on':''}" data-a="${n}">${o}</button>`).join('')}<p>${a===undefined?'':a===c.a?'✓ Točno! '+(cur<SC.length-1?'Prijeđi na sljedeći scenarij.':'Sada otkloni kvarove u 8. dijelu.'):'✗ Pročitaj gradivo i pokušaj ponovno.'}</p>`:'');
@@ -428,7 +426,7 @@ faults=function(){
  s.f=s.f||0;const f=F[s.f],n=s.sc||0;
  if(n<SC.length){el('kvar').innerHTML=FH+`<div class="banner">🔒 Ovaj dio ima ${F.length} kvara. Otključava se kada riješiš svih ${SC.length} scenarija u 7. dijelu (riješeno: ${n} / ${SC.length}).</div>`;return}
  const steps=F.map((_,i)=>`<span class="st ${i<s.f?'done':i===s.f?'now':''}">${i<s.f?'✅':i+1}</span>`).join('');
- const bar=`<div class="banner">🔧 <b>Kvar ${Math.min(s.f+1,F.length)} od ${F.length}</b> ${steps}<br>Dok ne popraviš sva ${F.length} kvara, ne možeš završiti listić.</div><div class="pg"><i style="width:${s.f/F.length*100}%"></i></div>`;
+ const bar=`<div class="banner">🔧 <b>Kvar ${Math.min(s.f+1,F.length)} od ${F.length}</b> ${steps}<br>Dok ne popraviš sva ${F.length} kvara, ne možeš završiti listić. Svaki popravljen kvar nosi 1 bod.</div><div class="pg"><i style="width:${s.f/F.length*100}%"></i></div>`;
  if(!f){el('kvar').innerHTML=FH+bar+scheme(NEED)+`<div class="upute">🏆 Sva ${F.length} kvara su popravljena! Rezultat vidiš na kraju listića.</div>`;score();return}
  let svg=scheme(NEED,f.cut,kfrom);
  if(f.ip)svg=svg.replace('</svg>','<text x="80" y="135" style="fill:#c92a2a">192.168.1.5</text><text x="300" y="135" style="fill:#c92a2a">192.168.1.5</text></svg>');
@@ -452,7 +450,30 @@ document.addEventListener('keydown',e=>{const g=KG(e.target);if(g&&(e.key==='Ent
 const sc2=score;
 score=function(){sc2();if(D.every((d,i)=>s.c[i])&&(s.sc||0)>=SC.length&&(s.f||0)>=F.length)return;
  el('kraj').textContent=`🔒 Za završetak riješi sve: 6 poglavlja, ${SC.length} scenarija (7. dio) i ${F.length} kvara (8. dio). Riješeno: poglavlja ${D.filter((d,i)=>s.c[i]).length} / 6, scenarija ${s.sc||0} / ${SC.length}, kvarova ${s.f||0} / ${F.length}.`};
-const KEY='mreze6d';let s={v:{},c:{}};
+
+// === konačno bodovanje i verzije ===
+const CONT=false, START=3;
+const REQ=i=>!CONT||i>=START;
+if(CONT)for(let i=0;i<START;i++)D[i].n+=' · ponavljanje, ne ulazi u bodove';
+open_=function(i){return i===0||(CONT&&i<=START)||(open_(i-1)&&passed(i-1))};
+const MAXB=()=>D.reduce((t,d,i)=>t+(REQ(i)?result(i)[1]:0),0)+SC.length+F.length;
+const BOD=()=>D.reduce((t,d,i)=>t+(REQ(i)?((s.first||{})[i]??(s.c[i]?result(i)[0]:0)):0),0)+Math.min(s.sc||0,SC.length)+Math.min(s.f||0,F.length);
+const ocjena=(b,m)=>b*100>=90*m?'odličan (5)':b*100>=75*m?'vrlo dobar (4)':b*100>=65*m?'dobar (3)':b*100>=50*m?'dovoljan (2)':'nedovoljan (1)';
+function tablica(m){const mn=p=>Math.ceil(m*p/100),r=[[mn(90),m,'odličan (5)','90–100 %'],[mn(75),mn(90)-1,'vrlo dobar (4)','75–89 %'],[mn(65),mn(75)-1,'dobar (3)','65–74 %'],[mn(50),mn(65)-1,'dovoljan (2)','50–64 %'],[0,mn(50)-1,'nedovoljan (1)','0–49 %']];
+ return `<table><tr><th>Bodovi (od ${m})</th><th>Postotak</th><th>Ocjena</th></tr>`+r.map(x=>`<tr><td>${x[0]}–${x[1]}</td><td>${x[3]}</td><td>${x[2]}</td></tr>`).join('')+'</table>'}
+score=function(){
+ const b=BOD(),m=MAXB(),req=D.filter((d,i)=>REQ(i)).length,nd=D.filter((d,i)=>REQ(i)&&s.c[i]).length,sc=s.sc||0,f=s.f||0;
+ const done=nd===req&&sc>=SC.length&&f>=F.length;
+ el('bar').textContent=`Bodovi: ${b} / ${m} · Poglavlja ${nd}/${req} · Scenariji ${sc}/${SC.length} · Kvarovi ${f}/${F.length}`;
+ el('tablica').innerHTML=tablica(m);
+ const ime=(s.v.ime||'').replace(/[<>&]/g,'');
+ el('kraj').innerHTML=done?`<b>Bravo, listić je riješen!</b><div class="res">📝 Ukupno: <b>${b} / ${m}</b> (${Math.round(b/m*100)} %). Ocjena: <b>${ocjena(b,m)}</b></div><div class="res" style="text-align:center">🏆 <b>DIPLOMA: Mrežni majstor</b><br>${ime}</div>`:
+ `🔒 Za završetak riješi sve: ${req} poglavlja${CONT?' (4. do 6.)':''}, ${SC.length} scenarija (7. dio) i ${F.length} kvara (8. dio). Riješeno: poglavlja ${nd} / ${req}, scenarija ${sc} / ${SC.length}, kvarova ${f} / ${F.length}.`};
+const lab0=labs;labs=function(){lab0();score()};
+
+// dodatno pitanje (4. poglavlje): tko što radi
+D[3].z.push(RW('🧰 <b>Tko što radi?</b> Svakom opisu pridruži mrežni dio.',['💳 mrežna kartica','🔀 preklopnik','📡 usmjerivač'],[['Spaja školsku mrežu s internetom',2],['Ugrađena je u računalo i omogućuje mu spajanje na mrežu',0],['Povezuje računala u učionici',1],['Podatke šalje samo onom računalu kojem su namijenjeni',1]],'Kartica je u računalu, preklopnik povezuje uređaje u mreži, a usmjerivač mrežu s internetom.'));
+const KEY='mreze6g'+(CONT?'n':'');let s={v:{},c:{}};
 try{s=JSON.parse(localStorage.getItem(KEY))||s}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const norm=x=>(x||'').trim().toLowerCase();
