@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Računalne mreže – radni listić za 6. razred</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f5;color:#14303a;font:17px/1.55 system-ui,sans-serif}
+header{background:#0d3b4a;color:#fff;padding:22px 16px}.w{max-width:860px;margin:auto}h1{margin:0 0 4px}
+main{padding:0 12px 30px}section{background:#fff;border-radius:14px;padding:20px;margin:16px auto;max-width:860px;border-top:6px solid #17808c}
+h2{margin-top:0;line-height:1.25}h3{margin:22px 0 6px}
+input,select,textarea,button{font:inherit;padding:8px 10px;border:1px solid #8aa9b1;border-radius:8px;background:#fff;color:inherit;max-width:100%}
+textarea{width:100%;min-height:80px}button{cursor:pointer;background:#17808c;color:#fff;border:0;margin:6px 6px 0 0}button:disabled{opacity:.5;cursor:default}
+.info{background:#e6f3f4;border-radius:10px;padding:4px 16px;margin:12px 0}
+.q{border-top:1px solid #d5e3e6;padding:12px 0}.q label{display:block;margin-bottom:5px}
+.ok{background:#d9f3df}.bad{background:#ffe1dc}.q.ok,.q.bad{padding:12px;border-radius:8px;margin:4px 0}
+.net{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;text-align:center}
+.net span{background:#fff;border:2px solid #17808c;border-radius:10px;padding:8px 12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #b9d0d5;padding:6px 9px;text-align:left}
+#bar{position:sticky;top:0;background:#fff3c4;padding:8px 16px;text-align:center;font-weight:600;z-index:2}
+@media print{#bar,button{display:none}header{color:#000;background:#fff}body{background:#fff}section{border:0;padding:0}}
+
+body{background:#e7f1fb}header{background:linear-gradient(120deg,#123c69,#17808c)}h1{font-size:2.1rem}
+section{border-top:0;box-shadow:0 6px 18px #123c6918}h2{color:#123c69;border-bottom:4px solid #ffc43d;padding-bottom:8px}
+.pic,.lab{display:block;width:100%;height:auto;background:#f3f9ff;border-radius:14px;margin:10px 0}.pic text,.lab text{font:600 15px system-ui;fill:#14303a;text-anchor:middle}
+.lab g[data-k]{cursor:pointer}.lab g[data-k]:hover circle,.lab g[data-k]:focus circle,.lab .sel circle{stroke:#ff8a00;stroke-width:5}
+.lab line{stroke-width:5}.res{background:#fff6d6;border-left:6px solid #ffc43d;padding:4px 12px}
+@media(max-width:600px){section{padding:12px}.pic text,.lab text{font-size:21px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}.card{background:#fff;border-radius:12px;padding:12px;border-bottom:4px solid #17808c}.card span{font-size:2.2rem;display:block}
+.chip{background:#fff;color:#123c69;border:2px solid #17808c;border-radius:22px}.chip.on{background:#123c69;color:#fff}.chip:disabled{opacity:.75}.out{border:2px dashed #ff8a00;border-radius:10px;padding:8px 12px;font-weight:700;background:#fffaf0;overflow-wrap:anywhere}.q label{font-weight:600}
+.info{background:#fff8dc;border:2px solid #e3b23c;border-left:10px solid #e3b23c;color:#2b2a20}
+.info .card{border-bottom-color:#e3b23c}.info .card svg{width:100%;height:110px}
+.tag,.zad{display:inline-block;color:#fff;font-weight:700;border-radius:8px;padding:6px 14px;margin:14px 0 0}.tag{background:#8a5a00}.zad{display:block;background:#1d4ed8}
+.q{border:2px solid #c7d7fe;border-left:8px solid #1d4ed8;border-radius:10px;padding:12px;margin:10px 0;background:#f5f8ff}
+.q.ok{background:#d9f3df;border-color:#2f9e44}.q.bad{background:#ffe1dc;border-color:#e03131}
+.mi,.info .card .mi{width:2em;height:1.25em;vertical-align:-.3em}
+body{font-size:18px}.q label{font-size:1.2rem;font-weight:700}
+.upute{font-size:1.3rem;font-weight:700;background:#ffe066;color:#3b2f00;border:3px solid #f08c00;border-radius:12px;padding:12px 16px;margin:12px 0}
+.banner{font-size:1.25rem;font-weight:700;background:#d0ebff;color:#0b3d66;border:3px solid #1c7ed6;border-radius:12px;padding:12px 16px;margin:12px 0}
+.res{font-size:1.15rem}.pg{height:16px;background:#dee2e6;border-radius:8px;overflow:hidden;margin:8px 0}.pg i{display:block;height:100%;background:#2f9e44}
+.st{display:inline-block;width:2em;height:2em;line-height:2em;text-align:center;border-radius:50%;background:#dee2e6;margin:0 3px}.st.done{background:#b2f2bb}.st.now{background:#ffc43d;outline:3px solid #f08c00}
+/* ujednačene upute */
+body{font-size:17px}.q label{font-size:1.08rem;font-weight:600}.res{font-size:1rem}
+.upute,.banner{font-size:1.08rem;font-weight:400;background:#eaf4ff;color:#14303a;border:0;border-left:6px solid #1c7ed6;border-radius:8px;padding:10px 14px;margin:12px 0}
+.upute b,.banner b{font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Računalne mreže</h1><div>Informatika, 6. razred: interaktivni radni listić · nastavak od 4. poglavlja</div></div></header>
+<div id="bar" aria-live="polite"></div>
+<main>
+<section>
+<label>Ime i prezime: <input id="ime"></label> <label>Razred: <input id="razred" size="5"></label>
+<p class="upute">Pročitaj objašnjenje u svakom dijelu, a zatim <b>samostalno</b> riješi zadatke. Kada si siguran/sigurna, klikni <b>Provjeri</b>. Odgovore nakon provjere više ne možeš mijenjati.</p>
+</section>
+<div id="dijelovi"></div>
+<section id="gradnja"></section>
+<section id="kvar"></section>
+<section>
+<h2>Kraj listića</h2>
+<details class="info"><summary><b>📚 Mali pojmovnik (otvori za ponavljanje)</b></summary>
+<p><b>Mreža:</b> povezani uređaji koji razmjenjuju podatke.<br><b>Klijent:</b> uređaj koji traži podatke ili uslugu.<br><b>Poslužitelj:</b> računalo koje ih daje.<br><b>Preklopnik:</b> povezuje uređaje u lokalnoj mreži.<br><b>Usmjerivač:</b> povezuje mrežu s internetom.<br><b>Paket:</b> mali dio podataka.<br><b>IP adresa:</b> adresa uređaja u mreži.<br><b>Protokol:</b> pravilo komunikacije.</p></details>
+<h3>📊 Kriteriji ocjenjivanja</h3><div class="scroll" id="tablica"></div><p>Za ocjenu se broje bodovi iz <b>prvog pokušaja</b> u poglavljima, uz bodove za svaki uspješno riješen scenarij (7. dio) i svaki popravljen kvar (8. dio). Ponovni pokušaj služi za učenje i otključavanje.</p>
+<p id="kraj"></p>
+<button onclick="window.print()">Ispiši ili spremi kao PDF</button> <button onclick="ispocetka()">Počni ispočetka</button>
+<p id="potvrda" hidden><b>Brišu se svi odgovori.</b> <button onclick="obrisi()">Da, obriši</button></p>
+</section>
+</main>
+<script>
+const TN=['Točno','Netočno'], VR=['PAN','LAN','MAN','WAN'];
+const S=(q,o,a,e)=>({q,o,a,e}), T=(q,a,e)=>({q,a,e}), O=(q,m)=>({q,m,open:1});
+const D=[
+{n:'1. Ponovimo: internet (5. razred)',
+i:`<p><b>Internet</b> je svjetska mreža koja povezuje mnoštvo manjih mreža. <b>World Wide Web (WWW)</b> samo je jedna od usluga interneta. Ostale su, primjerice, e-pošta i videopozivi.</p><p><b>Web-preglednik</b> (Chrome, Firefox, Edge) program je kojim otvaramo web-stranice. <b>Tražilica</b> (Google, Bing) web-mjesto je koje pomaže pronaći sadržaj. Svaka stranica ima svoju adresu (<b>URL</b>).</p>`,
+z:[S('Internet i WWW su isto.',TN,1,'WWW je jedna od usluga interneta.'),
+S('Koji je od navedenih pojmova web-preglednik?',['Google','Firefox','Wikipedia'],1,'Firefox je program za pregledavanje weba.'),
+T('Upiši pojam: adresa web-stranice skraćeno se naziva ___.',['url'],'URL je adresa sadržaja na webu.'),
+S('Poruka od nepoznate osobe traži tvoju lozinku. Što ćeš učiniti?',['Poslati lozinku','Ne odgovoriti i reći odrasloj osobi','Proslijediti poruku prijateljima'],1,'Lozinku nikome ne šaljemo.')]},
+{n:'2. Što je računalna mreža i od čega se sastoji?',
+i:`<p><b>Računalnu mrežu</b> čine dva ili više povezanih uređaja koji mogu razmjenjivati podatke i dijeliti resurse (datoteke, pisač, vezu na internet).</p><p><b>Kako funkcionira?</b> Uređaj pošiljatelj podijeli podatke u male dijelove (<b>pakete</b>). Paketi putuju vezom (kabelom ili radiovalovima) do odredišta, gdje se ponovno sastavljaju. Pravila po kojima uređaji komuniciraju nazivaju se <b>protokoli</b>.</p><p><b>Strojna oprema:</b> računala i drugi uređaji, mrežna kartica, preklopnik, usmjerivač, kabeli. <b>Programska oprema:</b> operacijski sustav, upravljački programi i mrežni programi.</p><p><b>Računalo-poslužitelj</b> (server) pruža usluge ili podatke. <b>Računalo-korisnik</b> (klijent) ih traži i koristi.</p>`,
+z:[S('Mrežni kabel pripada:',['strojnoj opremi (hardveru)','programskoj opremi (softveru)'],0,'Kabel je fizički dio mreže.'),
+S('Upravljački program mrežne kartice pripada:',['strojnoj opremi (hardveru)','programskoj opremi (softveru)'],1,'Program je dio programske opreme.'),
+S('Otvaraš školsku web-stranicu na tabletu. Tvoj tablet je:',['poslužitelj','korisnik (klijent)'],1,'Tablet traži sadržaj.'),
+S('Računalo koje čuva web-stranicu i šalje je drugima je:',['poslužitelj','korisnik (klijent)'],0,'Poslužitelj pruža sadržaj.'),
+T('Upiši pojam: podaci putuju mrežom u manjim dijelovima koji se zovu ___.',['paketi','paketima','paket'],'Podaci se dijele u pakete.'),
+S('Korak „Poslužitelj prima zahtjev” je po redu:',['1.','2.','3.','4.'],1,'Redoslijed: slanje, primanje, odgovor, prikaz.'),
+S('Korak „Preglednik prikazuje stranicu” je po redu:',['1.','2.','3.','4.'],3,'Prikaz je posljednji korak.'),
+S('Korak „Korisnik upisuje adresu i šalje zahtjev” je po redu:',['1.','2.','3.','4.'],0,'Sve počinje zahtjevom.'),
+S('Korak „Poslužitelj šalje pakete sa sadržajem” je po redu:',['1.','2.','3.','4.'],2,'Odgovor slijedi nakon primljenog zahtjeva.')]},
+{n:'3. Vrste mreža prema rasprostranjenosti',
+i:`<div class="scroll"><table><tr><th>Vrsta</th><th>Područje</th><th>Primjer</th></tr><tr><td><b>PAN</b> (osobna)</td><td>nekoliko metara oko osobe</td><td>mobitel i pametni sat</td></tr><tr><td><b>LAN</b> (lokalna)</td><td>prostorija, kuća, zgrada</td><td>školska mreža</td></tr><tr><td><b>MAN</b> (gradska)</td><td>grad</td><td>povezane gradske ustanove</td></tr><tr><td><b>WAN</b> (široka)</td><td>države i kontinenti</td><td>internet</td></tr></table></div>`,
+z:[S('Bežične slušalice povezane s mobitelom',VR,0,'Osobni uređaji na maloj udaljenosti.'),
+S('Računala u informatičkoj učionici',VR,1,'Lokalno područje.'),
+S('Povezane knjižnice u različitim dijelovima istoga grada',VR,2,'Gradsko područje.'),
+S('Mreža tvrtke koja povezuje urede u Hrvatskoj i Japanu',VR,3,'Vrlo veliko područje.'),
+O('Navedi po jedan vlastiti primjer PAN i LAN mreže iz svakodnevnog života.','PAN: mobitel i pametni sat. LAN: kućno računalo, televizor i pisač povezani na isti usmjerivač.')]},
+{n:'4. Povezivanje uređaja i mrežni uređaji',
+i:`<p><b>Žično povezivanje</b> (mrežni kabel, svjetlovod) uglavnom je brže i stabilnije, ali kabel ograničava kretanje. <b>Bežično povezivanje</b> (Wi-Fi, Bluetooth) omogućuje kretanje, no signal slabi zbog udaljenosti i zidova.</p><ul><li><b>Mrežna kartica</b> omogućuje uređaju spajanje na mrežu.</li><li><b>Preklopnik (switch)</b> povezuje više uređaja unutar lokalne mreže.</li><li><b>Usmjerivač (router)</b> povezuje različite mreže, npr. kućnu mrežu s internetom.</li></ul><div class="net"><span>💻 računalo</span>—<span>🔀 preklopnik</span>—<span>📡 usmjerivač</span>—<span>🌍 internet</span></div><p></p>`,
+z:[S('Povezuje računala u učionici u lokalnu mrežu:',['mrežna kartica','preklopnik','monitor'],1,'To je uloga preklopnika.'),
+S('Povezuje kućnu mrežu s internetom:',['usmjerivač','pisač','miš'],0,'Usmjerivač povezuje različite mreže.'),
+S('Nalazi se u uređaju i omogućuje mu spajanje na mrežu:',['zvučna kartica','grafička kartica','mrežna kartica'],2,'Mrežna kartica može biti žična ili bežična.'),
+S('Za stolno računalo kojem treba stabilna veza bolja je:',['žična veza','bežična veza'],0,'Kabel daje stabilniju vezu.'),
+S('Za tablet koji nosiš po školi bolja je:',['žična veza','bežična veza'],1,'Bežična veza omogućuje kretanje.'),
+O('Napiši jednu prednost i jedan nedostatak bežičnog povezivanja.','Prednost: možemo se kretati i ne trebaju kabeli. Nedostatak: signal slabi zbog zidova i udaljenosti.')]},
+{n:'5. IP adrese',
+i:`<p><b>IP adresa</b> je brojčana adresa uređaja u mreži, npr. 192.168.1.15. Zahvaljujući njoj podaci stižu na pravo odredište.</p><p><b>Privatna</b> adresa vrijedi unutar lokalne mreže. Privatne adrese počinju s <b>10.</b>, od <b>172.16.</b> do <b>172.31.</b> ili s <b>192.168.</b> <b>Javna</b> adresa vidljiva je na internetu i jedinstvena je u cijelom svijetu.</p><p><b>Statička</b> adresa ne mijenja se dok je netko ručno ne promijeni. <b>Dinamička</b> se dodjeljuje automatski (najčešće to radi usmjerivač) i može se promijeniti.</p>`,
+z:[S('192.168.0.25',['privatna','javna'],0,'Počinje s 192.168.'),
+S('8.8.8.8',['privatna','javna'],1,'Nije u privatnim rasponima.'),
+S('10.0.0.7',['privatna','javna'],0,'Počinje s 10.'),
+S('Mobitel pri svakom spajanju može dobiti drukčiju adresu. To je adresa:',['statička','dinamička'],1,'Dodjeljuje se automatski.'),
+S('Školskom pisaču adresa je ručno upisana i uvijek je ista. To je adresa:',['statička','dinamička'],0,'Stalna adresa je statička.')]},
+{n:'6. Prednosti, nedostaci i zaštita na mreži',
+i:`<p><b>Prednosti:</b> dijeljenje datoteka i uređaja, brza komunikacija, zajednički rad. <b>Nedostaci:</b> širenje zlonamjernih programa, neovlašten pristup podacima, ovisnost o ispravnosti mreže.</p><p><b>Zaštita:</b> jake i različite lozinke, zaštićen Wi-Fi (WPA2 ili WPA3), antivirusni program, redovito ažuriranje, oprez s nepoznatim poveznicama i odjava na zajedničkom računalu.</p>`,
+z:[S('Koja je lozinka najsigurnija?',['ivan2014','12345678','Plavi!Jež7skače_Noću'],2,'Duga je i teško ju je pogoditi.'),
+S('Na školskom računalu dovoljno je zatvoriti prozor, ne moraš se odjaviti.',TN,1,'Uvijek se odjavi.'),
+S('Ažuriranja popravljaju i sigurnosne propuste.',TN,0,'Zato ih redovito instaliramo.'),
+O('Razmisli: u školi je jedno računalo zaraženo zlonamjernim programom. Zašto su u opasnosti i ostala te što bi učinio/učinila?','Računala su povezana pa se program može širiti mrežom. Računalo treba odspojiti s mreže, obavijestiti učitelja i provjeriti antivirusnim programom.')]}
+];
+
+// ilustracije
+const art=x=>`<svg viewBox="0 0 160 100" aria-hidden="true">${x}</svg>`;
+const ports=(x,y,n)=>Array.from({length:n},(_,i)=>`<rect x="${x+i*17}" y="${y}" width="12" height="11" fill="#111"/><circle cx="${x+6+i*17}" cy="${y-7}" r="2.5" fill="#4ade80"/>`).join('');
+const PIC={
+nic:art('<path d="M22 12h9v80h-9z" fill="#adb5bd"/><rect x="31" y="22" width="112" height="50" fill="#2f9e44"/><rect x="12" y="34" width="24" height="22" fill="#495057"/><rect x="16" y="39" width="12" height="12" fill="#111"/><rect x="66" y="33" width="30" height="28" fill="#222"/><path d="M62 72v12h60V72" fill="#f2b705"/><path d="M70 72v12M80 72v12M90 72v12M100 72v12M110 72v12" stroke="#8a6d00" stroke-width="2"/>'),
+cab:art('<path d="M5 80C30 100 50 30 85 50" fill="none" stroke="#1c7ed6" stroke-width="12"/><path d="M80 34h22v30H80z" fill="#1c7ed6"/><rect x="100" y="30" width="48" height="38" rx="3" fill="#e7f5ff" stroke="#495057" stroke-width="3"/><path d="M128 36h18M128 42h18M128 48h18M128 54h18M128 60h18" stroke="#d4a017" stroke-width="3"/><path d="M106 30l18-9v9" fill="#adb5bd"/>'),
+sw:art('<rect x="6" y="32" width="148" height="42" rx="5" fill="#495057"/>'+ports(16,53,8)),
+rt:art('<path d="M35 55L22 10M125 55l13-45" stroke="#222" stroke-width="7" stroke-linecap="round"/><rect x="18" y="52" width="124" height="38" rx="9" fill="#343a40"/>'+ports(34,72,4)+'<path d="M62 32q18-18 36 0M70 42q10-10 20 0" fill="none" stroke="#1c7ed6" stroke-width="5"/>'),
+ap:art('<path d="M15 14h130" stroke="#868e96" stroke-width="6"/><path d="M45 17h70q-4 26-35 26T45 17" fill="#f1f3f5" stroke="#495057" stroke-width="3"/><circle cx="80" cy="33" r="4" fill="#4ade80"/><path d="M62 55q18 14 36 0M50 67q30 24 60 0M38 79q42 34 84 0" fill="none" stroke="#1c7ed6" stroke-width="5"/>'),
+srv:art('<rect x="50" y="5" width="60" height="90" rx="5" fill="#343a40"/><path d="M58 20h44M58 38h44M58 56h44" stroke="#adb5bd" stroke-width="9"/><circle cx="66" cy="78" r="5" fill="#4ade80"/><circle cx="84" cy="78" r="5" fill="#f2b705"/>')};
+const IC={pc:'<rect x="-20" y="-16" width="40" height="27" rx="3" fill="#123c69"/><rect x="-16" y="-12" width="32" height="19" fill="#8fd3ff"/><path d="M-9 19h18M0 11v8" stroke="#123c69" stroke-width="4"/>',
+lap:'<rect x="-17" y="-15" width="34" height="23" rx="2" fill="#8fd3ff" stroke="#123c69" stroke-width="3"/><path d="M-24 14h48l-5-6h-38z" fill="#123c69"/>',
+mob:'<rect x="-11" y="-20" width="22" height="40" rx="5" fill="#123c69"/><rect x="-8" y="-15" width="16" height="28" fill="#8fd3ff"/>',
+sat:'<path d="M0-22V22" stroke="#123c69" stroke-width="10"/><rect x="-12" y="-12" width="24" height="24" rx="7" fill="#8fd3ff" stroke="#123c69" stroke-width="3"/>',
+pr:'<path d="M-11-19h22v13h-22zM-11 7h22v13h-22z" fill="#fff" stroke="#123c69" stroke-width="2"/><rect x="-21" y="-7" width="42" height="18" rx="4" fill="#123c69"/>',
+srv:'<rect x="-15" y="-21" width="30" height="42" rx="4" fill="#123c69"/><path d="M-9-11h18M-9 0h18M-9 11h18" stroke="#6ef0a0" stroke-width="3"/>',
+sw:'<rect x="-24" y="-10" width="48" height="20" rx="4" fill="#17808c"/><path d="M-17 0h5M-7 0h5M3 0h5M13 0h5" stroke="#fff" stroke-width="6"/>',
+rt:'<path d="M-14 0l-5-20M14 0l5-20" stroke="#123c69" stroke-width="3"/><rect x="-23" y="0" width="46" height="16" rx="5" fill="#e8590c"/>',
+net:'<circle r="20" fill="#8fd3ff" stroke="#123c69" stroke-width="3"/><path d="M-20 0h40M0-20C-13-7-13 7 0 20C13 7 13-7 0-20" fill="none" stroke="#123c69" stroke-width="2"/>'};
+// realistične male ikone, iste kao na karticama
+const screen='<rect x="28" y="6" width="104" height="66" rx="5" fill="#212529"/><rect x="35" y="13" width="90" height="52" fill="#74c0fc"/>';
+Object.assign(PIC,{
+pc:art(screen+'<path d="M70 72h20v14H70z" fill="#868e96"/><rect x="48" y="85" width="64" height="9" rx="3" fill="#495057"/>'),
+lap:art(screen+'<path d="M8 90h144l-18-18H26z" fill="#868e96"/><path d="M44 79h72M38 84h84" stroke="#212529" stroke-width="3" stroke-dasharray="7 3"/>'),
+mob:art('<rect x="52" y="2" width="56" height="96" rx="9" fill="#212529"/><rect x="58" y="12" width="44" height="74" fill="#74c0fc"/><circle cx="80" cy="93" r="3" fill="#adb5bd"/>'),
+sat:art('<rect x="66" y="0" width="28" height="100" rx="8" fill="#495057"/><rect x="52" y="24" width="56" height="52" rx="14" fill="#212529"/><rect x="60" y="32" width="40" height="36" rx="7" fill="#74c0fc"/>'),
+pr:art('<path d="M48 4h64v32H48z" fill="#fff" stroke="#495057" stroke-width="3"/><rect x="20" y="32" width="120" height="44" rx="8" fill="#495057"/><path d="M48 62h64v34H48z" fill="#fff" stroke="#495057" stroke-width="3"/><path d="M58 76h44M58 86h30" stroke="#868e96" stroke-width="4"/><circle cx="122" cy="46" r="5" fill="#4ade80"/>')});
+const ico=(k,x,y,s)=>`<g transform="translate(${x-80*s} ${y-50*s}) scale(${s})">${PIC[k].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
+for(const k of ['pc','lap','mob','sat','pr','srv','sw','rt'])IC[k]=ico(k,0,0,.36);
+const node=(t,x,y,n,k)=>`<g transform="translate(${x} ${y})" ${k?`data-k="${k}" tabindex="0" role="button" aria-label="${n}"`:''}><circle r="34" fill="#fff" stroke="#b9d0e5" stroke-width="2"/>${IC[t]}<text y="55">${n}</text></g>`;
+const wire=(a,b,w,bad)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${bad?'#e03131':w?'#e8590c':'#17808c'}" ${w||bad?'stroke-dasharray="9 8"':''}/>`;
+const dot=(a,b)=>matchMedia('(prefers-reduced-motion:reduce)').matches?'':`<circle r="7" fill="#ffc43d" stroke="#123c69"><animateMotion dur="2s" repeatCount="indefinite" path="M${a}L${b}"/></circle>`;
+const pic=(label,h,body)=>`<svg class="pic" viewBox="0 0 600 ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const row=(label,items,w)=>{const x=i=>75+i*450/(items.length-1);return pic(label,130,items.slice(1).map((_,i)=>wire([x(i),55],[x(i+1),55],w)+dot([x(i),55],[x(i+1),55])).join('')+items.map((m,i)=>node(m[0],x(i),55,m[1])).join(''))};
+D[0].p=row('Zahtjev putuje od računala preko interneta do poslužitelja',[['lap','preglednik'],['net','internet'],['srv','web-poslužitelj']]);
+D[1].p=row('Paketi putuju od pošiljatelja do primatelja',[['pc','pošiljatelj'],['sw','paketi (žuto)'],['pc','primatelj']]);
+D[2].p=pic('Četiri vrste mreža od najmanje do najveće',180,[['PAN','sat','osoba',35],['LAN','pc','škola',48],['MAN','srv','grad',61],['WAN','net','svijet',70]].map((m,i)=>`<circle cx="${75+i*150}" cy="85" r="${m[3]}" fill="#17808c" opacity=".18"/>`+node(m[1],75+i*150,85,m[2])+`<text x="${75+i*150}" y="172">${m[0]}</text>`).join(''));
+D[3].p=row('Mobitel bežično, a računalo žično',[['mob','Wi-Fi (bežično)'],['rt','usmjerivač']],1)+row('Računalo spojeno kabelom',[['pc','kabel (žično)'],['sw','preklopnik']]);
+D[4].p=row('Privatne adrese u kući i javna adresa prema internetu',[['lap','192.168.1.2'],['rt','192.168.1.1'],['net','javna adresa']]);
+D[5].p=pic('Štit i lokot čuvaju mrežu',150,'<path d="M300 12l65 22v40q-8 45-65 65q-57-20-65-65v-40z" fill="#17808c"/><rect x="275" y="68" width="50" height="40" rx="6" fill="#ffc43d"/><path d="M285 68V54a15 15 0 0 1 30 0v14" fill="none" stroke="#ffc43d" stroke-width="8"/>'+node('lap',100,65,'korisnik')+node('net',500,65,'prijetnje'));
+
+// istraživački zadaci
+const R=(i,q)=>D[i].z.push(O('<span class="res">🔎 Istraži:</span> '+q,'Odgovor ovisi o tvom istraživanju. Provjeri ga s učiteljem.'));
+R(1,'Pogledaj informatičku učionicu. Popiši mrežne uređaje i kabele koje vidiš te napiši čemu služi svaki od njih.');
+R(2,'Koju mrežu koristiš kod kuće, a koju u školi? Koliko je uređaja otprilike spojeno i koje su to vrste mreža?');
+R(3,'Izmjeri jačinu Wi-Fi signala (broj crtica) na tri mjesta u školi ili kod kuće. Gdje je najslabiji i zašto?');
+R(4,'Uz pomoć učitelja pronađi IP adresu računala (Postavke → Mreža ili naredba ipconfig). Zapiši je i objasni je li privatna ili javna.');
+
+// izgradnja mreže
+const P={pc:['pc',80,60,'računalo'],pr:['pr',300,60,'pisač'],srv:['srv',520,60,'poslužitelj'],sw:['sw',220,200,'preklopnik'],rt:['rt',420,200,'usmjerivač'],net:['net',520,340,'internet'],tab:['mob',200,340,'tablet']};
+const NEED=['pc-sw','pr-sw','srv-sw','rt-sw','net-rt','rt-tab*'];
+const ends=k=>k.replace('*','').split('-').map(a=>[P[a][1],P[a][2]]);
+const scheme=(links,broken,sel)=>`<svg class="lab" viewBox="0 0 600 410" aria-label="Shema školske mreže">${links.map(k=>{const[a,b]=ends(k),bad=k===broken;return wire(a,b,k.endsWith('*'),bad)+(bad?`<text x="${(a[0]+b[0])/2}" y="${(a[1]+b[1])/2}" style="font-size:30px">✂️</text>`:'')}).join('')}${links.length===6&&!broken?links.map(k=>dot(...ends(k))).join(''):''}${Object.entries(P).map(([k,m])=>`<g class="${k===sel?'sel':''}">${node(m[0],m[1],m[2],m[3],k)}</g>`).join('')}</svg>`;
+let sel=null,msg='',wifi=false,found=false,fmsg='';
+function build(){
+ s.b=s.b||[];const open=s.c[1]&&s.c[3];
+ el('gradnja').innerHTML='<h2>7. Izgradi školsku mrežu</h2>'+(!open?'<p>🔒 Otključava se kada svladaš 6. dio.</p>':
+ `<p>Odaberi vrstu veze, zatim klikni <b>dva uređaja</b> koja želiš spojiti. Učenici tablet nose po učionici.</p><label>Vrsta veze: <select id="veza" data-x><option value="0">mrežni kabel</option><option value="1" ${wifi?'selected':''}>Wi-Fi</option></select></label>${scheme(s.b,null,sel)}<p role="status"><b>Spojeno: ${s.b.length} / 6.</b> ${s.b.length===6?'🎉 Mreža radi! Prati pakete (žute točke).':msg}</p><button onclick="s.b=[];sel=null;msg='';save();labs()">Rastavi mrežu</button>`);
+}
+// kvarovi
+const F=[
+{t:'Učenik na računalu ne može ispisati dokument ni otvoriti web. Ostali uređaji rade.',k:'pc',cut:'pc-sw',o:['Ponovno priključiti mrežni kabel','Kupiti novi pisač','Obrisati preglednik'],a:0},
+{t:'Računala ispisuju na pisač, ali nitko ne može otvoriti web-stranice.',k:'net',cut:'net-rt',o:['Zamijeniti tipkovnice','Provjeriti vezu usmjerivača prema internetu','Isključiti pisač'],a:1},
+{t:'Samo tablet nema mrežu. Na njemu je isključen Wi-Fi.',k:'tab',cut:'rt-tab*',o:['Promijeniti IP adresu pisača','Zamijeniti preklopnik','Uključiti Wi-Fi i spojiti se na školsku mrežu'],a:2},
+{t:'Računalo i pisač imaju istu adresu 192.168.1.5 pa ispis ne radi. Klikni uređaj kojem ćeš promijeniti postavku (nije računalo).',k:'pr',o:['Dodijeliti pisaču 192.168.1.6','Dodijeliti pisaču 192.168.1.5','Isključiti usmjerivač zauvijek'],a:0}];
+function faults(){
+ s.f=s.f||0;const f=F[s.f],ready=(s.sc||0)>=SC.length;
+ el('kvar').innerHTML='<h2>8. 🧑‍🔧 Mrežni serviser: otkloni kvarove</h2><span class="tag">📖 PROČITAJ: nastavno gradivo</span><div class="info"><p> kvar tražimo redom: 1. Je li kabel priključen ili Wi-Fi uključen? 2. Radi li problem samo na jednom uređaju ili na svima? 3. Ima li svaki uređaj svoju IP adresu? Dva uređaja u istoj mreži ne smiju imati istu adresu.</p></div><div class="zad">✏️ ZADACI: sada ti!</div>'+(!ready?'<p>🔒 Najprije riješi svih pet scenarija u 7. dijelu.</p>':!f?`${scheme(NEED)}<p><b>🏆 Sva četiri kvara su uklonjena. Čestitamo, serviseru!</b></p>`:
+ `<p><b>Kvar ${s.f+1} od 4:</b> ${f.t}</p><p>${found?'Uređaj je pronađen. Kako ćeš ukloniti kvar?':'1. korak: na shemi klikni uređaj na kojem je problem.'}</p>${scheme(NEED,f.cut)}${found?f.o.map((o,j)=>`<button onclick="fix(${j})">${o}</button>`).join(''):''}<p role="status">${fmsg}</p>`);
+}
+function labs(){build();faults()}
+function fix(j){if(j===F[s.f].a){s.f++;found=false;fmsg='✓ Kvar je uklonjen.';save()}else fmsg='✗ To ne rješava problem. Razmisli ponovno.';faults()}
+function tap(e){
+ const g=e.target.closest('[data-k]');if(!g)return;const k=g.dataset.k,box=g.closest('section').id;
+ if(box==='kvar')return;
+ if(!sel||sel===k){sel=sel?null:k;return build()}
+ const key=[sel,k].sort().join('-'),need=NEED.find(n=>n.replace('*','')===key);sel=null;
+ if(!need)msg='✗ Ta dva uređaja ne spajamo izravno. Koji ih mrežni uređaj povezuje?';
+ else if(need.endsWith('*')!==wifi)msg=wifi?'✗ Ovdje je bolji kabel jer se uređaj ne pomiče.':'✗ Tablet se nosi po učionici. Koja mu veza treba?';
+ else{if(!s.b.includes(need))s.b.push(need);msg='✓ Dobro spojeno.';save()}
+ labs();
+}
+document.addEventListener('click',tap);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-k]')){e.preventDefault();tap(e)}});
+document.addEventListener('change',e=>{if(e.target.id==='veza')wifi=e.target.value==='1'});
+
+// novi zadaci
+const B=(q,o,a,e)=>({q,o,a,e}), M=(q,o,a,e)=>({q,o,a,e,multi:1}), P2=(q,p,a,e,sep='')=>({q,p,a,e,sep});
+const card=(i,t,x)=>`<div class="card"><span>${i}</span><b>${t}</b><br>${x}</div>`;
+D[0].n='1. 🌐 Ponovimo: internet i njegove usluge';
+D[0].i='<div class="cards">'+[
+['🌐','Internet','Svjetska mreža povezanih mreža: računala, kabeli, usmjerivači.'],
+['🕸️','WWW','Usluga interneta: web-stranice povezane poveznicama.'],
+['🧭','Web-preglednik','Program za otvaranje stranica: Chrome, Firefox, Safari, Edge.'],
+['🔍','Tražilica','Web-mjesto za pronalaženje sadržaja: Google, Bing, DuckDuckGo.'],
+['📧','E-pošta','Adresa ima korisničko ime, znak @ i domenu. Poruka ima primatelja, naslov, tekst i privitak.'],
+['🔗','URL','Adresa web-stranice, npr. https://www.skole.hr'],
+['🧰','Internetske usluge','E-pošta, videopozivi, pohrana u oblaku, e-učenje, internetska trgovina, gledanje videa.'],
+['🛡️','Sigurnost','Ne dijeli lozinke i osobne podatke. Budi pristojan/pristojna.']].map(c=>card(...c)).join('')+'</div>';
+D[0].z=[
+P2('🔤 Složi slova: svjetska mreža svih mreža.',['N','E','T','I','R','T','N','E'],'INTERNET','To je internet.'),
+M('🧭 Označi SVE web-preglednike.',['🟢 Chrome','🔍 Google','🦊 Firefox','🧭 Safari','▶️ YouTube'],'0,2,3','Google je tražilica, a YouTube usluga za video.'),
+M('🔍 Označi SVE tražilice.',['Google','Bing','Firefox','DuckDuckGo','Gmail'],'0,1,3','Firefox je preglednik, a Gmail usluga e-pošte.'),
+B('🔌 Kabeli i usmjerivači koji povezuju računala po svijetu dio su:',['🌐 interneta','🕸️ WWW-a'],0,'To je fizička mreža.'),
+B('📄 Web-stranice s poveznicama čine:',['🌐 internet','🕸️ WWW'],1,'Web je usluga na internetu.'),
+B('👵 Želiš vidjeti i čuti baku koja živi u Njemačkoj. Koju uslugu biraš?',['📧 e-poštu','📹 videopoziv','🛒 internetsku trgovinu'],1,'Videopoziv prenosi sliku i zvuk uživo.'),
+B('📸 Fotografije želiš otvoriti na bilo kojem uređaju. Koristiš:',['☁️ pohranu u oblaku','🖨️ pisač','🧮 kalkulator'],0,'Datoteke su spremljene na poslužitelju.'),
+P2('📧 Složi Aninu adresu e-pošte.',['skole','@','.hr','ana.horvat'],'ana.horvat@skole.hr','Korisničko ime, @, domena.'),
+P2('🔗 Složi adresu web-stranice.',['.hr','www.','https://','skole'],'https://www.skole.hr','Protokol, pa naziv i domena.'),
+P2('📨 Poredaj korake slanja e-pošte s privitkom.',['Pošalji','Upiši primatelja i naslov','Otvori novu poruku','Napiši tekst i dodaj privitak'],'Otvori novu poruku → Upiši primatelja i naslov → Napiši tekst i dodaj privitak → Pošalji','Slanje je zadnji korak.',' → '),
+B('🕵️ Za referat tražiš podatke o vulkanima u Hrvatskoj. Koji je upit najbolji?',['vulkani','vulkani u Hrvatskoj','reci mi nešto zanimljivo'],1,'Precizne ključne riječi daju bolje rezultate.'),
+M('🎣 Stigla je poruka: „ČESTITAMO!!! Osvojio si mobitel. Klikni odmah i upiši lozinku.” Označi SVE znakove prijevare.',['🎁 nagrada bez razloga','⏰ požurivanje','🔑 traži lozinku','🔤 sadrži slova'],'0,1,2','Takvu poruku ne otvaraj i pokaži je odrasloj osobi.')];
+D[1].z.splice(5,4,P2('🔁 Poredaj put zahtjeva za web-stranicom.',['📦 poslužitelj šalje pakete','⌨️ korisnik upisuje adresu','🖥️ preglednik prikazuje stranicu','📥 poslužitelj prima zahtjev'],'⌨️ korisnik upisuje adresu → 📥 poslužitelj prima zahtjev → 📦 poslužitelj šalje pakete → 🖥️ preglednik prikazuje stranicu','Zahtjev pa odgovor.',' → '),M('🧱 Označi SVU strojnu opremu.',['🔌 kabel','💿 operacijski sustav','🔀 preklopnik','📡 usmjerivač','🧩 upravljački program'],'0,2,3','Strojnu opremu možemo dodirnuti.'));
+D[2].z.push(P2('📏 Poredaj mreže od najmanje do najveće.',['MAN','PAN','WAN','LAN'],'PAN < LAN < MAN < WAN','Od osobe do svijeta.',' < '));
+D[3].z.push(P2('🔤 Složi naziv uređaja koji povezuje tvoju kućnu mrežu s internetom.',['J','U','R','S','Č','M','A','E','V','I'],'USMJERIVAČ','Engleski: router.'));
+D[4].z.push(P2('🧩 Složi privatnu IP adresu kućnog usmjerivača.',['.1','168','192.','.1'],'192.168.1.1','Počinje s 192.168.'));
+D[5].z.push(M('🦸 Postani čuvar mreže: označi SVE dobre postupke.',['🔐 jaka lozinka','🔄 ažuriranje','📢 dijeljenje lozinke','🦠 antivirus','🖱️ klik na svaku poveznicu'],'0,1,3','Tako štitiš sebe i druge u mreži.'));
+const IK=[[],['🔌','💿','📱','🗄️','📦'],['🎧','🏫','📚','🏢','✍️'],['🔀','📡','💳','🖥️','📱','⚖️'],['🏠','🌍','🔟','📱','🖨️'],['🔑','🚪','🔄','🦠']];
+IK.forEach((a,i)=>a.forEach((x,j)=>{if(!D[i].z[j].q.startsWith(x))D[i].z[j].q=x+' '+D[i].z[j].q}));
+D[0].z.push(O('<span class="res">🔎 Istraži:</span> 🔍 Upiši isti pojam u dvije tražilice. Što je isto, a što različito u rezultatima?','Usporedi prve rezultate, oglase i slike. Provjeri s učiteljem.'));
+const val=(z,v)=>z.p?(v||'').split(',').map(k=>z.p[k]).join(z.sep):v;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;
+ const id=b.dataset.q,[i,j]=id.slice(1).split('_'),z=D[i].z[j],k=b.dataset.v;let a=s.v[id]?s.v[id].split(','):[];
+ if(k==='x')a=[];else if(z.p)a.push(k);else if(z.multi)a=a.includes(k)?a.filter(x=>x!==k):[...a,k].sort();else a=[k];
+ s.v[id]=a.join(',');save();el(id).outerHTML=field(z,id,false);
+});
+
+// jednostavna gradnja: povlačenje strelica, 5 scenarija
+const DEV={pc1:['pc','računalo 1'],pc2:['pc','računalo 2'],pc3:['pc','računalo 3'],pr:['pr','pisač'],sw:['sw','preklopnik'],rt:['rt','usmjerivač'],net:['net','internet'],tab:['mob','tablet']};
+const SC=[
+{n:'Dva računala',t:'Dva ili više povezanih uređaja čine mrežu. U školi se računala najčešće ne spajaju izravno, nego svako kabelom na <b>preklopnik</b>.',z:'Spoji oba računala na preklopnik.',p:{pc1:[110,80],sw:[300,230],pc2:[490,80]},l:['pc1-sw','pc2-sw'],q:'Što radi preklopnik?',o:['Povezuje uređaje u lokalnoj mreži','Ispisuje dokumente','Prikazuje sliku'],a:0},
+{n:'Više računala',t:'<b>Lokalna mreža (LAN)</b> povezuje uređaje u učionici ili zgradi. Svako računalo ima svoj kabel do preklopnika.',z:'Spoji tri računala u mrežu učionice.',p:{pc1:[90,80],pc2:[300,60],pc3:[510,80],sw:[300,240]},l:['pc1-sw','pc2-sw','pc3-sw'],q:'Ako se kabel računala 1 odspoji, što će biti s računalima 2 i 3?',o:['I ona gube mrežu','Ostaju u mreži','Ugasit će se'],a:1},
+{n:'Mrežni pisač',t:'Jedna je prednost mreže <b>dijeljenje uređaja</b>. Pisač spojen na preklopnik mogu koristiti sva računala u mreži.',z:'Spoji dva računala i pisač tako da oba računala mogu ispisivati.',p:{pc1:[100,80],pc2:[500,80],sw:[300,160],pr:[300,290]},l:['pc1-sw','pc2-sw','pr-sw'],q:'Zašto je mrežni pisač koristan?',o:['Ne treba mu papir','Ne treba mu struja','Jedan pisač koristi više računala'],a:2},
+{n:'Izlaz na internet',t:'<b>Usmjerivač</b> povezuje različite mreže. Preko njega lokalna mreža izlazi na internet.',z:'Složi put od računala do interneta.',p:{pc1:[70,180],sw:[220,180],rt:[380,180],net:[530,180]},l:['pc1-sw','rt-sw','net-rt'],q:'Koji uređaj povezuje školsku mrežu s internetom?',o:['Usmjerivač','Pisač','Mrežna kartica pisača'],a:0},
+{n:'Cijela školska mreža',t:'Uređaji koji se ne pomiču obično se spajaju <b>kabelom</b>, a prijenosni uređaji <b>bežično (Wi-Fi)</b>. Wi-Fi veza crta se isprekidano.',z:'Spoji sve: računalo, pisač, tablet, preklopnik, usmjerivač i internet.',p:{pc1:[80,70],pr:[80,290],sw:[230,180],rt:[400,180],net:[530,70],tab:[510,300]},l:['pc1-sw','pr-sw','rt-sw','net-rt','rt-tab'],q:'Zašto tablet spajamo bežično?',o:['Jer je Wi-Fi uvijek brži od kabela','Jer ga nosimo sa sobom','Jer tablet nema IP adresu'],a:1}];
+let cur=null,from=null,hint='';
+const key=(a,b)=>[a,b].sort().join('-');
+function arrow(sc,k){let[a,b]=k.split('-');if(a==='sw'||(a==='rt'&&b!=='sw'))[a,b]=[b,a];
+ const A=sc.p[a],B=sc.p[b],L=Math.hypot(B[0]-A[0],B[1]-A[1]),u=(B[0]-A[0])/L,v=(B[1]-A[1])/L,w=k==='rt-tab';
+ return `<line x1="${A[0]+u*36}" y1="${A[1]+v*36}" x2="${B[0]-u*40}" y2="${B[1]-v*40}" stroke="${w?'#e8590c':'#17808c'}" ${w?'stroke-dasharray="9 7"':''} marker-end="url(#vrh)"/>`}
+build=function(){
+ s.sc=s.sc||0;s.l=s.l||{};s.qa=s.qa||{};
+ const head='<h2>7. 🛠️ Izgradi mrežu</h2><span class="tag">📖 PROČITAJ: nastavno gradivo</span><div class="info"><p> mrežu čine <b>krajnji uređaji</b> (računala, tableti, pisači), <b>mrežni uređaji</b> (preklopnik, usmjerivač) i <b>veze</b> (kabel ili Wi-Fi).</p><p>🔀 U lokalnoj mreži svaki se uređaj spaja na <b>preklopnik</b>. 📡 Preklopnik se spaja na <b>usmjerivač</b>, a usmjerivač na 🌍 <b>internet</b>. 📱 Prijenosni uređaji spajaju se bežično.</p></div><div class="zad">✏️ ZADACI: sada ti!</div>';
+ if(!(open_(5)&&passed(5))){el('gradnja').innerHTML=head+'<p>🔒 Otključava se kada riješiš i provjeriš 2. i 4. dio.</p>';return}
+ if(cur===null)cur=Math.min(s.sc,SC.length-1);
+ s.pl=s.pl||{};const c=SC[cur],l=s.l[cur]||[],full=l.length===c.l.length,a=s.qa[cur],pl=full?Object.keys(c.p):(s.pl[cur]||[]);
+ el('gradnja').innerHTML=head+SC.map((x,n)=>`<button class="o ${n===cur?'on':''}" data-sc="${n}" ${n>s.sc?'disabled':''}>${n<s.sc?'✅':n+1+'.'} ${x.n}</button>`).join('')+
+ `<div class="banner">📌 <b>Scenarij ${cur+1} od ${SC.length}</b>: ${c.n}. Riješeno: ${s.sc} / ${SC.length}.<br>Dok ne riješiš svih ${SC.length} scenarija, ne možeš dalje (8. dio). Svaki riješen scenarij nosi 1 bod.</div><div class="pg"><i style="width:${s.sc/SC.length*100}%"></i></div><div class="info"><p>${c.t}</p></div><p class="upute">🖱️ <b>ZADATAK:</b> ${c.z} Shema je prazna. <b>1. korak:</b> klikni uređaje koji ti trebaju. <b>2. korak:</b> povuci strelicu mišem (ili prstom) od uređaja do uređaja.</p><p>🧰 Kutija s opremom: ${Object.entries(DEV).map(([k,v])=>`<button class="o" data-add="${k}" ${pl.includes(k)?'disabled':''}>➕ ${v[1]}</button>`).join('')}</p>
+ <svg class="lab" viewBox="0 0 600 360" style="touch-action:none"><defs><marker id="vrh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#123c69"/></marker></defs>${pl.length?'':'<text x="300" y="185">Prazna shema: dodaj uređaje iz kutije s opremom</text>'}${l.map(k=>arrow(c,k)).join('')}${Object.entries(c.p).filter(([k])=>pl.includes(k)).map(([k,q])=>`<g data-n="${k}" tabindex="0" style="cursor:grab" role="button" aria-label="${DEV[k][1]}" class="${k===from?'sel':''}">${node(DEV[k][0],q[0],q[1],DEV[k][1])}</g>`).join('')}</svg>
+ <p role="status"><b>Veze: ${l.length} / ${c.l.length}.</b> ${full?'🎉 Mreža radi!':hint} <button data-reset>↩️ Isprazni shemu</button></p>`+
+ (full?`<p>❓ <b>${c.q}</b></p>${c.o.map((o,n)=>`<button class="o ${a===n?'on':''}" data-a="${n}">${o}</button>`).join('')}<p>${a===undefined?'':a===c.a?'✓ Točno! '+(cur<SC.length-1?'Prijeđi na sljedeći scenarij.':'Sada otkloni kvarove u 8. dijelu.'):'✗ Pročitaj gradivo i pokušaj ponovno.'}</p>`:'');
+};
+function join(a,b){const c=SC[cur],k=key(a,b),l=s.l[cur]||(s.l[cur]=[]);from=null;
+ if(!c.l.includes(k))hint=(a==='tab'||b==='tab')?'✗ Tablet se bežično spaja na usmjerivač.':'✗ Ti se uređaji ne spajaju izravno. Koji je uređaj između njih?';
+ else{if(!l.includes(k))l.push(k);hint='✓ Dobro spojeno!'}save();labs()}
+const G=el=>el&&el.closest?el.closest('[data-n]'):null;
+let start=null;
+document.addEventListener('pointerdown',e=>{const g=G(e.target);if(!g)return;e.preventDefault();const svg=g.closest('svg'),q=SC[cur].p[g.dataset.n];
+ const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('x1',q[0]);line.setAttribute('y1',q[1]);line.setAttribute('x2',q[0]);line.setAttribute('y2',q[1]);line.setAttribute('stroke','#ff8a00');line.setAttribute('marker-end','url(#vrh)');line.style.pointerEvents='none';svg.appendChild(line);start={n:g.dataset.n,svg,line}});
+document.addEventListener('pointermove',e=>{if(!start)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(start.svg.getScreenCTM().inverse());start.line.setAttribute('x2',p.x);start.line.setAttribute('y2',p.y)});
+function pick(n){if(from&&from!==n)join(from,n);else{from=from?null:n;build()}}
+document.addEventListener('pointerup',e=>{if(!start)return;const a=start.n,g=G(document.elementFromPoint(e.clientX,e.clientY));start.line.remove();start=null;if(!g)return;const b=g.dataset.n;if(a===b)pick(a);else join(a,b)});
+document.addEventListener('pointercancel',()=>{if(start){start.line.remove();start=null}});
+document.addEventListener('keydown',e=>{const g=G(e.target);if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.n)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sc],[data-a],[data-reset],[data-add]');if(!t||!t.closest('#gradnja'))return;
+ if(t.dataset.sc!==undefined){cur=+t.dataset.sc;from=null;hint=''}
+ else if(t.dataset.a!==undefined){s.qa[cur]=+t.dataset.a;if(s.qa[cur]===SC[cur].a)s.sc=Math.max(s.sc,cur+1)}
+ else if(t.dataset.add){const k=t.dataset.add;s.pl=s.pl||{};if(SC[cur].p[k]){(s.pl[cur]=s.pl[cur]||[]).push(k);hint=''}else hint='🤔 Taj ti uređaj ne treba u ovom scenariju. Ponovno pročitaj zadatak.'}
+ else{s.l[cur]=[];if(s.pl)s.pl[cur]=[];delete s.qa[cur];hint=''}
+ save();labs()});
+
+// postupno otključavanje: za sljedeći dio potrebno je 60 % točnih
+function result(i){const t=D[i].z.map((z,j)=>[z,`z${i}_${j}`]).filter(x=>!x[0].open);return[t.filter(([z,id])=>good(z,s.v[id])).length,t.length]}
+function passed(i){const[a,b]=result(i);return !!s.c[i]&&a>=Math.ceil(b*.6)}
+function open_(i){return i===0||(open_(i-1)&&passed(i-1))}
+function retry(i){D[i].z.forEach((z,j)=>{if(!z.open)delete s.v[`z${i}_${j}`]});delete s.c[i];save();render();el('d'+i).scrollIntoView()}
+function status(i){if(!s.c[i])return'';const[a,b]=result(i);return passed(i)?`<div class="res">🏅 ${a} / ${b} točno. Otključan je sljedeći dio!</div>`:`<div class="res">📖 ${a} / ${b} točno. Za nastavak treba najmanje ${Math.ceil(b*.6)}. Ponovno pročitaj gradivo. <button onclick="retry(${i})">🔁 Pokušaj ponovno</button></div>`}
+const L=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+D[1].i=L(['🕸️ <b>Računalna mreža</b>: dva ili više povezanih uređaja koji razmjenjuju podatke i dijele resurse.','🔩 <b>Strojna oprema</b> (možeš je dotaknuti): računala, mrežna kartica, preklopnik, usmjerivač, kabeli.','💿 <b>Programska oprema</b>: operacijski sustav, upravljački i mrežni programi, preglednik.','🗄️ <b>Poslužitelj</b> pruža podatke ili usluge, a 💻 <b>klijent</b> (računalo-korisnik) ih traži.','📦 <b>Kako radi:</b> upišeš adresu → poslužitelj primi zahtjev → pošalje podatke u <b>paketima</b> → preglednik prikaže stranicu. Pravila komunikacije zovu se <b>protokoli</b>.']);
+D[2].i+=L(['📏 Od najmanje do najveće: <b>PAN → LAN → MAN → WAN</b>.','🔎 Vrstu mreže prepoznaješ po tome <b>koliko veliko područje</b> povezuje, a ne po broju uređaja.','🌍 Internet je najveći primjer WAN mreže.']);
+D[3].i=L(['🔌 <b>Žično</b> (UTP kabel, svjetlovod): brzo i stabilno, ali ograničava kretanje.','📶 <b>Bežično</b> (Wi-Fi, Bluetooth): omogućuje kretanje, ali signal slabi zbog udaljenosti i zidova.','💳 <b>Mrežna kartica</b> omogućuje uređaju spajanje na mrežu.','🔀 <b>Preklopnik</b> povezuje uređaje unutar lokalne mreže.','📡 <b>Usmjerivač</b> povezuje različite mreže, npr. kućnu mrežu s internetom.']);
+D[4].i+='<p>💡 <b>Usporedba:</b> IP adresa je poput kućne adrese: bez nje pošiljka ne zna kamo ići. U istoj mreži dva uređaja ne smiju imati istu adresu.</p>';
+D[5].i=L(['👍 <b>Prednosti mreže:</b> dijeljenje datoteka i uređaja, brza komunikacija, zajednički rad.','👎 <b>Nedostaci:</b> širenje zlonamjernih programa, neovlašten pristup, ovisnost o ispravnosti mreže.','🔑 <b>Lozinka:</b> duga, sa slovima, brojevima i znakovima, različita za svaku uslugu i tajna.','🛡️ <b>Zaštita:</b> antivirusni program, ažuriranja, zaštićen Wi-Fi (WPA2 ili WPA3), odjava na zajedničkom računalu.','🎣 Ne otvaraj nepoznate poveznice i privitke. Ako nešto pođe po zlu, reci odrasloj osobi.']);
+
+// umjesto istraživačkih zadataka: kratki zadaci na klik
+D.forEach(d=>d.z=d.z.filter(z=>!z.q.includes('Istraži:')));
+D[0].z.push(M('🧺 Označi SVE internetske usluge.',['📧 e-pošta','📹 videopoziv','⌨️ tipkovnica','☁️ pohrana u oblaku','🖨️ pisač'],'0,1,3','Tipkovnica i pisač su uređaji.'));
+D[1].z.push(M('🏫 U informatičkoj učionici: označi SVE što je potrebno da računala budu u mreži.',['💳 mrežna kartica','🔀 preklopnik','🖱️ podloga za miš','🔌 kabel ili Wi-Fi','🔊 zvučnici'],'0,1,3','Podloga i zvučnici nisu potrebni za mrežu.'));
+D[2].z.push(B('🕵️ Pogodi mrežu: „Povezujem samo svoj mobitel, sat i slušalice.”',VR,0,'To je osobna mreža (PAN).'));
+D[3].z.push(B('📶 Ana sjedi daleko od usmjerivača, iza dva zida, i video joj zapinje. Što će najviše pomoći?',['🚶 približiti se usmjerivaču','🔅 smanjiti svjetlinu zaslona','⌨️ brže tipkati'],0,'Udaljenost i zidovi slabe signal.'));
+D[4].z.push(B('🚨 Dva računala u učionici imaju adresu 192.168.1.8. Što treba učiniti?',['🔁 jednome dodijeliti drugu adresu','🖥️ zamijeniti monitor','✅ ništa, to je u redu'],0,'U istoj mreži adrese moraju biti različite.'));
+
+// hardver, softver, klijent i poslužitelj, animirane sheme
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// paket koji putuje od t0 do t1 unutar ciklusa od 8 s
+const fly=(path,t0,t1,txt,col)=>still?'':`<g opacity="0"><rect x="-17" y="-13" width="34" height="26" rx="6" fill="${col}"/><text y="5">${txt}</text><animateMotion dur="8s" repeatCount="indefinite" path="${path}" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${t0};${t1};1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;${t0};${t1}"/></g>`;
+const road=d=>`<path d="${d}" fill="none" stroke="#9db8d2" stroke-width="4" stroke-dasharray="8 6"/>`;
+const cap=(y,t)=>`<text x="300" y="${y}">${t}</text>`;
+const CS=pic('Klijent šalje zahtjev, a poslužitelj vraća odgovor',250,road('M110 70H490')+road('M490 130H110')+road('M110 70V130M490 70V130')+node('lap',80,95,'KLIJENT (traži)')+node('srv',520,95,'POSLUŽITELJ (daje)')+cap(55,'1. zahtjev: „Pošalji mi stranicu!” ➡️')+cap(165,'⬅️ 2. odgovor: stranica u paketima')+fly('M120 70H480',.02,.3,'❓','#ffc43d')+fly('M480 130H120',.4,.66,'1','#8ee6a8')+fly('M480 130H120',.5,.76,'2','#8ee6a8')+fly('M480 130H120',.6,.86,'3','#8ee6a8')+cap(230,'3. Preglednik složi pakete i prikaže stranicu.'));
+const up='M100 110L220 110L300 50L380 110L500 110', down='M100 110L220 110L300 170L380 110L500 110';
+const PK=pic('Fotografija se dijeli u pakete koji putuju različitim putovima i ponovno se slažu',250,road(up)+road(down)+node('pc',80,110,'šalje 🖼️')+node('rt',220,110,'')+node('rt',300,50,'')+node('rt',300,170,'')+node('rt',380,110,'')+node('pc',520,110,'prima 🖼️')+fly(up,.05,.6,'1','#ffc43d')+fly(down,.15,.72,'2','#ff9f68')+fly(up,.25,.84,'3','#8ee6a8')+cap(240,'Paketi mogu ići različitim putovima, a na cilju se slažu redom 1, 2, 3.'));
+const SH=pic('Računala dijele datoteku s poslužitelja i zajednički pisač',330,road('M300 70V165')+road('M100 165H500')+road('M100 165V250M300 165V250M500 165V250')+node('srv',300,60,'')+`<text x="420" y="65">📄 zajednička datoteka</text>`+node('sw',300,165,'')+node('lap',100,255,'Ana')+node('lap',300,255,'Marko')+node('pr',500,255,'zajednički pisač')+fly('M300 90V165H100V225',.05,.35,'📄','#fff')+fly('M300 90V165V225',.05,.35,'📄','#fff')+fly('M100 225V165H500V225',.45,.75,'🖨️','#ffc43d')+cap(325,'Ana i Marko otvaraju istu datoteku, a Ana je ispisuje.'));
+D[1].p=CS;
+D[1].i=L(['🕸️ <b>Računalna mreža</b>: dva ili više povezanih uređaja koji razmjenjuju podatke i dijele resurse.','🔩 <b>Strojna oprema (hardver)</b> je sve što možeš dotaknuti: računala, mrežna kartica, preklopnik, usmjerivač, kabeli.','💿 <b>Programska oprema (softver)</b> su programi: operacijski sustav, upravljački i mrežni programi, preglednik.'])+
+'<h3>🤝 Odnos klijent i poslužitelj</h3><p>💻 <b>Klijent</b> (računalo-korisnik) je uređaj koji nešto <b>traži</b>. 🗄️ <b>Poslužitelj</b> (server) je računalo koje to <b>čuva i daje</b>. Klijent uvijek prvo pošalje <b>zahtjev</b>, a poslužitelj mu vrati <b>odgovor</b>.</p><p>🍕 <b>Kao u restoranu:</b> gost (klijent) naruči jelo, a konobar iz kuhinje (poslužitelj) ga donese. Jedan poslužitelj može istodobno posluživati mnogo klijenata.</p><p>📱 Primjer: kada na tabletu gledaš video, tvoj tablet je klijent, a računalo koje šalje video je poslužitelj. Animacija iznad prikazuje ta tri koraka.</p>'+
+'<h3>📦 Kako podaci putuju mrežom?</h3><p>Veliki se podaci podijele u male <b>pakete</b>. Svaki paket nosi adresu primatelja i svoj redni broj. Pravila komunikacije zovu se <b>protokoli</b>.</p>'+PK+
+'<h3>🔄 Dijeljenje u mreži</h3><p>U mreži više korisnika može koristiti iste <b>datoteke</b>, isti <b>pisač</b> i istu vezu na internet. Zato datoteku ne treba prenositi USB memorijom.</p>'+SH;
+D[1].z.forEach(z=>{if(z.bins&&z.bins[0].includes('strojna'))z.bins=['🔩 strojna (hardver)','💿 programska (softver)']});
+
+// bez pisanja: tablice na klik i novi zadaci
+D.forEach(d=>d.z=d.z.filter(z=>!z.open));
+const RW=(q,o,rows,e)=>({q,o,rows:rows.map(r=>r[0]),a:rows.map(r=>r[1]).join(','),e,multi:1});
+const f1=field;
+field=(z,id,done)=>{if(!z.rows)return f1(z,id,done);const v=(s.v[id]||'').split(',');return `<div id="${id}">`+z.rows.map((r,m)=>`<p>${r}<br>${z.o.map((o,n)=>`<button type="button" class="chip ${v[m]===''+n?'on':''}" data-r="${id}" data-m="${m}" data-v="${n}" ${done?'disabled':''}>${o}</button>`).join('')}</p>`).join('')+'</div>'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const id=b.dataset.r,[i,j]=id.slice(1).split('_'),z=D[i].z[j];const a=(s.v[id]||'').split(',');while(a.length<z.rows.length)a.push('');a[+b.dataset.m]=b.dataset.v;s.v[id]=a.join(',');save();el(id).outerHTML=field(z,id,false)});
+const KS=['💻 klijent','🗄️ poslužitelj'];
+D[1].z.push(RW('💬 <b>Tko to govori?</b>',KS,[['„Molim te, pošalji mi video o delfinima!”',0],['„Evo, šaljem ti ga u paketima.”',1],['„Čuvam datoteke i čekam zahtjeve.”',1],['„Upravo sam upisao adresu stranice.”',0]],'Klijent traži, poslužitelj daje.'),
+P2('📦 <b>Spasi poruku!</b> Paketi su stigli izmiješani. Složi ih.',['mre','Vo','žu!','lim '],'Volim mrežu!','Primatelj slaže pakete po rednim brojevima.'),
+B('🛣️ Pogledaj shemu paketa. Moraju li svi paketi ići istim putem?',['✅ da, uvijek','🔀 ne, mogu ići različitim putovima'],1),
+M('🔄 Pogledaj shemu dijeljenja. Što Ana i Marko mogu dijeliti u mreži?',['📄 datoteku','🖨️ pisač','🌍 vezu na internet','🥪 sendvič'],'0,1,2','U mreži dijelimo podatke i uređaje.'));
+D[2].z.push(B('🧩 <b>Pronađi uljeza</b> koji ne pripada lokalnoj mreži (LAN).',['🖥️ računala u učionici','🖨️ kućni pisač','🛰️ veza Zagreba i Tokija'],2,'To je WAN.'));
+D[3].z.push(RW('⚖️ <b>Vaga:</b> prednost ili nedostatak bežične veze?',['👍 prednost','👎 nedostatak'],[['Možeš se kretati po sobi',0],['Signal slabi iza zidova',1],['Ne treba provlačiti kabele',0]],'Bežična veza daje slobodu, ali ovisi o signalu.'));
+D[5].z.push(M('🚨 <b>Hitna intervencija:</b> računalo u školi ima virus. Označi ispravne korake.',['🔌 odspojiti ga s mreže','🙋 javiti učitelju','🤫 nikome ne reći','🛡️ provjeriti antivirusnim programom'],'0,1,3','Tako virus ne prelazi na druga računala.'),
+RW('🚥 <b>Semafor sigurnosti</b>',['🟢 sigurno','🔴 opasno'],[['Prijatelju kažem svoju lozinku',1],['Odjavim se sa školskog računala',0],['Otvorim privitak nepoznatog pošiljatelja',1]],'Lozinka je tajna.'));
+
+// osnovni dijelovi mreže s ilustracijama
+const parts=[['nic','Mrežna kartica','Dio u računalu koji mu omogućuje spajanje na mrežu, žično ili bežično.'],['cab','Mrežni (UTP) kabel','Žicama prenosi podatke. Na krajevima ima priključke RJ-45.'],['sw','Preklopnik (switch)','Ima mnogo priključaka. Povezuje uređaje u lokalnoj mreži i šalje podatke onome kome su namijenjeni.'],['rt','Usmjerivač (router)','Povezuje lokalnu mrežu s internetom i usmjerava pakete. Kućni često ima antene za Wi-Fi.'],['ap','Bežična pristupna točka','Omogućuje uređajima da se na mrežu spoje bez kabela, putem Wi-Fija.'],['srv','Poslužitelj (server)','Računalo koje čuva podatke i pruža usluge drugim računalima.']];
+D[1].i='<h3>🧩 Osnovni dijelovi računalne mreže</h3><div class="cards">'+parts.map(([k,n,t])=>`<div class="card">${PIC[k]}<b>${n}</b><br>${t}</div>`).join('')+'</div>'+D[1].i.replace('<h3>🤝 Odnos klijent i poslužitelj</h3>','<h3>🤝 Odnos klijent i poslužitelj</h3>'+D[1].p);
+D[1].p='';
+const what=(k,o,a,e)=>B(`<b>Koji je ovo dio mreže?</b><div style="max-width:220px">${PIC[k]}</div>`,o,a,e);
+D[1].z.unshift(what('sw',['📡 usmjerivač','🔀 preklopnik','💳 mrežna kartica'],1,'Preklopnik ima mnogo priključaka u nizu.'),what('nic',['💳 mrežna kartica','🔀 preklopnik','🗄️ poslužitelj'],0,'Kartica se ugrađuje u računalo.'),what('rt',['🔌 mrežni kabel','🗄️ poslužitelj','📡 usmjerivač'],2,'Prepoznaješ ga po antenama.'));
+
+// naša učionica: 24 računala, ormarić gore desno
+let sel4=[];
+const pos=n=>{const c=n<12?0:1,m=n%12;return[(c?340:50)+(m%3)*75,145+Math.floor(m/3)*90,c?545:265]};
+const pts=n=>{const[x,y,d]=pos(n);return[[x,y],[x,y+32],[d,y+32],[d,100],[540,100],[540,70]]};
+const path=a=>'M'+a.map(q=>q.join(' ')).join('L');
+function plan(){
+ const[a,b]=sel4,two=b!==undefined;
+ const all=Array.from({length:24},(_,n)=>`<path d="${path(pts(n))}" fill="none" stroke="#9db8d2" stroke-width="3"/>`).join('');
+ const route=a===undefined?'':path(two?pts(a).concat(pts(b).reverse()):pts(a));
+ const pcs=Array.from({length:24},(_,n)=>{const[x,y]=pos(n),on=sel4.includes(n);return `<g data-u="${n}" tabindex="0" role="button" aria-label="računalo ${n+1}" style="cursor:pointer"><rect x="${x-27}" y="${y-22}" width="54" height="40" rx="6" fill="${on?'#ffc43d':'#fff'}" stroke="#123c69" stroke-width="3"/>${ico('pc',x,y-9,.22)}<text x="${x}" y="${y+16}" style="font-size:13px">${n+1}</text></g>`}).join('');
+ return `<svg class="pic" viewBox="0 0 600 500" aria-label="Tlocrt učionice">${all}${route?`<path d="${route}" fill="none" stroke="#e8590c" stroke-width="6"/>`+(still?'':`<circle r="10" fill="#ffc43d" stroke="#123c69"><animateMotion dur="3s" repeatCount="indefinite" path="${route}"/></circle>`):''}${pcs}<rect x="440" y="8" width="152" height="72" rx="8" fill="#123c69"/><rect x="446" y="14" width="44" height="60" rx="6" fill="#fff"/>${ico('sw',468,30,.26)}${ico('rt',468,57,.24)}<text x="540" y="35" style="fill:#fff;font-size:13px">preklopnik</text><text x="540" y="62" style="fill:#fff;font-size:13px">usmjerivač</text><text x="150" y="35">🧑‍🏫 ploča</text>${two?'':a!==undefined?'<text x="370" y="35">➡️ 🌍</text>':''}<text x="145" y="490">1. stupac</text><text x="415" y="490">2. stupac</text></svg>`+
+ `<p class="res">${a===undefined?'👆 Klikni jedno računalo.':two?`Računalo ${a+1} → <b>preklopnik</b> → računalo ${b+1}. Podaci ostaju u učionici (LAN).`:`Računalo ${a+1} → <b>preklopnik</b> → <b>usmjerivač</b> → internet. Klikni još jedno računalo.`}</p>`;
+}
+const room='<h3>🏫 Primjer: mreža u našoj učionici</h3><p>Imamo <b>24 računala</b> u dva stupca. Svaki stupac ima <b>4 reda po 3 računala</b>. U gornjem desnom kutu je <b>računalni ormarić</b> na zidu, a u njemu preklopnik i usmjerivač (ruter).</p>'+L(['🔌 Svako računalo ima <b>svoj LAN kabel</b> do preklopnika. Kabeli su skupljeni i vode se do ormarića.','🔀 <b>Preklopnik</b> prima podatke i prosljeđuje ih samo računalu kojem su namijenjeni.','📡 <b>Usmjerivač</b> povezuje učionicu s internetom. Odgovor se istim putem vraća do tvog računala.','🧮 Za 24 računala i vezu s usmjerivačem preklopnik treba <b>najmanje 25 priključaka</b>.'])+'<p class="upute"><b>Isprobaj:</b> klikni jedno računalo, a zatim drugo, i prati žuti paket.</p>';
+const base4=D[3].i;
+Object.defineProperty(D[3],'i',{get:()=>base4+room+'<div id="ucionica">'+plan()+'</div>'});
+function choose(e){const g=e.target.closest('[data-u]');if(!g)return false;const n=+g.dataset.u;sel4=sel4.length===1&&sel4[0]!==n?[sel4[0],n]:[n];el('ucionica').innerHTML=plan();return true}
+document.addEventListener('click',choose);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&choose(e))e.preventDefault()});
+D[3].z.push(B('🏫 Računalo 3 šalje datoteku računalu 20 u našoj učionici. Kojim putem ide?',['➡️ izravno od računala 3 do računala 20','🔀 kabelom do preklopnika, pa kabelom do računala 20','🌍 preko interneta'],1,'U lokalnoj mreži podatke prosljeđuje preklopnik.'),
+B('✂️ Kabel računala 7 se odspojio. Koliko računala u učionici i dalje ima mrežu?',['0','12','23','24'],2,'Svako računalo ima svoj kabel.'),
+B('🔌 Preklopnik u ormariću se ugasio. Što se događa?',['🖥️ samo računalo 1 gubi mrežu','🚫 sva računala gube mrežnu vezu','✅ ništa'],1,'Sve veze prolaze kroz preklopnik.'));
+
+// primjer: Roblox kao klijent i poslužitelj
+const RB=pic('Tablet šalje zahtjev poslužitelju Robloxa, a poslužitelj šalje igru',240,road('M110 75H490')+road('M490 135H110')+road('M110 75V135M490 75V135')+node('mob',80,100,'tvoj uređaj')+node('srv',520,100,'Roblox poslužitelj')+cap(55,'„Želim igrati!” ➡️')+cap(175,'⬅️ „Izvoli: svijet, likovi, igrači”')+fly('M120 75H480',.02,.3,'🎮','#ffc43d')+fly('M480 135H120',.42,.7,'🌍','#8ee6a8')+fly('M480 135H120',.55,.83,'🧍','#8ee6a8')+cap(225,'Tvoj uređaj je klijent i prikazuje igru.'));
+D[1].i=D[1].i.replace('<h3>📦 Kako podaci','<h3>🎮 Primjer: što se događa kada otvoriš Roblox?</h3>'+RB+L(['1️⃣ Dodirneš igru: tvoj uređaj (<b>klijent</b>) šalje <b>zahtjev</b>.','2️⃣ Roblox <b>poslužitelj</b> provjerava tvoj korisnički račun.','3️⃣ Poslužitelj šalje podatke o igri u <b>paketima</b>.','4️⃣ Dok igraš, klijent i poslužitelj <b>stalno razmjenjuju podatke</b>, pa vidiš kako se drugi igrači kreću. Zato igra „šteka” kada je veza slaba.'])+'<h3>📦 Kako podaci');
+D[1].z.push(P2('🎮 <b>Pokreni Roblox!</b> Klikaj korake pravim redom.',['📦 poslužitelj šalje podatke o igri','👆 ja odabirem igru','🕹️ igram na svom uređaju','📨 poslužitelj prima zahtjev'],'👆 ja odabirem igru → 📨 poslužitelj prima zahtjev → 📦 poslužitelj šalje podatke o igri → 🕹️ igram na svom uređaju','Klijent traži, poslužitelj odgovara.',' → '));
+// diploma na kraju
+const sc0=score;
+score=function(){sc0();if(!D.every((d,i)=>s.c[i])||(s.sc||0)<SC.length||(s.f||0)<F.length)return;
+ const ime=(s.v.ime||'').replace(/[<>&]/g,'');
+ el('kraj').innerHTML+=`<div class="res" style="text-align:center;font-size:1.25rem">🏆 <b>DIPLOMA: Mrežni majstor</b><br>${ime}<br>Uspješno su izgrađene i popravljene sve mreže!</div>`};
+const fx=fix;fix=function(j){fx(j);score()};
+
+// ocjena prema bodovima iz prvog pokušaja
+const chk=check;check=function(i){chk(i);s.first=s.first||{};if(s.c[i]&&s.first[i]===undefined){s.first[i]=result(i)[0];save();score()}};
+const grade=b=>b>=54?'odličan (5)':b>=45?'vrlo dobar (4)':b>=39?'dobar (3)':b>=30?'dovoljan (2)':'nedovoljan (1)';
+const sc1=score;
+score=function(){sc1();if(!D.every((d,i)=>s.c[i]))return;
+ const b=D.reduce((z,d,i)=>z+((s.first||{})[i]??result(i)[0]),0);
+ el('kraj').innerHTML+=`<div class="res" style="font-size:1.2rem">📝 Bodovi iz prvog pokušaja: <b>${b} / 60</b> (${Math.round(b/.6)} %). Ocjena: <b>${grade(b)}</b></div>`};
+
+// umjesto emojija za dijelove mreže prikaži male crteže
+const MAP=[['nic','💳'],['sw','🔀(?! ne,)'],['rt','📡(?! bežič)'],['srv','🗄️'],['pc','🖥️'],['lap','💻'],['pr','🖨️'],['mob','📱'],['cab','🔌(?= (mrežni |UTP )?kabel)']];
+const RX=new RegExp(MAP.map(m=>'('+m[1].replace(/\(\?=([^]*)\)$/,'(?=$1)')+')').join('|').replace(/\(mrežni \|UTP \)/,'(?:mrežni |UTP )'),'gu');
+function icons(){const w=document.createTreeWalker(document.querySelector('main'),4),list=[];while(w.nextNode()){const n=w.currentNode;RX.lastIndex=0;if(RX.test(n.data)&&!n.parentElement.closest('svg,textarea,option'))list.push(n)}
+ list.forEach(n=>{const t=document.createElement('span');t.textContent=n.data;t.innerHTML=t.innerHTML.replace(RX,(...m)=>PIC[MAP[m.slice(1,MAP.length+1).findIndex(Boolean)][0]].replace('<svg','<svg class="mi"'));n.replaceWith(...t.childNodes)})}
+if(typeof MutationObserver!=='undefined'){new MutationObserver(icons).observe(document.querySelector('main'),{childList:true,subtree:true});setTimeout(icons)}
+
+// shema: dva računala s istom IP adresom
+const ipk=D[4].z.findIndex(z=>z.q.includes('192.168.1.8'));
+const ipText=(x,y,t,c)=>`<text x="${x}" y="${y}" style="fill:${c||'#14303a'}">${t}</text>`;
+function ipScheme(){
+ const fixed=s.c[4]&&s.v['z4_'+ipk]==='1';
+ return pic('Poslužitelj i tri računala spojeni na preklopnik; računala 1 i 2 imaju istu IP adresu',345,
+ wire([90,60],[380,80])+[100,300,500].map(x=>wire([380,80],[x,235])).join('')+
+ node('srv',90,60,'poslužitelj')+ipText(90,134,'192.168.1.10')+node('sw',380,80,'')+ipText(465,85,'preklopnik')+
+ node('pc',100,235,'računalo 1')+ipText(100,312,'192.168.1.11',fixed?'':'#c92a2a')+
+ node('pc',300,235,'računalo 2')+ipText(300,312,fixed?'192.168.1.13 ✓':'192.168.1.11',fixed?'#2b8a3e':'#c92a2a')+
+ node('pc',500,235,'računalo 3')+ipText(500,312,'192.168.1.12')+(fixed?'':ipText(200,338,'⚠️ Sukob IP adresa!','#c92a2a')));
+}
+const ipTask=B('',['192.168.1.12','192.168.1.13','192.168.1.10','192.168.1.11'],1,'Svaki uređaj u istoj mreži mora imati svoju adresu: .10 ima poslužitelj, .11 računalo 1, a .12 računalo 3.');
+Object.defineProperty(ipTask,'q',{get:()=>'🚨 <b>Riješi problem u mreži!</b> Računala 1 i 2 imaju istu IP adresu pa mreža ne radi ispravno. Koju <b>novu adresu</b> treba dobiti računalo 2?'+ipScheme()});
+if(ipk>=0)D[4].z[ipk]=ipTask;
+
+// 8. dio: popravci povlačenjem
+F.length=0;
+F.push({t:'Računalo ne vidi mrežu: ne može ispisivati ni otvoriti web. Ostali uređaji rade. Kabel mu je ispao.',task:'Ponovno spoji računalo na preklopnik: povuci strelicu od računala do preklopnika.',type:'link',link:'pc-sw',cut:'pc-sw',hint:'Potraži vezu označenu škarama ✂️.'},
+{t:'Računala se vide i ispisuju, ali nitko nema internet.',task:'Povuci strelicu od usmjerivača do interneta.',type:'link',link:'net-rt',cut:'net-rt',hint:'Potraži vezu označenu škarama ✂️.'},
+{t:'Samo tablet nema mrežu. Na njemu je isključen Wi-Fi.',task:'Povuci žuti gumb na tablet.',type:'token',label:'📶 Uključi Wi-Fi',target:['tab'],cut:'rt-tab*',hint:'Pročitaj opis problema.'},
+{t:'Računalo i pisač imaju istu adresu 192.168.1.5 pa ispis ne radi.',task:'Povuci slobodnu adresu na pisač.',type:'token',label:'🏷️ 192.168.1.6',target:['pr'],ip:1,hint:'Pročitaj opis problema.'});
+const FH='<h2>8. 🧑‍🔧 Mrežni serviser: otkloni kvarove</h2><span class="tag">📖 PROČITAJ: nastavno gradivo</span><div class="info"><p>Kvar tražimo redom: 1. Je li kabel priključen ili je Wi-Fi uključen? 2. Radi li problem samo na jednom uređaju ili na svima? 3. Ima li svaki uređaj svoju IP adresu?</p><p>🔧 <b>Popravci:</b> kabel koji je ispao ponovno <b>spojimo</b>, isključeni Wi-Fi <b>uključimo</b>, a uređaju sa zauzetom adresom <b>dodijelimo novu, slobodnu IP adresu</b>.</p></div><div class="zad">✏️ ZADACI: sada ti!</div>';
+let kfrom=null,kd=null;
+faults=function(){
+ s.f=s.f||0;const f=F[s.f],n=s.sc||0;
+ if(n<SC.length){el('kvar').innerHTML=FH+`<div class="banner">🔒 Ovaj dio ima ${F.length} kvara. Otključava se kada riješiš svih ${SC.length} scenarija u 7. dijelu (riješeno: ${n} / ${SC.length}).</div>`;return}
+ const steps=F.map((_,i)=>`<span class="st ${i<s.f?'done':i===s.f?'now':''}">${i<s.f?'✅':i+1}</span>`).join('');
+ const bar=`<div class="banner">🔧 <b>Kvar ${Math.min(s.f+1,F.length)} od ${F.length}</b> ${steps}<br>Dok ne popraviš sva ${F.length} kvara, ne možeš završiti listić. Svaki popravljen kvar nosi 1 bod.</div><div class="pg"><i style="width:${s.f/F.length*100}%"></i></div>`;
+ if(!f){el('kvar').innerHTML=FH+bar+scheme(NEED)+`<div class="upute">🏆 Sva ${F.length} kvara su popravljena! Rezultat vidiš na kraju listića.</div>`;score();return}
+ let svg=scheme(NEED,f.cut,kfrom);
+ if(f.ip)svg=svg.replace('</svg>','<text x="80" y="135" style="fill:#c92a2a">192.168.1.5</text><text x="300" y="135" style="fill:#c92a2a">192.168.1.5</text></svg>');
+ if(f.type==='token')svg=svg.replace('0 0 600 410','0 0 600 480').replace('</svg>',`<g data-k="tokn" tabindex="0" role="button" aria-label="${f.label}" class="${kfrom==='tokn'?'sel':''}" style="cursor:grab"><rect x="170" y="418" width="260" height="46" rx="23" fill="#ffc43d" stroke="${kfrom==='tokn'?'#ff8a00':'#123c69'}" stroke-width="4"/><text x="300" y="448" style="font-size:19px">${f.label}</text></g></svg>`);
+ el('kvar').innerHTML=FH+bar+`<div class="upute">🖱️ <b>ZADATAK:</b> ${f.task}</div><p class="res">🩺 <b>Problem:</b> ${f.t}</p>${svg}<p role="status" class="res">${fmsg}</p>`;
+};
+function attempt(a,b){const f=F[s.f];kfrom=null;if(!f)return;
+ const tk=a==='tokn'?b:b==='tokn'?a:null;
+ const ok=f.type==='link'?tk===null&&key(a,b)===f.link:tk!==null&&f.target.includes(tk);
+ fmsg=ok?'✓ Kvar je uklonjen!':'✗ To ne rješava kvar. '+f.hint;
+ if(ok){s.f++;save()}faults()}
+const KG=t=>t&&t.closest?t.closest('#kvar [data-k]'):null;
+const kpos=k=>k==='tokn'?[300,441]:[P[k][1],P[k][2]];
+document.addEventListener('pointerdown',e=>{const g=KG(e.target);if(!g||!F[s.f]||(s.sc||0)<SC.length)return;e.preventDefault();const svg=g.closest('svg'),q=kpos(g.dataset.k),l=document.createElementNS('http://www.w3.org/2000/svg','line');
+ [['x1',q[0]],['y1',q[1]],['x2',q[0]],['y2',q[1]],['stroke','#ff8a00'],['marker-end','url(#vrh)']].forEach(([a,v])=>l.setAttribute(a,v));l.style.pointerEvents='none';svg.appendChild(l);kd={k:g.dataset.k,svg,l}});
+document.addEventListener('pointermove',e=>{if(!kd)return;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(kd.svg.getScreenCTM().inverse());kd.l.setAttribute('x2',q.x);kd.l.setAttribute('y2',q.y)});
+document.addEventListener('pointerup',e=>{if(!kd)return;const a=kd.k,g=KG(document.elementFromPoint(e.clientX,e.clientY));kd.l.remove();kd=null;if(!g)return;const b=g.dataset.k;if(a!==b)attempt(a,b);else if(kfrom&&kfrom!==a)attempt(kfrom,a);else{kfrom=kfrom?null:a;faults()}});
+document.addEventListener('pointercancel',()=>{if(kd){kd.l.remove();kd=null}});
+document.addEventListener('keydown',e=>{const g=KG(e.target);if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const a=g.dataset.k;if(kfrom&&kfrom!==a)attempt(kfrom,a);else{kfrom=kfrom?null:a;faults()}}});
+// završetak tek nakon svega
+const sc2=score;
+score=function(){sc2();if(D.every((d,i)=>s.c[i])&&(s.sc||0)>=SC.length&&(s.f||0)>=F.length)return;
+ el('kraj').textContent=`🔒 Za završetak riješi sve: 6 poglavlja, ${SC.length} scenarija (7. dio) i ${F.length} kvara (8. dio). Riješeno: poglavlja ${D.filter((d,i)=>s.c[i]).length} / 6, scenarija ${s.sc||0} / ${SC.length}, kvarova ${s.f||0} / ${F.length}.`};
+
+// === konačno bodovanje i verzije ===
+const CONT=true, START=3;
+const REQ=i=>!CONT||i>=START;
+if(CONT)for(let i=0;i<START;i++)D[i].n+=' · ponavljanje, ne ulazi u bodove';
+open_=function(i){return i===0||(CONT&&i<=START)||(open_(i-1)&&passed(i-1))};
+const MAXB=()=>D.reduce((t,d,i)=>t+(REQ(i)?result(i)[1]:0),0)+SC.length+F.length;
+const BOD=()=>D.reduce((t,d,i)=>t+(REQ(i)?((s.first||{})[i]??(s.c[i]?result(i)[0]:0)):0),0)+Math.min(s.sc||0,SC.length)+Math.min(s.f||0,F.length);
+const ocjena=(b,m)=>b*100>=90*m?'odličan (5)':b*100>=75*m?'vrlo dobar (4)':b*100>=65*m?'dobar (3)':b*100>=50*m?'dovoljan (2)':'nedovoljan (1)';
+function tablica(m){const mn=p=>Math.ceil(m*p/100),r=[[mn(90),m,'odličan (5)','90–100 %'],[mn(75),mn(90)-1,'vrlo dobar (4)','75–89 %'],[mn(65),mn(75)-1,'dobar (3)','65–74 %'],[mn(50),mn(65)-1,'dovoljan (2)','50–64 %'],[0,mn(50)-1,'nedovoljan (1)','0–49 %']];
+ return `<table><tr><th>Bodovi (od ${m})</th><th>Postotak</th><th>Ocjena</th></tr>`+r.map(x=>`<tr><td>${x[0]}–${x[1]}</td><td>${x[3]}</td><td>${x[2]}</td></tr>`).join('')+'</table>'}
+score=function(){
+ const b=BOD(),m=MAXB(),req=D.filter((d,i)=>REQ(i)).length,nd=D.filter((d,i)=>REQ(i)&&s.c[i]).length,sc=s.sc||0,f=s.f||0;
+ const done=nd===req&&sc>=SC.length&&f>=F.length;
+ el('bar').textContent=`Bodovi: ${b} / ${m} · Poglavlja ${nd}/${req} · Scenariji ${sc}/${SC.length} · Kvarovi ${f}/${F.length}`;
+ el('tablica').innerHTML=tablica(m);
+ const ime=(s.v.ime||'').replace(/[<>&]/g,'');
+ el('kraj').innerHTML=done?`<b>Bravo, listić je riješen!</b><div class="res">📝 Ukupno: <b>${b} / ${m}</b> (${Math.round(b/m*100)} %). Ocjena: <b>${ocjena(b,m)}</b></div><div class="res" style="text-align:center">🏆 <b>DIPLOMA: Mrežni majstor</b><br>${ime}</div>`:
+ `🔒 Za završetak riješi sve: ${req} poglavlja${CONT?' (4. do 6.)':''}, ${SC.length} scenarija (7. dio) i ${F.length} kvara (8. dio). Riješeno: poglavlja ${nd} / ${req}, scenarija ${sc} / ${SC.length}, kvarova ${f} / ${F.length}.`};
+const lab0=labs;labs=function(){lab0();score()};
+
+// dodatno pitanje (4. poglavlje): tko što radi
+D[3].z.push(RW('🧰 <b>Tko što radi?</b> Svakom opisu pridruži mrežni dio.',['💳 mrežna kartica','🔀 preklopnik','📡 usmjerivač'],[['Spaja školsku mrežu s internetom',2],['Ugrađena je u računalo i omogućuje mu spajanje na mrežu',0],['Povezuje računala u učionici',1],['Podatke šalje samo onom računalu kojem su namijenjeni',1]],'Kartica je u računalu, preklopnik povezuje uređaje u mreži, a usmjerivač mrežu s internetom.'));
+const KEY='mreze6g'+(CONT?'n':'');let s={v:{},c:{}};
+try{s=JSON.parse(localStorage.getItem(KEY))||s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const norm=x=>(x||'').trim().toLowerCase();
+const good=(z,v)=>z.p?val(z,v)===z.a:z.o?v===String(z.a):z.a.includes(norm(v));
+const el=id=>document.getElementById(id);
+
+function field(z,id,done){
+ const dis=done?'disabled':'',a=s.v[id]?s.v[id].split(','):[];
+ const btn=(k,t,on)=>`<button type="button" class="chip ${on?'on':''}" data-q="${id}" data-v="${k}" aria-pressed="${!!on}" ${dis}>${t}</button>`;
+ if(z.p) return `<div id="${id}"><div class="out">${a.length?val(z,s.v[id]):'👇 Klikaj dijelove redom'}</div>${z.p.map((t,k)=>a.includes(String(k))?'':btn(k,t)).join('')}${btn('x','↩️ Obriši')}</div>`;
+ if(z.o) return `<div id="${id}">${z.o.map((t,k)=>btn(k,t,a.includes(String(k)))).join('')}</div>`;
+ if(z.open) return `<textarea id="${id}" ${dis}></textarea>`;
+ return `<input id="${id}" ${dis}>`;
+}
+function render(){
+ el('dijelovi').innerHTML=D.map((d,i)=>{const done=s.c[i];
+  if(!open_(i))return `<section id="d${i}"><h2>🔒 ${d.n}</h2><p>Otključat će se kada svladaš prethodni dio.</p></section>`;
+   return `<section id="d${i}"><h2>${d.n}</h2>${d.p}<span class="tag">📖 PROČITAJ: nastavno gradivo</span><div class="info">${d.i}</div><div class="zad">✏️ ZADACI: sada ti!</div>`+d.z.map((z,j)=>{
+   const id=`z${i}_${j}`,ok=done&&!z.open&&good(z,s.v[id]);
+   let fb='';
+   if(done) fb=z.open?`<div><b>Primjer dobrog odgovora:</b> ${z.m} Usporedi sa svojim.</div>`:`<div>${ok?'✓ Točno.':'✗ Nije točno. Točan odgovor: <b>'+(z.p?z.a:z.multi?z.a.split(',').map(k=>z.o[k]).join(', '):z.o?z.o[z.a]:z.a[0])+'</b>.'} ${z.e}</div>`;
+   return `<div class="q ${done&&!z.open?(ok?'ok':'bad'):''}"><label for="${id}">${j+1}. ${z.q}</label>${field(z,id,done)}${fb}</div>`;
+  }).join('')+`<button onclick="check(${i})" ${done?'disabled':''}>${done?'Provjereno':'Provjeri'}</button><span id="m${i}" role="alert"></span>${status(i)}</section>`;
+ }).join('');
+ D.forEach((d,i)=>d.z.forEach((z,j)=>{if(!z.o&&!z.p&&el(`z${i}_${j}`))el(`z${i}_${j}`).value=s.v[`z${i}_${j}`]||''}));
+ score();labs();
+}
+function score(){
+ let p=0,max=0,n=0;
+ D.forEach((d,i)=>{if(s.c[i])n++;d.z.forEach((z,j)=>{if(z.open)return;max++;if(s.c[i]&&good(z,s.v[`z${i}_${j}`]))p++})});
+ el('bar').textContent=`Bodovi: ${p} / ${max} · Provjereni dijelovi: ${n} / ${D.length}`;
+ el('kraj').textContent=n<D.length?'Riješi i provjeri sve dijelove.':`Bravo, listić je riješen! Osvojeno: ${p} od ${max} bodova.`;
+}
+function check(i){
+ if(D[i].z.some((z,j)=>!norm(s.v[`z${i}_${j}`])||(z.rows&&s.v[`z${i}_${j}`].split(',').includes('')))){el('m'+i).textContent=' Najprije odgovori na sva pitanja u ovom dijelu.';return}
+ s.c[i]=true;save();render();
+}
+function keep(e){const id=e.target.id;if(!id||e.target.dataset.x!==undefined)return;s.v[id]=e.target.value;save()}
+document.addEventListener('input',keep);document.addEventListener('change',keep);
+function ispocetka(){el('potvrda').hidden=false}
+function obrisi(){s={v:{},c:{}};cur=from=null;hint='';sel=null;found=false;msg=fmsg='';['ime','razred'].forEach(x=>el(x).value='');el('potvrda').hidden=true;save();render();scrollTo(0,0)}
+['ime','razred'].forEach(x=>el(x).value=s.v[x]||'');
+render();
+</script>
+</body>
+</html>
