@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS portal_data (
+  key TEXT PRIMARY KEY NOT NULL,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS portal_guard (
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  version TEXT NOT NULL
+);
+INSERT OR IGNORE INTO portal_guard VALUES (1,'initial');

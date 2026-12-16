@@ -1,0 +1,13 @@
+# Učimo zajedno · online pilot na Cloudflare Workers Free
+Ova varijanta ne koristi Firebase ni Blaze. GitHub Pages naslovnica i postojeći listići ostaju nepromijenjeni. Ovdje je pilot samo za Digitalnu avanturu, s izmišljenim računima. Ne unositi stvarne podatke, niti ga koristiti za ocjenjivanje.
+
+## Što radi kad se postavi
+Nastavnik u `/nastavnik.html` otvara prijave pojedinom razredu na 90 minuta i izdaje jednokratni kod za prvu registraciju. Učenik unosi ime, prezime i bira razred. Za iduću prijavu bira razred i upisuje četveroznamenkasti PIN. D1 čuva odgovore i mjesto nastavka neovisno o uređaju. Zaboravljeni PIN učenik može zatražiti, a nastavnik potvrđuje zamjenu nasamo. Stari PIN i stare prijave prestaju vrijediti, a spremljeni napredak ostaje. Kad spremanje ne uspije, prikaz ne daje lažnu potvrdu.
+
+## Postavljanje besplatne probe
+1. Otvori Cloudflare račun, potvrdi e-mail i ostani isključivo na **Workers Free**. Ne biraj Workers Paid i ne unosi karticu. Prijavu i eventualne potvrde vlasnik obavlja u vlastitom pregledniku.
+2. U ovoj mapi prijavi CLI naredbom `npx wrangler login`. Za zasebnu bazu koristi `npx wrangler d1 create ucimo-zajedno-pilot --jurisdiction eu` (D1 EU jurisdikcija). Kopiraj `wrangler.example.toml` u `wrangler.toml` i zamijeni samo oznaku ID-a baze s dobivenim ID-om. Ne kopiraj vjerodajnice u GitHub ili chat.
+3. Provjeri lokalno s `npx wrangler d1 execute ucimo-zajedno-pilot --local --file=schema.sql` i `npx wrangler dev`. Za lokalni CLI koristi `.dev.vars` sa zasebnim lažnim ili probnim ključevima `PORTAL_SECRET` i `PORTAL_TEACHER_KEY`.
+4. Uz odobrenje vlasnika inicijaliziraj samo novu, praznu D1 bazu naredbom `npx wrangler d1 execute ucimo-zajedno-pilot --remote --file=schema.sql`. Postavi dva različita nasumična ključa putem privatnih upita `npx wrangler secret put PORTAL_SECRET` i `npx wrangler secret put PORTAL_TEACHER_KEY`; koristi barem 32 nasumična bajta za svaki ključ. Ne mijenjaj PORTAL_SECRET bez migracije već izdanih PIN-ova.
+5. Postavi probu s `npx wrangler deploy`. Na dodijeljenoj HTTPS adresi isprobaj registraciju, dva uređaja, zaboravljeni PIN i zatvaranje prijava. Tek nakon uspješne probe dodaj poveznicu s postojeće naslovnice GitHub Pagesa. Prije stvarnih podataka dogovori sa školom prihvatljivu obradu, zadržavanje i brisanje. Četveroznamenkasti PIN nije namijenjen kućnom pristupu bez nadzora ili za ispite.
+6. Lokalni test koda i SQLite semantike: `node tests/worker.test.mjs` (Node 22.13+). Ne zamjenjuje probu na Cloudflareu. Ako dnevna kvota istekne, spremanje privremeno neće raditi. Ne nadograđuj plan bez novog odobrenja korisnika.
