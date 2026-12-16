@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="hr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digitalna avantura · Nastavnički prikaz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3fb;color:#17233c;font:17px system-ui}main{max-width:760px;margin:auto;padding:20px}header,section{background:white;border-radius:20px;padding:24px;margin:12px 0}h1{margin-top:5px}input,button,select{font:inherit;padding:.6em;border:1px solid #7182a2;border-radius:8px}input{max-width:100%}button{background:#1d4486;color:white;cursor:pointer}button:disabled{opacity:.55}button.secondary{color:#17233c;background:#eef3fb}label{font-weight:600}.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #d5deef;padding:12px 0}#note:not(:empty){padding:12px;background:#eef3fb;border-radius:8px}output{font-size:1.55em;letter-spacing:.13em;font-weight:700}
+</style></head>
+<body><main><header><small>PROBNI PORTAL · samo izmišljeni računi</small><h1>Nastavnički prikaz</h1><p>Dodijeli novi PIN bez brisanja učeničkog napretka.</p></header>
+<section id="view"></section></main>
+<script>
+const view=document.querySelector('#view');let data=null;
+async function api(path, body){
+ const headers={};const token=sessionStorage.getItem('ucimo-teacher-v1');
+ if(token)headers.Authorization='Bearer '+token;
+ if(body!==undefined)headers['Content-Type']='application/json';
+ const r=await fetch('/api/teacher/'+path,body===undefined?{headers}:{method:'POST',headers,body:JSON.stringify(body)});
+ const x=await r.json();if(!r.ok)throw Error(x.error);return x;
+}
+function login(){
+ view.innerHTML='<form id="login"><label for="key">Privatni nastavnički ključ</label><p><input id="key" type="password" required autofocus autocomplete="off"></p><button>Prijavi se</button></form><p id="note" role="status"></p>';
+ document.querySelector('#login').onsubmit=async ev=>{
+  ev.preventDefault();const form=ev.currentTarget,button=form.querySelector('button');button.disabled=true;
+  try{const x=await api('login',{key:document.querySelector('#key').value});sessionStorage.setItem('ucimo-teacher-v1',x.token);await load();}catch(e){document.querySelector('#note').textContent=e.message;button.disabled=false;}
+ };
+}
+async function load(group){
+ data=await api('roster');
+ view.innerHTML='<label for="class">Razred</label> <select id="class"></select> <button type="button" class="secondary" id="reload">Osvježi popis</button> <button type="button" class="secondary" id="logout">Odjavi se</button><p id="controls"></p><div id="note" role="status"></div><div id="pupils"></div>';
+ const pick=document.querySelector('#class');
+ for(const g of data.classes){const o=document.createElement('option');o.value=g;o.textContent=g;pick.append(o);}
+ if(group&&data.classes.includes(group))pick.value=group;
+ pick.onchange=()=>render(pick.value);
+ document.querySelector('#reload').onclick=()=>load(pick.value).catch(e=>{document.querySelector('#note').textContent=e.message;});
+ document.querySelector('#logout').onclick=()=>api('logout',{}).then(()=>{sessionStorage.removeItem('ucimo-teacher-v1');login();}).catch(e=>{document.querySelector('#note').textContent=e.message;});
+ render(pick.value);
+}
+function render(group){
+ const list=document.querySelector('#pupils'),note=document.querySelector('#note');
+ list.replaceChildren();note.replaceChildren();
+ const controls=document.querySelector('#controls');controls.replaceChildren();
+ const open=Number(data.windows[group])>Date.now();
+ for(const [label,action] of [
+  [open?'Zatvori prijave':'Otvori prijave (90 min)',async()=>{await api('window',{group,open:!open});await load(group);}],
+  ['Jednokratni kod za registraciju',async()=>{const x=await api('invite',{group});note.textContent='Privatni kod za '+group+' (vrijedi 1 sat): '+x.code;}]
+ ]){
+  const button=document.createElement('button');button.type='button';button.textContent=label;
+  button.onclick=async()=>{button.disabled=true;try{await action();}catch(e){note.textContent=e.message;}finally{button.disabled=false;}};
+  controls.append(button,' ');
+ }
+ const rows=data.accounts.filter(a=>a.group===group);
+ if(!rows.length){list.textContent='Nema probnih računa u ovom razredu.';return;}
+ rows.forEach(a=>{
+  const row=document.createElement('div'), label=document.createElement('strong'), button=document.createElement('button');
+  row.className='row';label.textContent=a.name+(a.requested?' · traži novi PIN':'');button.type='button';button.textContent='Novi PIN';button.setAttribute('aria-label','Novi PIN za '+a.name);
+  button.onclick=async()=>{
+   if(!confirm('Izdati novi PIN za '+a.name+'? Stari PIN i postojeće prijave prestat će vrijediti. Napredak ostaje.'))return;
+   const pick=document.querySelector('#class');pick.disabled=true;const buttons=view.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);note.replaceChildren();
+   try{
+    const x=await api('reset',{id:a.id,group:a.group}), out=document.createElement('output');
+    note.append('Novi PIN za '+x.name+' ('+x.group+'): ');out.textContent=x.pin;a.requested=false;label.textContent=a.name;note.append(out,'. Zapiši ga prije odlaska s ove stranice.');
+   }catch(e){note.textContent=e.message;}finally{pick.disabled=false;buttons.forEach(b=>b.disabled=false);}
+  };
+  row.append(label,button);list.append(row);
+ });
+}
+load().catch(login);
+</script></body></html>
