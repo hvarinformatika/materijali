@@ -20,27 +20,62 @@ function liveClear(){
 function liveError(e){const el=document.querySelector('#liveMsg');if(el)el.textContent='Pogreška: '+e.message;else console.error(e)}
 function liveBack(){liveClear();home()}
 function liveJoin(){
- liveClear();app.innerHTML=`<section><h2>Učionica uživo</h2><label>Kod učionice <input id="liveCode" inputmode="numeric" maxlength="6" autocomplete="off"></label><label>Osobni PIN <input id="livePin" maxlength="14" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" type="password"></label><button onclick="livePinConnect()">Prijavi se i nastavi igru</button><details><summary>Prvi ulazak u novu učionicu (bez PIN-a)</summary><label>Ime ili nadimak <input id="liveName" maxlength="40"></label><button onclick="liveConnect()">Pridruži se novoj učionici</button></details><div class="lesson"><p>Jesi li prošli put igrao na ovom tabletu? Jednom prenesi stari zapis kako bi se sačuvale i sve odluke.</p><button class="alt" onclick="liveMigrateOld()">Prenesi stari napredak s ovog tableta</button></div><button class="alt" onclick="liveBack()">Natrag</button><p id="liveMsg" aria-live="polite"></p></section>`;
- try{const x=JSON.parse(localStorage.getItem('meso-live-join'));if(x?.code)document.querySelector('#liveCode').value=x.code}catch{}
+ liveClear();app.innerHTML=`<section><h2>Učionica uživo</h2><label>Kod učionice <input id="liveCode" inputmode="numeric" maxlength="6" autocomplete="off" oninput="liveResetRoster()"></label><button class="alt" onclick="liveLoadRoster()">Učitaj popis učenika</button><label>Odaberi svoje ime ili nadimak <select id="liveLoginId" disabled><option value="">Najprije učitaj popis</option></select></label><label>Osobni PIN <input id="livePin" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="4 znamenke" autocomplete="off" type="password"></label><button id="livePinGo" onclick="livePinConnect()" disabled>Prijavi se i nastavi igru</button><details><summary>Prvi ulazak u novu učionicu (bez PIN-a)</summary><label>Ime ili nadimak <input id="liveName" maxlength="40"></label><button onclick="liveConnect()">Pridruži se novoj učionici</button></details><div class="lesson"><p>Jesi li prošli put igrao na ovom tabletu? Jednom prenesi stari zapis kako bi se sačuvale i sve odluke.</p><button class="alt" onclick="liveMigrateOld()">Prenesi stari napredak s ovog tableta</button></div><button class="alt" onclick="liveBack()">Natrag</button><p id="liveMsg" aria-live="polite"></p></section>`;
+ try{const x=JSON.parse(localStorage.getItem('meso-live-join'));if(x?.code)document.querySelector('#liveCode').value=x.code}catch{}liveResetRoster();
 }
-const PIN_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function liveNormalizePin(pin){return String(pin||'').toUpperCase().replace(/[-\s]/g,'')}
-function liveNewPin(){const bytes=crypto.getRandomValues(new Uint8Array(12));return Array.from(bytes,b=>PIN_ALPHABET[b&31]).join('')}
-function liveFormatPin(pin){return String(pin||'').match(/.{1,4}/g)?.join('-')||''}
+const PIN_MAX_ATTEMPTS=5,PIN_LOCK_MS=10*60*1000;
+let loadedRosterCode='';
+function liveNormalizePin(pin){return String(pin||'').trim()}
+function liveNewPin(){return String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000)}
+function liveNewLoginId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}
+function liveFormatPin(pin){return String(pin||'')}
+function liveResetRoster(){loadedRosterCode='';const sel=document.querySelector('#liveLoginId'),go=document.querySelector('#livePinGo');if(sel){sel.disabled=true;sel.innerHTML='<option value="">Najprije učitaj popis</option>'}if(go)go.disabled=true}
+async function liveLoadRoster(){
+ if(liveBusy)return;liveBusy=true;try{
+ const code=document.querySelector('#liveCode').value.trim();if(!/^\d{6}$/.test(code))throw Error('Upiši šesteroznamenkasti kod učionice.');
+ const f=await livePinInit();if(!f.auth.currentUser)await f.signInAnonymously(f.auth);
+ const ref=f.ref(f.db,'classrooms/'+code+'/loginRoster'),data=(await f.get(ref)).val()||{};
+ const rows=Object.entries(data).filter(([id,v])=>/^[a-f0-9]{32}$/.test(id)&&typeof v?.label==='string').sort((a,b)=>a[1].label.localeCompare(b[1].label,'hr'));
+ if(document.querySelector('#liveCode')?.value.trim()!==code)return;
+ if(!rows.length)throw Error('Nastavnik još nije dodijelio osobne PIN-ove.');
+ const sel=document.querySelector('#liveLoginId');sel.innerHTML='<option value="">Odaberi svoj nadimak ili ime</option>'+rows.map(([id,v])=>'<option value="'+esc(id)+'">'+esc(v.label)+'</option>').join('');
+ sel.disabled=false;document.querySelector('#livePinGo').disabled=false;loadedRosterCode=code;const msg=document.querySelector('#liveMsg');if(msg)msg.textContent='';
+ }catch(e){liveResetRoster();liveError(e)}finally{liveBusy=false}
+}
+function liveGatePlan(g,now,device,nonce,timestamp){
+ const expired=!g||!Number.isFinite(g.windowStart)||now-g.windowStart>=PIN_LOCK_MS;
+ if(!expired&&g.count>=PIN_MAX_ATTEMPTS)return null;
+ return {count:expired?1:g.count+1,windowStart:expired?timestamp:g.windowStart,device,nonce};
+}
 async function livePinConnect(){
- if(liveBusy)return;liveBusy=true;let f=null,device=null,code='';
+ if(liveBusy)return;liveBusy=true;let f=null,device=null,code='',id='';
  try{
-  code=document.querySelector('#liveCode').value.trim();const pin=liveNormalizePin(document.querySelector('#livePin').value);
-  if(!/^\d{6}$/.test(code)||!new RegExp('^['+PIN_ALPHABET+']{12}$').test(pin))throw Error('Upiši šesteroznamenkasti kod učionice i svoj osobni PIN.');
-  f=await livePinInit();if(f.auth.currentUser)await f.signOut(f.auth);await f.signInAnonymously(f.auth);device=f.auth.currentUser.uid;
-  const base='classrooms/'+code,uid=(await f.get(f.ref(f.db,base+'/accessCodes/'+pin))).val();
-  if(typeof uid!=='string'||!uid)throw Error('Kod učionice ili osobni PIN nije točan.');
-  await f.set(f.ref(f.db,base+'/deviceLinks/'+device),{studentId:uid,pin});
+  code=document.querySelector('#liveCode').value.trim();id=document.querySelector('#liveLoginId').value;const pin=liveNormalizePin(document.querySelector('#livePin').value);
+  if(!/^\d{6}$/.test(code)||loadedRosterCode!==code||!/^[a-f0-9]{32}$/.test(id)||!/^\d{4}$/.test(pin))throw Error('Učitaj popis, odaberi svoj nadimak i unesi četiri znamenke PIN-a.');
+  f=await livePinInit();if(!f.auth.currentUser)await f.signInAnonymously(f.auth);device=f.auth.currentUser.uid;
+  const base='classrooms/'+code,gate=f.ref(f.db,base+'/loginGate/'+id),attempt=f.ref(f.db,base+'/loginAttempts/'+device);
+  const nonce=liveNewLoginId();
+  // Gate and attempt must be committed together. Firebase rules enforce the
+  // counter independently of the browser and across different devices.
+  let offset=0;try{offset=Number((await f.get(f.ref(f.db,'.info/serverTimeOffset'))).val())||0}catch{}
+  let sent=false;
+  for(let i=0;i<2&&!sent;i++){
+   const old=(await f.get(gate)).val(),now=Date.now()+offset,next=liveGatePlan(old,now,device,nonce,f.serverTimestamp());
+   if(!next){const min=Math.max(1,Math.ceil((old.windowStart+PIN_LOCK_MS-now)/60000));throw Error('Previše pokušaja. Pokušaj za '+min+' min ili zamoli nastavnika da otključa prijavu.')}
+   try{await f.update(f.ref(f.db,base),{['loginGate/'+id]:next,['loginAttempts/'+device]:{loginId:id,pin,nonce}});sent=true}catch(e){if(i===1)throw Error('Prijava trenutačno nije moguća. Učitaj popis i pokušaj ponovno.')}
+  }
+  let secret;try{secret=(await f.get(f.ref(f.db,base+'/loginSecrets/'+id))).val()}catch{}
+  if(!secret?.studentId){try{await f.set(attempt,null)}catch{}throw Error('PIN nije točan. Provjeri zapis u bilježnici. Nakon pet pogrešnih pokušaja prijava se privremeno blokira.')}
+  const uid=secret.studentId;
+  await f.set(f.ref(f.db,base+'/deviceLinks/'+device),{studentId:uid,pin,loginId:id});
+  // Reset failures only after a genuinely verified PIN; a malicious device
+  // cannot reset the gate by guessing or deleting its own attempt.
+  try{await f.set(gate,null)}catch{}try{await f.set(attempt,null)}catch{}
   const settings=f.ref(f.db,base+'/settings'),student=f.ref(f.db,base+'/students/'+uid),cfg=(await f.get(settings)).val(),v=(await f.get(student)).val();
   if(!cfg||!v?.profile)throw Error('Prijava nije moguća. Obrati se nastavniku.');
   document.querySelector('#livePin').value='';
   liveAttach(f,code,uid,v.profile.name,settings,student,cfg,v,true);
- }catch(e){if(f&&device){try{await f.set(f.ref(f.db,'classrooms/'+code+'/deviceLinks/'+device),null)}catch{}try{await f.signOut(f.auth)}catch{}}liveError(e)}finally{liveBusy=false}
+ }catch(e){if(f&&device&&code){try{await f.set(f.ref(f.db,'classrooms/'+code+'/deviceLinks/'+device),null)}catch{}}liveError(e)}finally{liveBusy=false}
 }
 async function liveConnect(){if(liveBusy)return;liveBusy=true;try{
  const code=document.querySelector('#liveCode').value.trim(),name=document.querySelector('#liveName').value.trim();
@@ -55,7 +90,7 @@ async function liveConnect(){if(liveBusy)return;liveBusy=true;try{
  liveAttach(f,code,uid,v.profile.name,settings,student,cfg,v,false);
 }catch(e){liveError(e)}finally{liveBusy=false}}
 function liveAttach(f,code,uid,name,settings,student,cfg,studentData,pinLogin){
- const ctx={code,uid,name,api:f,pinLogin,started:false,round:liveRoundNumber(cfg),step:1,status:cfg.status,role:null,studentData,revision:0};liveCtx=ctx;
+ const ctx={code,uid,name,displayName:studentData.displayName||name,api:f,pinLogin,started:false,round:liveRoundNumber(cfg),step:1,status:cfg.status,role:null,studentData,revision:0};liveCtx=ctx;
  const render=()=>{
   if(liveCtx!==ctx)return;
   const round=liveRoundNumber(cfg),status=cfg?.status||'closed';
@@ -104,7 +139,7 @@ function liveDecodeState(raw,ctx,life,cloud=false){
   if(!liveGameStateValid(original,ctx,life))return null;
   const k=key(ctx.name,life.role,liveGameKey({...ctx,step:life.number}));if(original.k!==k)return null;
   if(cloud&&(original.i!==life.progress?.chapter||original.score!==life.progress?.score))return null;
-  const x=liveCleanState(original);x.n=ctx.name;x.k=k;x.c=liveGameKey({...ctx,step:life.number});x.r=life.role;
+  const x=liveCleanState(original);x.n=ctx.displayName||ctx.name;x.k=k;x.c=liveGameKey({...ctx,step:life.number});x.r=life.role;
   // Known curriculum choices are restored verbatim for the existing decision logic.
   x.history=original.history.map((v,i)=>typeof v==='string'&&i<10&&choiceIndex(life.role*10+i,v)>=0?v:null);
   return x;
@@ -122,7 +157,7 @@ function liveRestoreState(ctx,life){
 }
 function liveInitialState(ctx,life){
  const c=liveGameKey(ctx),k=key(ctx.name,life.role,c),p=life.progress||{},chapter=Math.max(0,Math.min(10,Number(p.chapter)||0)),score=Math.max(0,Math.min(100,Number(p.score)||0)),partial=chapter>0||score>0;
- return {k,n:ctx.name,r:life.role,c,i:chapter,score,wrong:partial,answered:score>chapter*10,wealth:[25,40,50,30,90,5][life.role],health:80,history:Array(chapter).fill(null),...(partial?{introSeen:true,restoredPartial:true}:{})};
+ return {k,n:ctx.displayName||ctx.name,r:life.role,c,i:chapter,score,wrong:partial,answered:score>chapter*10,wealth:[25,40,50,30,90,5][life.role],health:80,history:Array(chapter).fill(null),...(partial?{introSeen:true,restoredPartial:true}:{})};
 }
 function liveProgressPath(ctx,step){return 'classrooms/'+ctx.code+'/students/'+ctx.uid+(step===1?'/progress':'/personal/'+step+'/progress')}
 function liveSnapshot(state){const text=JSON.stringify(state);if(text.length>LIVE_SNAPSHOT_MAX)throw Error('Zapis igre je prevelik.');return text}
@@ -215,27 +250,59 @@ async function liveNextPersonal(){
  }catch(e){if(liveCtx===ctx&&msg?.isConnected){msg.textContent='Nova igra nije pokrenuta. '+e.message;if(dice)dice.innerHTML=''}}
  finally{personalRolling=false;if(button?.isConnected)button.disabled=false}
 }
+function livePublicLabel(name){
+ const words=String(name||'Učenik').trim().split(/\s+/).filter(Boolean);
+ if(!words.length)return 'Učenik';
+ return (words.length===1?words[0]:words[0]+' '+words.at(-1).charAt(0).toUpperCase()+'.').slice(0,40);
+}
+function livePrivateName(v){return v.displayName||v.profile?.name||'Učenik'}
+function liveRosterLabel(name,slot){return livePublicLabel(name)+' ('+slot+')'}
 async function liveGeneratePins(){
  if(!liveTeacherAllowed()||!teacherRoom||liveBusy)return;
  liveBusy=true;try{
   const f=liveApi,code=teacherRoom;
   const r=await f.runTransaction(f.ref(f.db,'classrooms/'+code),d=>{
-   if(!d?.settings)return;d.accessCodes=d.accessCodes||{};
+   if(!d?.settings)return;
+   d.loginRoster=d.loginRoster||{};d.loginSecrets=d.loginSecrets||{};
+   let slot=0;const used=new Set(Object.values(d.students||{}).filter(v=>/^\d{4}$/.test(v.pin||'')).map(v=>v.pin)),usedSlots=new Set(Object.values(d.students||{}).filter(v=>Number.isInteger(v.loginSlot)).map(v=>v.loginSlot));
    for(const [uid,v] of Object.entries(d.students||{})){
-    if(!v.profile)continue;if(v.pin&&d.accessCodes[v.pin]===uid)continue;
-    let pin;do{pin=liveNewPin()}while(d.accessCodes[pin]);
-    v.pin=pin;d.accessCodes[pin]=uid;
+    if(!v.profile)continue;
+    if(v.loginId&&/^\d{4}$/.test(v.pin||'')&&d.loginSecrets[v.loginId]?.studentId===uid&&d.loginSecrets[v.loginId]?.pin===v.pin&&d.loginRoster[v.loginId])continue;
+    const former=v.pin;if(former&&d.accessCodes?.[former]===uid)delete d.accessCodes[former];
+    if(v.loginId){delete d.loginRoster[v.loginId];delete d.loginSecrets[v.loginId];if(d.loginGate)delete d.loginGate[v.loginId]}
+    let pin;do{pin=liveNewPin()}while(used.has(pin));used.add(pin);
+    let id;do{id=liveNewLoginId()}while(d.loginRoster[id]||d.loginSecrets[id]);
+    while(usedSlots.has(++slot)){}usedSlots.add(slot);v.pin=pin;v.loginId=id;v.loginSlot=slot;
+    const label=liveRosterLabel(livePrivateName(v),slot);v.loginLabel=label;
+    d.loginRoster[id]={label};d.loginSecrets[id]={studentId:uid,pin};
    }return d
   },{applyLocally:false});
   if(!r.committed)throw Error('PIN-ovi nisu dodijeljeni.');
  }catch(e){liveError(e)}finally{liveBusy=false}
 }
-function liveTeacherPin(v){return v.pin?`<details><summary>Osobni PIN</summary><p><b>${esc(liveFormatPin(v.pin))}</b></p></details>`:'<p class="note">Osobni PIN još nije dodijeljen.</p>'}
+async function liveRenameStudent(uid){
+ if(!liveTeacherAllowed()||!teacherRoom)return;
+ const v=teacherData?.students?.[uid];if(!v?.profile)return;
+ const name=prompt('Novo ime ili nadimak učenika (u prijavi se prikazuje samo ime i inicijal):',livePrivateName(v));
+ if(name===null)return;
+ const displayName=name.trim().slice(0,50);if(!displayName)return;
+ const f=liveApi,code=teacherRoom,label=v.loginId?liveRosterLabel(displayName,v.loginSlot||1):null;
+ try{const changes={['students/'+uid+'/displayName']:displayName};if(v.loginId){changes['students/'+uid+'/loginLabel']=label;changes['loginRoster/'+v.loginId]={label}}await f.update(f.ref(f.db,'classrooms/'+code),changes)}catch(e){liveError(e)}
+}
+async function liveUnlockPin(uid){
+ if(!liveTeacherAllowed()||!teacherRoom)return;
+ const id=teacherData?.students?.[uid]?.loginId;if(!id)return;
+ try{await liveApi.set(liveApi.ref(liveApi.db,'classrooms/'+teacherRoom+'/loginGate/'+id),null)}catch(e){liveError(e)}
+}
+function liveTeacherPin(v,uid){
+ if(!v.pin||!/^\d{4}$/.test(v.pin))return '<p class="note">Četveroznamenkasti PIN još nije dodijeljen.</p>';
+ return `<details><summary>Osobni PIN</summary><p>Naziv u prijavi: <b>${esc(v.loginLabel||livePrivateName(v))}</b> · PIN: <b>${esc(liveFormatPin(v.pin))}</b></p><button class="alt" data-uid="${esc(uid)}" onclick="liveUnlockPin(this.dataset.uid)">Otključaj pokušaje prijave</button></details>`;
+}
 function liveExportResults(){
- const students={};for(const [id,v] of Object.entries(teacherData.students||{})){const {pin,...rest}=v;students[id]=rest}
+ const students={};for(const [id,v] of Object.entries(teacherData.students||{})){const {pin,loginId,loginLabel,loginSlot,...rest}=v;students[id]=rest}
  download('rezultati-'+teacherRoom+'.json',{students,rounds:teacherData.rounds||{}});
 }
-function livePinList(){const rows=Object.values(teacherData?.students||{}).filter(v=>v.profile&&v.pin);if(!rows.length)return '';return `<details><summary>Popis osobnih PIN-ova – povjerljivo</summary><p class="note">Svaki kod predaj samo tom učeniku.</p>${rows.map(v=>'<p><b>'+esc(v.profile.name)+'</b> — '+esc(liveFormatPin(v.pin))+'</p>').join('')}</details>`}
+function livePinList(){const rows=Object.values(teacherData?.students||{}).filter(v=>v.profile&&/^\d{4}$/.test(v.pin||''));if(!rows.length)return '';return `<details><summary>Popis osobnih PIN-ova – povjerljivo</summary><p class="note">Svaki kod predaj samo tom učeniku.</p>${rows.map(v=>'<p><b>'+esc(livePrivateName(v))+'</b> · '+esc(v.loginLabel||livePrivateName(v))+' — '+esc(liveFormatPin(v.pin))+'</p>').join('')}</details>`}
 function liveTeacherLife(v){
  const rows=liveLifeRows(v),last=rows.at(-1);if(!last)return 'Čeka';
  const n=last.number,done=rows.filter(r=>liveCycle(r.number)===liveCycle(n)&&liveLifeDone(r)).length;
@@ -327,7 +394,7 @@ function balancedPool(count){if(!Number.isInteger(count)||count<1||count>15)thro
 async function liveCreate(){if(liveBusy)return;liveBusy=true;try{let f=await liveInit(),count=Number(document.querySelector('#liveCount').value),pool=balancedPool(count);const name=(document.querySelector('#liveRoomName')?.value||'').trim().slice(0,60),createdAt=Date.now();let code;for(let i=0;i<10;i++){let c=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);let result=await f.runTransaction(f.ref(f.db,'classrooms/'+c),old=>old===null?{settings:{joiningOpen:true,status:'waiting',count,createdAt,...(name?{name}:{})},pool}:undefined);if(result.committed){code=c;break}}if(!code)throw Error('Nije moguće generirati kod.');liveWatch(code)}catch(e){liveError(e)}finally{liveBusy=false}}
 function liveResume(){let c=document.querySelector('#resumeCode').value.trim();if(/^\d{6}$/.test(c))liveOpenClassroom(c);else liveError(Error('Upiši šesteroznamenkasti kod.'))}
 function liveWatch(code){let f=liveApi;if(teacherUnsub)teacherUnsub();teacherRoom=code;teacherUnsub=f.onValue(f.ref(f.db,'classrooms/'+code),x=>{teacherData=x.val();if(!rolling)liveTeacherRender()},liveError)}
-function liveTeacherRender(){let d=teacherData;if(!d){app.innerHTML='<section>Učionica ne postoji. <button onclick="liveMenu()">Popis učionica</button></section>';return}let rows=Object.entries(d.students||{}).filter(([u,v])=>v.profile),assigned=rows.filter(([u,v])=>Number.isInteger(v.role));app.innerHTML=`<section><h2>${esc(liveRoomLabel(d,teacherRoom))}</h2><p><b>Kod učionice: ${teacherRoom}</b> · ${esc(liveRoomStatus(d))}</p><button class="alt" onclick="liveMenu()">← Popis učionica</button><button class="alt" onclick="liveRename()">Promijeni naziv</button><p>Prijavljeno ${rows.length}/${d.settings.count} · Dodijeljeno ${assigned.length} · ${esc(d.settings.status)}</p><button onclick="liveSetting('joiningOpen',false)">Zaključaj prijave</button><button onclick="liveSetting('joiningOpen',true)" ${d.settings.status!=='waiting'?'disabled':''}>Otvori prijave</button><div id="liveDice"></div>${rows.map(([u,v])=>`<div class="lesson"><b>${esc(v.profile.name)}</b> — ${liveTeacherLife(v)}${liveTeacherPin(v)} ${!Number.isInteger(v.role)&&d.settings.status==='waiting'?`<button data-uid="${esc(u)}" onclick="liveRoll(this.dataset.uid)">Baci kocku</button>`:''}</div>`).join('')}<button onclick="liveLaunch()" ${assigned.length!==d.settings.count||rows.length!==d.settings.count||d.settings.status!=='waiting'?'disabled':''}>Pokreni igru za sve</button><button onclick="liveExportResults()">Izvezi sve rezultate</button><button onclick="liveGeneratePins()">Dodijeli osobne PIN-ove</button>${livePinList()}<p class="note">Nakon prve uloge svaki učenik sam baca kocku i nastavlja svojim tempom. PIN omogućuje nastavak na bilo kojem tabletu. Uloge i rezultati ostaju u povijesti.</p><button onclick="liveClose()">Zatvori učionicu</button><button class="alt" onclick="liveMenu()">Popis učionica</button><p id="liveMsg"></p></section>${livePreviousHTML(d)}`}
+function liveTeacherRender(){let d=teacherData;if(!d){app.innerHTML='<section>Učionica ne postoji. <button onclick="liveMenu()">Popis učionica</button></section>';return}let rows=Object.entries(d.students||{}).filter(([u,v])=>v.profile),assigned=rows.filter(([u,v])=>Number.isInteger(v.role));app.innerHTML=`<section><h2>${esc(liveRoomLabel(d,teacherRoom))}</h2><p><b>Kod učionice: ${teacherRoom}</b> · ${esc(liveRoomStatus(d))}</p><button class="alt" onclick="liveMenu()">← Popis učionica</button><button class="alt" onclick="liveRename()">Promijeni naziv</button><p>Prijavljeno ${rows.length}/${d.settings.count} · Dodijeljeno ${assigned.length} · ${esc(d.settings.status)}</p><button onclick="liveSetting('joiningOpen',false)">Zaključaj prijave</button><button onclick="liveSetting('joiningOpen',true)" ${d.settings.status!=='waiting'?'disabled':''}>Otvori prijave</button><div id="liveDice"></div>${rows.map(([u,v])=>`<div class="lesson"><b>${esc(livePrivateName(v))}</b> — ${liveTeacherLife(v)} <button class="alt" data-uid="${esc(u)}" onclick="liveRenameStudent(this.dataset.uid)">Promijeni ime/nadimak</button>${liveTeacherPin(v,u)} ${!Number.isInteger(v.role)&&d.settings.status==='waiting'?`<button data-uid="${esc(u)}" onclick="liveRoll(this.dataset.uid)">Baci kocku</button>`:''}</div>`).join('')}<button onclick="liveLaunch()" ${assigned.length!==d.settings.count||rows.length!==d.settings.count||d.settings.status!=='waiting'?'disabled':''}>Pokreni igru za sve</button><button onclick="liveExportResults()">Izvezi sve rezultate</button><button onclick="liveGeneratePins()">Dodijeli osobne PIN-ove</button>${livePinList()}<p class="note">Nakon prve uloge svaki učenik sam baca kocku i nastavlja svojim tempom. PIN omogućuje nastavak na bilo kojem tabletu. Uloge i rezultati ostaju u povijesti.</p><button onclick="liveClose()">Zatvori učionicu</button><button class="alt" onclick="liveMenu()">Popis učionica</button><p id="liveMsg"></p></section>${livePreviousHTML(d)}`}
 async function liveSetting(k,v){try{const u=liveApi?.auth.currentUser;if(!u||u.isAnonymous||u.email!=='hvarinformatika@gmail.com'||!u.emailVerified)throw Error('Nastavnička prijava više nije aktivna. Ponovno otvori nastavničko sučelje, prijavi se i unesi kod postojeće učionice.');await liveApi.set(liveApi.ref(liveApi.db,'classrooms/'+teacherRoom+'/settings/'+k),v)}catch(e){liveError(e)}}
 async function liveRoll(uid){if(rolling)return;rolling=true;try{let f=liveApi,code=teacherRoom,role;let result=await f.runTransaction(f.ref(f.db,'classrooms/'+code),d=>{if(!d||d.settings.status!=='waiting'||!d.students?.[uid]?.profile||Number.isInteger(d.students[uid].role))return;let round=liveRoundNumber(d.settings);if(round>=2){role=liveChooseRole(d,uid);if(!Number.isInteger(role))return;d.students[uid].roleRound=round}else{let pool=Object.values(d.pool||{}),used=Object.values(d.students).filter(v=>Number.isInteger(v.role)).map(v=>v.role);for(let r of used){let i=pool.indexOf(r);if(i>=0)pool.splice(i,1)}if(!pool.length)return;role=pool[0]}d.students[uid].role=role;return d});if(!result.committed)throw Error('Dodjela nije moguća.');let el=document.querySelector('#liveDice');el.innerHTML=cubeMarkup();let cube=el.querySelector('#realCube');cube.classList.add('tumbling');await waitDraw(2500);cube.classList.remove('tumbling');cube.style.transform=landTurns[role];el.insertAdjacentHTML('beforeend',`<h3>${esc(roles[role][0])}</h3>`);await waitDraw(1200)}catch(e){liveError(e)}finally{rolling=false;liveTeacherRender()}}
 async function liveLaunch(){try{let f=liveApi;await f.runTransaction(f.ref(f.db,'classrooms/'+teacherRoom),d=>{if(!d||d.settings.status!=='waiting')return;let a=Object.values(d.students||{});if(a.length!==d.settings.count||a.some(v=>!Number.isInteger(v.role)||(liveRoundNumber(d.settings)>=2&&v.roleRound!==liveRoundNumber(d.settings))))return;d.settings.joiningOpen=false;d.settings.status='playing';return d})}catch(e){liveError(e)}}
