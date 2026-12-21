@@ -163,9 +163,9 @@ function marker3d(o,h){if(!available(o.mission))return;const p=scene3d.project(o
 function drawWorld3d(dt){const s=scene3d;build3DMeshes();updateCamera(dt);ctx.clearRect(0,0,W,H);s.begin();geometryMode=true;for(let o of [...room,...actors]){if(o.mission===null||o.mission===undefined||!available(o.mission))continue;s.disc(o.x,o.z,.55,.55,'#f3c6579b',.05,.78)}if(target?.length){let p=target.at(-1);s.disc(p.x,p.z,.27,.27,'#f7ffffb0',.045,.7)}for(let a of actors){s.rotateAt(a.x,a.z,a.heading||0);person(a,a.look);s.resetTransform()}s.rotateAt(pos.x,pos.z,playerHeading);person(pos,playerLook(),true);s.resetTransform();meshMove=s.mesh(meshMove,true);geometryMode=false;s.clear();s.draw(meshRoom);if(s.eye[2]>-.3)s.draw(meshWallZ);if(s.eye[0]>-.3)s.draw(meshWallX);s.draw(meshMove);if(s.flush)s.flush();markerHits=[];const labels=room.map(o=>({o,h:o.type==='board'?3.2:o.type==='door'?2.65:o.type==='shelf'||o.type==='storeRack'?2.8:o.type==='caseDesk'?3.02:2.6})).concat(actors.map(o=>({o,h:2.46}))).filter(a=>a.o.mission!==null&&a.o.mission!==undefined).sort((a,b)=>s.project(b.o.x,b.o.z,b.h).depth-s.project(a.o.x,a.o.z,a.h).depth);labels.forEach(a=>marker3d(a.o,a.h))}
 
 function obj(name,type,x,z,w,d,mission=null,opts={}){room.push({name,type,x,z,w,d,mission,...opts})}
-function npc(name,x,z,mission,look,roam=true){actors.push({name,x,z,homeX:x,homeZ:z,mission,look,roam,tx:x,tz:z,wait:Math.random()*1.8,phase:0,stride:0,walking:false,heading:Math.PI})}
+function npc(name,x,z,mission,look,roam=true){actors.push({name,x,z,homeX:x,homeZ:z,mission,look,roam,wait:.7+actors.length*.8+Math.random()*2.2,speed:1.04+Math.random()*.42,phase:0,stride:0,walking:false,heading:Math.PI,blockedFor:0,avoidSign:1,avoidTime:0,path:[]})}
 function buildRoom(){room=[];actors=[];const l=state.level;const L=levels[l];obj('','rug',9,7,6,4,null,{color:l===2?'#799aaa':l===3?'#acccd4':'#87c6b7'});obj('','plant',1,1,1,1);obj('','plant',17,12,1,1);
-if(l===0){obj('','couch',3.3,3,4,1.9,null,{color:'#4c8f9c'});obj('Fotoalbum','albumTable',3.5,5,2,1.4,1);obj('TV','tv',7.4,1.4,3.8,1.3,2);obj('Računalo','desk',13,2.4,3.8,2,null,{color:'#e4ae75'});obj('Skener','scanner',16.3,3.35,1.7,1.25,null);obj('Pisač','printer',16.4,6,1.7,1.3,3);obj('','shelf',1.2,9,1.3,3);obj('Vrata','door',16.7,11.3,1.3,.5,4);obj('','lamp',10.7,1,1,1);npc('Mama',6.2,7.3,0,{color:'#ef866f',skin:'#e6b38b',hair:'#70452d'},false);npc('Tata',4.4,10.4,null,{color:'#416f9f',skin:'#edbc90',hair:'#46362d'},true)}
+if(l===0){obj('','couch',3.3,3,4,1.9,null,{color:'#4c8f9c'});obj('Fotoalbum','albumTable',3.5,5,2,1.4,1);obj('TV','tv',7.4,1.4,3.8,1.3,2);obj('Računalo','desk',13,2.4,3.8,2,null,{color:'#e4ae75'});obj('Skener','scanner',16.3,3.35,1.7,1.25,null);obj('Pisač','printer',16.4,6,1.7,1.3,3);obj('','shelf',1.2,9,1.3,3);obj('Vrata','door',16.7,11.3,1.3,.5,4);obj('','lamp',10.7,1,1,1);npc('Mama',6.2,7.3,0,{color:'#ef866f',skin:'#e6b38b',hair:'#70452d'},true);npc('Tata',4.4,10.4,null,{color:'#416f9f',skin:'#edbc90',hair:'#46362d'},true)}
 if(l===1){obj('','bed',3.3,2.3,3.4,4,null,{color:'#8a8ad5'});obj('Mobitel','phoneDesk',8.5,2.2,3,1.6,0);obj('Tablet','tabletDesk',14.3,2.2,3.6,1.7,1);obj('Slušalice','headphoneDesk',3,8.2,2.7,1.4,2);npc('Luka',12.8,7.2,3,{color:'#ed9a32',skin:'#b98262',hair:'#242d39'},true);obj('Uređaji na stolu','watchDesk',14.6,11.1,2.4,1.3,4);obj('','shelf',1,7,1,3);obj('','lamp',6,1,1,1);obj('','stool',7,9,1,1);npc('Brat',6,5.2,null,{color:'#4c90cb',skin:'#e7b08c',hair:'#6d4833'},true)}
 if(l===2){obj('Paket s računalom','caseDesk',8.5,2.7,6.8,2.8,levels[2].tasks.findIndex((_,j)=>!solved(2,j)),{bench:true});obj('','boxStack',3.1,2.5,2.5,1.8);obj('','desk',14,7.6,3.8,2,null,{color:'#adbac4',screen:'#1a2636'});obj('','shelf',1.2,6,1.2,5);obj('','toolbox',9.4,10.6,1.6,1);obj('','stool',5.5,5.8,1,1);npc('Luka',9.4,7,null,{color:'#f4a650',skin:'#dca278',hair:'#493122'},true)}
 if(l===3){obj('Polica','storeRack',5.2,1.5,5.6,1.4,3);obj('Projektor','projectorDesk',13.4,2.4,4.6,1.6,4);obj('','display',3,5.8,2.7,1.7);obj('','display',14.8,7.6,3.8,1.9);obj('Blagajna','checkout',3.2,10.6,3.4,1.6);obj('','storeRack',16,2,2,1.2);npc('Fotograf',7.5,5.2,0,{color:'#327ca8',skin:'#e9b18b',hair:'#42362b'},true);npc('Učenica',11.1,7,1,{color:'#c875b1',skin:'#d6a177',hair:'#683a29'},true);npc('Kupac',7.3,10.4,2,{color:'#df9846',skin:'#ab765a',hair:'#3c312a'},true);npc('Igrač',12.1,10.8,5,{color:'#5366bf',skin:'#e5b282',hair:'#4b392d',style:'swept'},true)}
@@ -243,30 +243,109 @@ function marker(o,t){if(!available(o.mission))return;let p=project(o.x,o.z,t||2.
 function drawWorld(){let L=levels[state.level];let grd=ctx.createLinearGradient(0,0,W,H);grd.addColorStop(0,'#e9f6f1');grd.addColorStop(1,'#b6dce1');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);for(let i=0;i<12;i++){ctx.strokeStyle='#ffffff36';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,i*H/10);ctx.lineTo(W,i*H/10-W*.25);ctx.stroke()}wall();for(let o of room.filter(o=>o.type==='rug'))furniture(o);let list=room.filter(o=>o.type!=='rug').map(o=>({sort:o.x+o.z+(o.w+o.d)*.09,o,type:'thing'})).concat(actors.map(o=>({sort:o.x+o.z,o,type:'npc'})),[{sort:pos.x+pos.z,o:pos,type:'player'}]).sort((a,b)=>a.sort-b.sort);list.forEach(a=>a.type==='thing'?furniture(a.o):person(a.o,a.type==='player'?playerLook():a.o.look,a.type==='player'));markerHits=[];room.forEach(o=>marker(o,o.type==='board'?3.2:o.type==='door'?2.65:o.type==='shelf'||o.type==='storeRack'?2.8:o.type==='caseDesk'?3.02:2.6));actors.forEach(o=>marker(o,2.46));if(target?.length){let p=target.at(-1),q=project(p.x,p.z,.05);ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q.x,q.y,scale*.23,scale*.12,0,0,7);ctx.stroke()}}
 function drawMini(){mini.clearRect(0,0,160,104);mini.fillStyle='#315664';mini.fillRect(0,0,160,104);let sx=7.6,sz=6.9,dx=11,dz=7;mini.fillStyle='#577b85';mini.fillRect(dx,dz,RW*sx,RD*sz);room.filter(o=>o.type!=='rug').forEach(o=>{mini.fillStyle=o.mission!==null&&available(o.mission)?'#ffd15a':'#7798a2';mini.fillRect(dx+(o.x-o.w/2)*sx,dz+(o.z-o.d/2)*sz,o.w*sx,o.d*sz)});actors.forEach(o=>{mini.fillStyle=o.mission!==null&&available(o.mission)?'#ffd15a':'#acc5cc';mini.beginPath();mini.arc(dx+o.x*sx,dz+o.z*sz,3,0,7);mini.fill()});mini.fillStyle='#78fbd0';mini.beginPath();mini.arc(dx+pos.x*sx,dz+pos.z*sz,4.5,0,7);mini.fill();mini.strokeStyle='#fff';mini.lineWidth=1.5;mini.stroke()}
 function resize(){let r=C.getBoundingClientRect(),DPR=Math.min(devicePixelRatio||1,scene3d?.software?1.25:1.5);W=r.width;H=r.height;C.width=W*DPR;C.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(scene3d)scene3d.resize(W,H,DPR);scale=Math.max(9,Math.min((W-24)/(31*.86),(H-30)/(31*.43+2.6*.92),48));ox=W/2-(RW-RD)*scale*.86/2;oy=(H-(RW+RD)*scale*.43)/2+scale*1.1}
+// Character shoulders are approximately 1.26 world units across. Keep a safe
+// centre-to-centre gap even when walking, turning or carrying a backpack.
+const PEOPLE_GAP=1.42, TALK_RANGE=1.76;
 function free(x,z){if(x<.55||x>RW-.55||z<.5||z>RD-.5)return false;return !room.some(o=>o.type!=='rug'&&Math.abs(x-o.x)<o.w/2+.28&&Math.abs(z-o.z)<o.d/2+.28)}
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
-function clearRoute(a,b){const d=dist(a,b),n=Math.max(1,Math.ceil(d/.15));for(let j=1;j<=n;j++){const f=j/n;if(!free(a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f))return false}return true}
-function smoothPath(from,path){let out=[],prev=from;for(let i=0;i<path.length;){let j=path.length-1;while(j>i&&!clearRoute(prev,path[j]))j--;out.push(path[j]);prev=path[j];i=j+1}return out}
-function findPath(from,x,z){if(free(x,z)&&clearRoute(from,{x,z}))return dist(from,{x,z})<.03?[]:[{x,z}];const grid=.5, key=(x,z)=>x+','+z, toGrid=p=>({x:Math.round(p.x/grid),z:Math.round(p.z/grid)}),start=toGrid(from);let goal=toGrid({x:Math.max(.5,Math.min(RW-.5,x)),z:Math.max(.5,Math.min(RD-.5,z))});if(!free(goal.x*grid,goal.z*grid)){let best=null;for(let i=1;i<RW/grid;i++)for(let j=1;j<RD/grid;j++)if(free(i*grid,j*grid)){let d=Math.hypot(i-goal.x,j-goal.z);if(!best||d<best.d)best={x:i,z:j,d}}if(best)goal=best}
-let q=[start],seen=new Map([[key(start.x,start.z),null]]),found=null;for(let k=0;k<q.length;k++){let a=q[k];if(a.x===goal.x&&a.z===goal.z){found=a;break}for(let [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let b={x:a.x+dx,z:a.z+dz},s=key(b.x,b.z);if(!seen.has(s)&&free(b.x*grid,b.z*grid)){seen.set(s,a);q.push(b)}}}if(found){let path=[];while(found){path.push({x:found.x*grid,z:found.z*grid});found=seen.get(key(found.x,found.z))}return smoothPath(from,path.reverse().slice(1))}return null}
-function goPath(x,z){const p=findPath(pos,x,z);if(!p)return false;target=p;return true}
+function otherPeople(who){return (who===pos?actors:[pos,...actors.filter(a=>a!==who)])}
+function walkFree(who,x,z,clearance=PEOPLE_GAP){return free(x,z)&&otherPeople(who).every(a=>Math.hypot(x-a.x,z-a.z)>=clearance-1e-8)}
+function clearRoute(a,b,pass=free){const d=dist(a,b),n=Math.max(1,Math.ceil(d/.15));for(let j=1;j<=n;j++){const f=j/n;if(!pass(a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f))return false}return true}
+function smoothPath(from,path,pass=free){let out=[],prev=from;for(let i=0;i<path.length;){let j=path.length-1;while(j>=i&&!clearRoute(prev,path[j],pass))j--;if(j<i)return null;out.push(path[j]);prev=path[j];i=j+1}return out}
+function findPath(from,x,z,people=false,exact=false){
+ const pass=people?(x,z)=>walkFree(from,x,z):free;
+ if(pass(x,z)&&clearRoute(from,{x,z},pass))return dist(from,{x,z})<.03?[]:[{x,z}];
+ const grid=.5,key=(x,z)=>x+','+z,toGrid=p=>({x:Math.round(p.x/grid),z:Math.round(p.z/grid)}),start=toGrid(from);
+ let goal=toGrid({x:Math.max(.5,Math.min(RW-.5,x)),z:Math.max(.5,Math.min(RD-.5,z))});
+ if(!pass(goal.x*grid,goal.z*grid)){let best=null;for(let i=1;i<RW/grid;i++)for(let j=1;j<RD/grid;j++)if(pass(i*grid,j*grid)){let d=Math.hypot(i-goal.x,j-goal.z);if(!best||d<best.d)best={x:i,z:j,d}}if(best)goal=best;else return null}
+ if(exact&&(!pass(x,z)||Math.hypot(goal.x*grid-x,goal.z*grid-z)>.78))return null;
+ let q=[start],seen=new Map([[key(start.x,start.z),null]]),found=null;
+ for(let k=0;k<q.length;k++){let a=q[k];if(a.x===goal.x&&a.z===goal.z){found=a;break}for(let [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let b={x:a.x+dx,z:a.z+dz},s=key(b.x,b.z);if(!seen.has(s)&&pass(b.x*grid,b.z*grid)){seen.set(s,a);q.push(b)}}}
+ if(!found)return null;let path=[];while(found){path.push({x:found.x*grid,z:found.z*grid});found=seen.get(key(found.x,found.z))}
+ path=path.reverse().slice(1);const tail=path.at(-1)||from;
+ if(exact&&dist(tail,{x,z})>.06&&clearRoute(tail,{x,z},pass))path.push({x,z});
+ if(exact&&dist(path.at(-1)||from,{x,z})>.25)return null;
+ return smoothPath(from,path,pass)
+}
+// Continuous short-step steering: choose a forward or side step, anticipate
+// people ahead, and never accept a position inside another person's radius.
+function steer(who,dx,dz,step,dt,remaining=Infinity){
+ if(!step||(!dx&&!dz))return 0;
+ const others=otherPeople(who),near=others.filter(a=>dist(a,who)<PEOPLE_GAP+1.5),ahead=Math.min(remaining,who===pos?.86:.72),sign=who.avoidSign||1;
+ who.avoidTime=Math.max(0,(who.avoidTime||0)-dt);
+ let best=null;
+ for(const angle of [0,sign*.40,-sign*.40,sign*.80,-sign*.80,sign*1.18,-sign*1.18,sign*Math.PI/2,-sign*Math.PI/2]){
+  const c=Math.cos(angle),s=Math.sin(angle),vx=dx*c-dz*s,vz=dx*s+dz*c,x=who.x+vx*step,z=who.z+vz*step;
+  if(!walkFree(who,x,z))continue;
+  let score=Math.cos(angle);
+  for(const a of near){
+   const rx=a.x-who.x,rz=a.z-who.z,t=Math.max(0,Math.min(ahead,rx*vx+rz*vz)),gap=Math.hypot(rx-vx*t,rz-vz*t);
+   if(t>0)score-=Math.max(0,PEOPLE_GAP+.16-gap)*2.1;
+  }
+  if(angle&&Math.sign(angle)===sign)score+=(who.avoidTime>0?.07:.025);
+  if(!best||score>best.score)best={x,z,score,angle}
+ }
+ if(!best)return 0;
+ if(best.angle&&near.length){who.avoidSign=Math.sign(best.angle);who.avoidTime=.55}
+ who.x=best.x;who.z=best.z;return step
+}
+function chooseRoam(a){
+ // Different local destinations and reserved endpoints discourage crowds.
+ const others=otherPeople(a),candidates=[];
+ for(let j=0;j<24;j++){
+  const wide=j>=16,r=wide?6.6:4.7,angle=Math.random()*Math.PI*2,len=1.9+Math.random()*(r-1.9);
+  const x=a.homeX+Math.cos(angle)*len,z=a.homeZ+Math.sin(angle)*len,p={x,z};
+  if(!walkFree(a,x,z)||dist(a,p)<1.9)continue;
+  const clearance=Math.min(...others.flatMap(o=>[dist(o,p),o.path?.length?dist(o.path.at(-1),p):Infinity]));
+  if(clearance<2.35)continue;
+  candidates.push({x,z,score:Math.min(clearance,4.4)*.7+Math.random()*2})
+ }
+ candidates.sort((a,b)=>b.score-a.score);
+ for(const p of candidates.slice(0,5)){const path=findPath(a,p.x,p.z,true,true);if(path?.length){a.path=path;a.blockedFor=0;return true}}
+ a.path=[];return false
+}
+function goPath(x,z){const p=findPath(pos,x,z,true,true)||findPath(pos,x,z);if(!p)return false;target=p;pos.blockedFor=0;pos.replanAt=.55;return true}
 function interactionDistance(o){return o.type?Math.hypot(Math.max(0,Math.abs(pos.x-o.x)-o.w/2),Math.max(0,Math.abs(pos.z-o.z)-o.d/2)):dist(pos,o)}
-function nearest(){let list=[...room,...actors].filter(o=>o.mission!==null&&o.mission!==undefined&&available(o.mission));let best=null;for(let o of list){let d=o.type?Math.hypot(Math.max(0,Math.abs(pos.x-o.x)-o.w/2),Math.max(0,Math.abs(pos.z-o.z)-o.d/2)):dist(pos,o);if(d<1.53&&(!best||d<best.d))best={o,d}}return best?.o||null}
-function clickObject(o){if(!active||paused)return;if(!available(o.mission))return;clickTarget=o;if(interactionDistance(o)<1.53){clickTarget=null;quest(o.mission);return}let points=[];if(o.type){for(let dx=-o.w/2-.65;dx<=o.w/2+.7;dx+=.6)for(let dz of [-o.d/2-.7,o.d/2+.7])points.push({x:o.x+dx,z:o.z+dz});for(let dz=-o.d/2-.65;dz<=o.d/2+.7;dz+=.6)for(let dx of [-o.w/2-.7,o.w/2+.7])points.push({x:o.x+dx,z:o.z+dz})}else for(let dx of [-.75,0,.75])for(let dz of [-.75,0,.75])points.push({x:o.x+dx,z:o.z+dz});points=points.filter(p=>free(p.x,p.z)).sort((a,b)=>dist(pos,a)-dist(pos,b));for(let p of points)if(goPath(p.x,p.z))return;clickTarget=null;toast('Priđi predmetu koristeći strelice.')}
+function interactionRange(o){return o.type?1.53:TALK_RANGE}
+function nearest(){let list=[...room,...actors].filter(o=>o.mission!==null&&o.mission!==undefined&&available(o.mission));let best=null;for(let o of list){let d=o.type?Math.hypot(Math.max(0,Math.abs(pos.x-o.x)-o.w/2),Math.max(0,Math.abs(pos.z-o.z)-o.d/2)):dist(pos,o);if(d<interactionRange(o)&&(!best||d<best.d))best={o,d}}return best?.o||null}
+function clickObject(o){if(!active||paused)return;if(!available(o.mission))return;clickTarget=o;if(interactionDistance(o)<interactionRange(o)){clickTarget=null;quest(o.mission);return}let points=[];if(o.type){for(let dx=-o.w/2-.65;dx<=o.w/2+.7;dx+=.6)for(let dz of [-o.d/2-.7,o.d/2+.7])points.push({x:o.x+dx,z:o.z+dz});for(let dz=-o.d/2-.65;dz<=o.d/2+.7;dz+=.6)for(let dx of [-o.w/2-.7,o.w/2+.7])points.push({x:o.x+dx,z:o.z+dz})}else for(let j=0;j<16;j++){let h=j*Math.PI/8;points.push({x:o.x+Math.cos(h)*1.58,z:o.z+Math.sin(h)*1.58})}points=points.filter(p=>walkFree(pos,p.x,p.z)).sort((a,b)=>dist(pos,a)-dist(pos,b));for(let p of points)if(goPath(p.x,p.z))return;clickTarget=null;toast('Priđi predmetu koristeći strelice.')}
 function interact(){if(paused||!active)return;let o=nearest();if(o){clickTarget=null;quest(o.mission)}else toast('Priđi označenom liku ili predmetu.')}
 function update(dt){if(!active||paused)return;
  let dx=0,dz=0,nx=0,ny=0,speed=4.5;
  if(keys.has('ArrowLeft')||keys.has('a'))nx--;if(keys.has('ArrowRight')||keys.has('d'))nx++;if(keys.has('ArrowUp')||keys.has('w'))ny--;if(keys.has('ArrowDown')||keys.has('s'))ny++;
- const before={...pos};if(nx||ny){target=null;clickTarget=null;if(scene3d){dx=nx*Math.cos(camAngle)+ny*Math.sin(camAngle);dz=ny*Math.cos(camAngle)-nx*Math.sin(camAngle)}else{dx=nx+ny;dz=ny-nx}let d=Math.hypot(dx,dz);dx/=d;dz/=d;}
- else if(target?.length){while(target.length&&dist(pos,target[0])<.09)target.shift();if(!target.length)target=null;else{let p=target[0],d=dist(pos,p);dx=(p.x-pos.x)/d;dz=(p.z-pos.z)/d;speed=Math.min(speed,d/dt)}}
- if(dx||dz){let step=speed*dt;if(free(pos.x+dx*step,pos.z))pos.x+=dx*step;if(free(pos.x,pos.z+dz*step))pos.z+=dz*step}
+ const before={...pos};let remaining=Infinity;
+ if(nx||ny){target=null;clickTarget=null;pos.blockedFor=0;if(scene3d){dx=nx*Math.cos(camAngle)+ny*Math.sin(camAngle);dz=ny*Math.cos(camAngle)-nx*Math.sin(camAngle)}else{dx=nx+ny;dz=ny-nx}let d=Math.hypot(dx,dz);dx/=d;dz/=d;}
+ else if(target?.length){
+  while(target.length&&dist(pos,target[0])<.10)target.shift();
+  if(!target.length)target=null;
+  else{let p=target[0],d=dist(pos,p);dx=(p.x-pos.x)/d;dz=(p.z-pos.z)/d;remaining=d;speed=Math.min(speed,d/dt)}
+ }
+ if(dx||dz){
+  const step=speed*dt;steer(pos,dx,dz,step,dt,remaining);
+  if(target?.length){
+   const progress=dist(before,target[0])-dist(pos,target[0]);
+   pos.blockedFor=progress<step*.30?(pos.blockedFor||0)+dt:Math.max(0,(pos.blockedFor||0)-dt*2);if(pos.blockedFor<.1)pos.replanAt=.55;
+   if(pos.blockedFor>(pos.replanAt||.55)){const end=target.at(-1),path=findPath(pos,end.x,end.z,true,true);if(path?.length){target=path;pos.blockedFor=0;pos.replanAt=.55}else if(clickTarget&&!clickTarget.type){const o=clickTarget;target=null;clickObject(o)}else if(pos.blockedFor>2.2){target=null;clickTarget=null;pos.blockedFor=0}else pos.replanAt=pos.blockedFor+.55}
+  }
+ }
  const travelled=dist(pos,before),moving=travelled>.0005;playerStride+=(Number(moving)-playerStride)*(1-Math.exp(-dt*12));if(moving){walk=(walk+travelled*3.1)%(Math.PI*2);playerHeading=angleToward(playerHeading,Math.atan2(pos.x-before.x,pos.z-before.z),1-Math.exp(-dt*13))}
- for(let a of actors){let prev={x:a.x,z:a.z},talking=available(a.mission)&&(clickTarget===a&&dist(pos,a)<2.9||dist(pos,a)<1.50);if(talking)a.heading=angleToward(a.heading,Math.atan2(pos.x-a.x,pos.z-a.z),1-Math.exp(-dt*10));
- else if(a.roam){a.wait-=dt;while(a.path?.length&&dist(a,a.path[0])<.08)a.path.shift();if(!a.path?.length){if(a.wait<=0){a.wait=2+Math.random()*4;for(let j=0;j<5;j++){let x=a.homeX+(Math.random()-.5)*5,z=a.homeZ+(Math.random()-.5)*5;if(free(x,z)){a.path=findPath(a,x,z);if(a.path?.length)break}}}}else{let p=a.path[0],d=dist(a,p),step=Math.min(d,dt*1.35),x=a.x+(p.x-a.x)/d*step,z=a.z+(p.z-a.z)/d*step;if(free(x,z)){a.heading=angleToward(a.heading,Math.atan2(p.x-a.x,p.z-a.z),1-Math.exp(-dt*10));a.x=x;a.z=z;}else a.path=[]}}
- const moved=dist(a,prev);a.walking=moved>.0005;a.stride+=(Number(a.walking)-a.stride)*(1-Math.exp(-dt*11));if(a.walking)a.phase=(a.phase+moved*6.4)%(Math.PI*2);
+ for(let a of actors){
+  const prev={x:a.x,z:a.z},gap=dist(pos,a),talking=available(a.mission)&&(clickTarget===a&&gap<3.0||(!moving&&gap<TALK_RANGE));
+  if(talking){a.heading=angleToward(a.heading,Math.atan2(pos.x-a.x,pos.z-a.z),1-Math.exp(-dt*10));a.blockedFor=0}
+  else if(a.roam){
+   while(a.path?.length&&dist(a,a.path[0])<.085)a.path.shift();
+   if(!a.path?.length){a.wait-=dt;if(a.wait<=0){a.wait=2.3+Math.random()*4.8;chooseRoam(a)}}
+   else{
+    const p=a.path[0],d=dist(a,p),step=Math.min(d,dt*a.speed);
+    steer(a,(p.x-a.x)/d,(p.z-a.z)/d,step,dt,d);
+    const progress=d-dist(a,p);a.blockedFor=progress<step*.25?a.blockedFor+dt:Math.max(0,a.blockedFor-dt*2);
+    if(a.blockedFor>.58){const end=a.path.at(-1),route=findPath(a,end.x,end.z,true,true);if(route?.length){a.path=route;a.blockedFor=0}else{a.path=[];a.wait=.25+Math.random()*.9;a.blockedFor=0}}
+   }
+  }
+  const moved=dist(a,prev);a.walking=moved>.0005;if(a.walking)a.heading=angleToward(a.heading,Math.atan2(a.x-prev.x,a.z-prev.z),1-Math.exp(-dt*10));a.stride+=(Number(a.walking)-a.stride)*(1-Math.exp(-dt*11));if(a.walking)a.phase=(a.phase+moved*6.4)%(Math.PI*2);
  }
  focus=nearest();
- if(clickTarget&&interactionDistance(clickTarget)<1.53){let o=clickTarget;clickTarget=null;target=null;quest(o.mission)}else if(clickTarget&&!target){let o=clickTarget;clickTarget=null;if(!o.type&&dist(pos,o)<2.4)quest(o.mission);else if(!o.type)clickObject(o)}
+ if(clickTarget&&interactionDistance(clickTarget)<interactionRange(clickTarget)){let o=clickTarget;clickTarget=null;target=null;quest(o.mission)}else if(clickTarget&&!target){let o=clickTarget;clickTarget=null;if(!o.type)clickObject(o)}
  let ah=!focus||paused;if($('#action').hidden!==ah)$('#action').hidden=ah;if(focus){let at=focus.name;if($('#actionText').textContent!==at)$('#actionText').textContent=at}updateNotes()
 }
 let lastPaint=0,lastMini=0,lastRenderRoom=null,lastRenderW=0,lastRenderH=0;
