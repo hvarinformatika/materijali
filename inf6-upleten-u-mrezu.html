@@ -76,7 +76,7 @@ g.u={}
 for(let a of [-1,1]){
 let leg=g.u[a<0?'l':'r']=new T.Group(),arm=g.u[a<0?'al':'ar']=new T.Group()
 g.add(leg);g.add(arm);leg.position.set(a*.19,.68,0);arm.position.set(a*.49,1.35,0)
-box(.34,.52,.39,pants,0,-.25,0,leg);box(.35,.18,.52,shoe,0,-.56,.055,leg);box(.35,.045,.53,dark,0,-.65,.055,leg)
+box(.326,.51,.36,pants,0,-.24,0,leg);box(.342,.15,.46,shoe,0,-.55,.04,leg);box(.354,.045,.474,dark,0,-.6475,.04,leg)
 box(.22,.38,.35,shirt,0,-.14,0,arm);box(.198,.23,.25,skin,0,-.42,0,arm)
 let hand=new T.Mesh(new T.TorusGeometry(.117,.056,8,18,4.92),MT(skin));hand.rotation.z=-.9;hand.position.set(0,-.61,.045);arm.add(hand)}
 box(.74,.7,.47,shirt,0,1.05,0);box(.75,.13,.48,pants,0,.7,0);cyl(.18,.16,skin,0,1.46,0);cyl(.388,.635,skin,0,1.83,0);cyl(.16,.105,skin,0,2.18,0)
@@ -96,9 +96,35 @@ if(o.h==2||o.h==6){box(.7,.74,.24,hair,0,1.8,-.35);for(let a of [-1,1])box(.13,.
 if(o.h==6)cyl(.23,.24,hair,0,2.31,-.13)
 if(o.h==7)box(.69,.202,.24,hair,0,2.094,.268).rotation.z=.16
 if(hp||o.a==2){let band=new T.Mesh(new T.TorusGeometry(.465,.04,8,24,Math.PI),MT(dark));band.position.set(0,1.86,0);g.add(band);for(let a of [-1,1]){cyl(.177,.133,dark,a*.452,1.86,0).rotation.z=1.57;cyl(.113,.14,'#21cdaa',a*.468,1.86,0).rotation.z=1.57}}
-if(o.print==1)for(let j=0;j<3;j++)box(.74,.062,.015,white,0,.94+.147*j,.244)
-if(o.print==2){box(.08,.38,.02,white,0,1.085,.25);box(.28,.071,.02,white,0,1.21,.25)}
-if(o.print==3)for(let a of [-1,1])box(.29,.094,.024,'#ffde60',a*.105,1.115,.25).rotation.z=a*.67
+const ink=shirt=='#ffffff'?dark:white
+if(o.print==1)for(let j=0;j<3;j++)box(.74,.062,.015,ink,0,.94+.147*j,.244)
+if(o.print>=2){
+const designs=[
+'0110110/1221221/1222221/1222221/0122210/0012100/0001000',
+'0000110/0001100/0011000/0111110/0001100/0011000/0110000',
+'0001000/0011100/1111111/0111110/0011100/0110110/0100010',
+'0111110/1221221/1111111/0122210/0012100/0001000',
+'0002000/0001000/1111111/1200021/1200021/1001001/1111111',
+'1000001/1100011/1111111/1011101/1112111/0111110',
+'0011100/1100011/0000000/0111110/0000000/0011100/0000000/0002000',
+'0001000/1001001/1101011/1111111/1121211/1111111',
+'0100010/0010100/0111110/1101011/1111111/1011101/0100010',
+'11221122/11221122/22112211/22112211/11221122/11221122/22112211/22112211',
+'0010000/0111010/1212111/2222121/2222222/2222222',
+'0011111/0010001/0010001/0010011/0110011/0110000',
+'0111110/1111111/1211121/1111111/1211121/1122211/0111110',
+'0011100/0122210/1233321/2344432/3400043/4000004']
+let art=designs[o.print-2]?.split('/')
+if(art){let colors=[null,ink,'#31e3fa','#ffde45','#49ecad']
+if(o.print==2)colors[2]='#ff4775'
+if([3,4,9,14].includes(o.print)){colors[1]='#ffdc42';colors[2]=dark}
+if(o.print==11)colors[2]=shirt=='#ffffff'?'#ff4656':dark
+if(o.print==15)colors[1]='#ff5374',colors[2]='#ffda47',colors[3]='#46edaa',colors[4]='#459aff'
+let size=.416/Math.max(art.length,art[0].length)
+art.forEach((row,y)=>{for(let run of row.matchAll(/1+|2+|3+|4+/g)){
+let n=run[0].length
+box(n*size,size,.01,colors[run[0][0]],(run.index+(n-row.length)/2)*size,1.096+((art.length-1)/2-y)*size,.242)
+}})}}
 return g}
 function studs(x,y,z,w,d,c){
 let inst=new T.InstancedMesh(new T.CylinderGeometry(.092,.092,.055,12),MT(c),w*d),m=new T.Matrix4()
@@ -126,7 +152,17 @@ bx(G,1,.1,.68,wood,-6.64,1.23,-3.65)
 }}
 
 
-function anim(g,mv,dt){g.ph=(g.ph||0)+mv*dt*11;const w=mv?Math.sin(g.ph)*.7:0,u=g.u;u.l.rotation.x=w;u.r.rotation.x=-w;u.al.rotation.x=-w;u.ar.rotation.x=w}
+function anim(g,mv,dt){
+g.ph=(g.ph||0)+(mv?dt*11:0)
+g.stride=(g.stride||0)+((mv?1:0)-(g.stride||0))*(1-Math.exp(-22*dt))
+const w=Math.sin(g.ph)*.49*g.stride,u=g.u
+for(let leg of [u.l,u.r]){
+ const angle=leg===u.l?w:-w
+ leg.rotation.x=angle
+ const edge=angle>0?.277:.197
+ leg.position.y=.68+Math.max(0,.67*(Math.cos(angle)-1)+edge*Math.abs(Math.sin(angle)))
+}
+u.al.rotation.x=-w;u.ar.rotation.x=w}
 function reAv(){const p=P?P.position.clone():V(0,0,0),r=P?P.rotation.y:0;if(P&&P.parent)P.parent.remove(P);P=mkAv(AV,S.hp);P.position.copy(p);P.rotation.y=r;G.add(P)}
 function newScene(bg,ex=16){scene=new T.Scene();scene.background=new T.Color(bg);scene.fog=new T.Fog(bg,45,100);scene.add(new T.HemisphereLight('#ffffff','#8899aa',.9));
  const d=new T.DirectionalLight('#fff4e0',.7);d.position.set(6,16,10);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.bias=-.0006;const c=d.shadow.camera;c.left=-ex;c.right=ex;c.top=ex*.7;c.bottom=-ex*.7;c.near=1;c.far=50;scene.add(d);
@@ -273,7 +309,7 @@ for(let [n,v] of [['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['�
 onkeydown=e=>{if(e.repeat)return;if(D.open){if(duel&&['KeyA','KeyL'].includes(e.code))hit(e.code=='KeyL'?1:0);return}if(mode!='play')return;if(e.code=='KeyE')measuring()?scanAction():walk(target);else keys[e.code]=1}
 onkeyup=e=>keys[e.code]=0;onblur=()=>keys={}
 function tick(){requestAnimationFrame(tick);let dt=Math.min(.05,ck.getDelta());if(!P)return
-if(mode=='cu'){P.rotation.y=.56*Math.sin(ck.elapsedTime*.94);camera(1)}
+if(mode=='cu'){P.position.set(0,0,0);P.rotation.y=.56*Math.sin(ck.elapsedTime*.94);camera(1)}
 else if(!D.open){
 let dx=+(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0),dz=+(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0),mv=0
 if(!level&&!idx()){dx=dz=0}if(dx||dz){pend=null;path=[];let d=5*dt/Math.hypot(dx,dz);let nx=clamp(P.position.x+dx*d,level==5?-11.3:level==4?-11.3:level?-7.3:-15.34,level==5?11.3:level==4?11.3:level?7.3:idx()<6?-8.7:15.34),nz=clamp(P.position.z+dz*d,level?-1.15:-1.05,4.28)
@@ -907,7 +943,7 @@ function round(){ready=false;active=true;light('#a44323','Čekaj…');timer=setT
 function hit(a){if(!duel||!active)return;clearTimeout(timer);active=false;let w=ready?a:1-a;scores[w]++;light(ink,(ready?'':'Prerano! ')+(w?'Bod za Anu':'Tvoj bod'));if(scores[w]==3){duel=false;btn('Završi utakmicu',advance,'go')}else timer=setTimeout(round,1100)}
 
 SH.push('#016655','#f8ca2a','#203047','#ff638a','#03a9bb','#b34932');HC.push('#009bad','#f157a1','#646979');PN.push('#35667a','#699653','#ad8461','#773879')
-const OPT=[['Boja kože','s',SK],['Frizura','h',['Kratka','Šiljasta','Duga','Kapa','Bez kose','Kovrče','Punđa','Šiške']],['Boja kose','hc',HC],['Majica','sh',SH],['Uzorak','print',['Jednobojna','Pruge','Plus','Munja']],['Hlače','p',PN],['Tenisice','shoe',SH],['Dodatak','a',['Bez dodatka','Naočale','Slušalice','Sunčane','Pjegice']],['Ruksak','pack',['Bez ruksaka','Plavi','Zeleni','Ljubičasti','Narančasti']]]
+const OPT=[['Boja kože','s',SK],['Frizura','h',['Kratka','Šiljasta','Duga','Kapa','Bez kose','Kovrče','Punđa','Šiške']],['Boja kose','hc',HC],['Majica','sh',SH],['Uzorak','print',['Jednobojna','Pruge','Srce','Munja','Zvijezda','Dijamant','Robot','Mačka','Wi-Fi','Kruna','Svemirac','Šahovnica','Planine','Glazba','Smajlić','Duga']],['Hlače','p',PN],['Tenisice','shoe',SH],['Dodatak','a',['Bez dodatka','Naočale','Slušalice','Sunčane','Pjegice']],['Ruksak','pack',['Bez ruksaka','Plavi','Zeleni','Ljubičasti','Narančasti']]]
 Object.assign(AV,{print:AV.print??0,pack:AV.pack??0,shoe:AV.shoe??5})
 function cust(){
 clean();mode='cu';music();document.body.className='cu';newScene('#a7d6e5');S.hp=0;reAv();fl(15,9,0,0,'#a5cfb1','#8bbfa1','g');rs()
