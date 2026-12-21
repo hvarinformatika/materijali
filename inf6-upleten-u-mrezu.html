@@ -303,15 +303,15 @@ if(angle==3){x=px;z=-1.85;dx=0;dz=2.2}
 cam.position.lerp(V(x+dx,angle==3?Math.max(8,6/a):dist*.76,z+dz),blend)
 cam.lookAt(cam.position.x-dx,1.12,cam.position.z-dz)
 G.children.forEach(m=>{if(m.userData.side)m.visible=Math.abs(cam.position.x)<7||Math.sign(cam.position.x)!=m.userData.side})}
-function walk(o,fromShelf=false){if(!level&&idx()==8&&!D.open)return phoneUI();if(o?.guide)return follow(o);if(target?.guide){follow(target);return}if(!o&&level==6)return endAction();if(!o&&unlocked())return festival();
+function walk(o,fromShelf=false){if(!level&&idx()==8&&!D.open)return phoneUI();if(o?.guide)return follow(o);if(target?.guide){$('#hint').textContent=job()[1];return}if(!o&&level==6)return endAction();if(!o&&unlocked())return festival();
 if(level==4&&idx()==3&&o===target&&!fromShelf){
 panel('Pronađi knjigu','<p>'+lessons[4][2].split('. ')[0]+'</p>')
 for(let i of [3,6,7])btn(IT[i].n,()=>{D.close();walkShelf(IT[i])})
-return}if(measuring())for(let s of IT)s.visit=null;if(!level&&idx()>0&&idx()<6&&o&&o.x>-8){o=target;$('#hint').textContent='Prvo pokreni pjesmu na mobitelu.'}if(D.open)return;if(!level&&!idx())return interact(target);if(!o)return measuring()?scanAction():finish();if(angle==3){angle=0;camera(1)}pend=o;path=level==5?mPath(o.x,-1.05):level?[V(o.x,0,-1.15)]:homePath(o.x,-.98)}
+return}if(measuring())for(let s of IT)s.visit=null;if(!level&&idx()>0&&idx()<6&&o&&o.x>-8){o=target;$('#hint').textContent='Prvo pokreni pjesmu na mobitelu.'}if(D.open)return;if(!level&&!idx())return interact(target);if(!o)return measuring()?scanAction():finish();if(angle==3){angle=0;camera(1)}pend=o;if(o.standing){path=[V(o.x,0,o.z+1.32)];if(o.z>2.9)path=[V(o.x,0,o.z-1.32)];return}path=level==5?mPath(o.x,-1.05):level?[V(o.x,0,-1.15)]:homePath(o.x,-.98)}
 function walkShelf(o){walk(o,true)}
 function pick(e){let b=R.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)
 let h=ray.intersectObjects(IT.flatMap(o=>o.on?[o.g,o.mk]:[o.g]),true)[0];if(h){let m=h.object;if(m===target?.mk)return target;while(m&&!m.userData.it)m=m.parent;return m?.userData.it}}
-R.domElement.onpointerdown=e=>{if(mode!='play'||D.open)return;if(!level&&!idx())return walk(target);let o=pick(e);if(o)return walkShelf(o);let p=ray.ray.intersectPlane(pl,V(0,0,0));if(p){pend=null;path=level==5?mPath(p.x,p.z):!level?homePath(p.x,p.z):[V(clamp(p.x,level==4?-11.3:-7.3,level==4?11.3:7.3),0,clamp(p.z,-1.15,4.3))]}}
+R.domElement.onpointerdown=e=>{if(mode!='play'||D.open)return;if(!level&&!idx())return walk(target);let o=pick(e);if(o)return walkShelf(o);let p=ray.ray.intersectPlane(pl,V(0,0,0));if(p){if(target?.guide)target.guide.follow=false;pend=null;path=level==5?mPath(p.x,p.z):!level?homePath(p.x,p.z):[V(clamp(p.x,level==4?-11.3:-7.3,level==4?11.3:7.3),0,clamp(p.z,-1.15,4.3))]}}
 R.domElement.onpointermove=e=>{if(mode!='play')return;let o=pick(e),t=$('#tip');t.style.display=o?'block':'none';if(o){t.textContent=o.n;t.style.left=clamp(e.clientX+8,0,innerWidth-165)+'px';t.style.top=e.clientY-35+'px'}}
 R.domElement.onpointerleave=()=>$('#tip').style.display='none'
 for(let [n,v] of [['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight']]){let b=document.createElement('button');b.textContent=n;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[v]=1};b.onlostpointercapture=()=>keys[v]=0;$('#pads').append(b)}
@@ -324,8 +324,8 @@ let dx=+(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0),dz=+(keys
 if(!level&&!idx()){dx=dz=0}if(dx||dz){pend=null;path=[];let d=5*dt/Math.hypot(dx,dz);let nx=clamp(P.position.x+dx*d,level==5?-11.3:level==4?-11.3:level?-7.3:-15.34,level==5?11.3:level==4?11.3:level?7.3:idx()<6?-8.7:15.34),nz=clamp(P.position.z+dz*d,level?-1.15:-1.05,4.28)
 if((level&&level!=5)||P.position.z>=1.38||!(level==5?[-4,4]:walls).some(w=>Math.abs(nx-w)<.66))P.position.x=nx
 if((level&&level!=5)||nz>=1.38||!(level==5?[-4,4]:walls).some(w=>Math.abs(P.position.x-w)<.66))P.position.z=nz;P.rotation.y=Math.atan2(dx,dz);mv=1}
-else if(path.length){mv=step(P,path,5,dt,.065);if(!path.length&&pend){let o=pend;pend=null;P.rotation.y=Math.PI;interact(o)}}
-if(target?.guide){P.position.z=Math.max(.35,P.position.z);if(path.length)path[0].z=Math.max(.35,path[0].z)}mv=guideStep(dt,dx||dz)||mv;anim(P,mv,dt);if(level==6&&inHall())rain(dt);camera(.12)
+else if(path.length){mv=step(P,path,5,dt,.065);if(pend?.standing&&Math.hypot(P.position.x-pend.x,P.position.z-pend.z)<1.65)path=[];if(!path.length&&pend){let o=pend;pend=null;P.rotation.y=Math.PI;interact(o)}}
+mv=guideStep(dt,dx||dz)||mv;anim(P,mv,dt);if(level==6&&inHall())rain(dt);camera(.12)
 if(measuring())scanTick(ck.elapsedTime);if(level==4&&idx()==3){for(let j of [3,6,7]){let h=IT[j];h.mk.position.set(h.x,3.54,-2.16);h.mk.rotation.y+=dt}}else if(target){target.mk.position.set(target.x,target.top+Math.sin(ck.elapsedTime*3)*.13,target.z);target.mk.rotation.y+=dt*2}
 LED.forEach(l=>l.material.emissiveIntensity=l.on?1+Math.sin(ck.elapsedTime*6)*.6:0)}
 R.render(scene,cam)}
@@ -336,7 +336,7 @@ D.onclose=()=>{clearTimeout(timer);duel=false}
 function note(t){if(t&&!/^(Pokreti četkice|Lampica Wi-Fi|Upiši lozinku koju|Odaberi po jednu|Mapa nije dostupna|Pisač nije dostupan)/.test(t))record('errors');$('#msg').textContent=t}
 function mapUI(){panel('Kamo želiš ići?','<p>Ovdje vidiš koliko si zadataka riješio. Igra pamti gdje si stao.</p>');btn('Promijeni igrača',switchPlayer,'go');order.forEach((j,i)=>btn((i+1)+' • '+titles[j]+'   '+done[j]+'/'+jobs[j].length,()=>go(j)));if(unlocked()||TEACH)btn(awarded?'Dodjela diploma':'★ Završni izazov',()=>festival(),'go');if(TEACH)btn('Pregled zadataka',()=>teacher(level==6?0:level));if(level==6){btn('Ponovi izazov',replayEnd);return}btn('Uredi lik',()=>{D.close();cust()});btn('Ponovi ovu lokaciju',()=>{if(awarded){awarded='';lab=blankLab()}if(level==4){pickBook=(pickBook+1)%3;loadStory()}done[level]=0;go(level)})}
 function manual(){if(level===6&&!inHall())help();panel('Kako se igra?','<p>Hodaj tipkama WASD ili strelicama. Na tabletu dodirni pod. Klikni predmet ispod žutog dijamanta ili pritisni E. Kad mu priđeš, možeš ga koristiti.</p><p>Za spajanje uzmi kabel i odnesi kraj do odgovarajućeg priključka. Kabel će se položiti uz zid.</p>'+Object.entries(book).map(([k,[n,t]])=>hardwareArt(k,true)+'<p><b>'+n+'</b> • '+t+'</p>').join('')+'<p><b>PAN • osobna mreža</b><br>Primjer su tvoj mobitel i slušalice.</p><p><b>LAN • lokalna mreža</b><br>Računala u učionici povezana su u jednu mrežu.</p><p><b>WLAN • bežična lokalna mreža</b><br>Tablet se spaja na kućnu mrežu preko Wi-Fija.</p><p><b>WAN • veza s drugim mrežama</b><br>Na kućnom usmjerivaču to je priključak za vezu prema internetu.</p><p><b>IP adresa</b><br>To je adresa uređaja u mreži. Primjer je 192.168.1.12.</p>')}
-function go(j){if(j==6){if(TEACH||unlocked())return festival();j=0}previewMode=false;D.close();tipText='';showBook=false;document.body.classList.remove('reading')
+function go(j){metGuide=null;if(j==6){if(TEACH||unlocked())return festival();j=0}previewMode=false;D.close();tipText='';showBook=false;document.body.classList.remove('reading')
 upstairs=false;freshRadio()
 if(j==5){if(done[5]>=5&&!practice)practice='MoreOtok42';if(done[5]<5)practice=''}
 level=j;angle=0;mode='play';document.body.className='';$('#cu').innerHTML='';rs();build();music();if(!job()){finish();if(unlocked())$('#action').textContent=awarded?'Diploma':'★ Završni izazov'}else if(!level&&idx()==8)phoneUI();else if(!level&&!idx())interact(target)}
@@ -1010,31 +1010,91 @@ for(let i=0;i<5;i++)label3d(['NASTAVA','LAN','01','02','SERVER'][i],xs[i],3.08,-
 if(level===2){for(let i=-6;i<=6;i++)b(.85,.024,.4,white,i*1.14,.015,3.8)
 for(let x of [-5,5]){b(.14,3.5,.14,ink,x,1.75,-3.5);b(.48,.44,.48,'#ffe29a',x,3.56,-3.5)}}
 }
+let metGuide=null
+function locateGuide(o,x,z){
+ o.x=x;o.z=z;o.pos.set(x,0,z);o.g.position.set(x,0,z)
+}
 function guideStart(){
-if(!target||target!==IT[0]||idx()!=0||![1,2,3].includes(level))return
-let dest=[0,-1.7,-3.95,-.6][level],o=target
-o.guide={dest,arrived:false,follow:false}
-o.g.position.set(-5.65,0,-1.37);o.x=-5.65;o.z=-1.37;o.pos.set(o.x,0,o.z)
-$('#task').textContent=['','Prati Anu do konzole i razgovaraj s njom.','Prati Miju do ploče na trgu i razgovaraj s njom.','Prati učitelja do prvog računala.'][level]
-$('#action').textContent='Prati • '+o.n
-$('#bag').textContent='Hodaj uz lik. Ako ga dodirneš, tvoj će ga lik pratiti.'
+ if(![1,2,3].includes(level))return
+ const o=IT[0]
+ if(idx()!==0){
+  if(metGuide?.level===level){locateGuide(o,metGuide.x,metGuide.z);o.g.rotation.y=metGuide.yaw;o.standing=true}
+  return
+ }
+ if(o!==target)return
+ metGuide=null
+ const side=Math.random()<.5?-1:1
+ locateGuide(o,side*(4+Math.random()*1.7),.2+Math.random()*2.6)
+ o.g.rotation.y=-side*Math.PI/2
+ o.guide={follow:false,side:-side,prevX:P.position.x,prevZ:P.position.z}
+ $('#task').textContent=job()[1]
+ $('#action').textContent='Priđi • '+o.n
+ $('#bag').textContent='Priđi liku za razgovor ili ga dodirni da mu priđeš.'
 }
 function follow(o){
-if(D.open)return
-pend=null;path=[];o.guide.follow=true
+ if(D.open)return
+ pend=null;path=[];o.guide.follow=true
 }
 function guideStep(dt,manual){
-let o=target,g=o?.guide;if(!g)return
-if(manual||path.length||pend)g.follow=false
-let p=P.position,d=Math.abs(o.x-p.x)
-let following=0;if(g.follow){let dx=o.x-p.x,dz=.5-p.z,dist=Math.hypot(dx,dz)
-if(dist>.055){let scale=Math.min(1,dt*4.6/dist);p.x+=dx*scale;p.z+=dz*scale;P.rotation.y=Math.atan2(dx,dz);following=1}}
-let moving=!g.arrived&&d<6.4
-if(moving){o.x=Math.min(g.dest,o.x+dt*1.65);o.g.position.x=o.x;o.pos.x=o.x;g.arrived=o.x>=g.dest}
-o.g.rotation.y=moving?1.57:0;anim(o.g,moving,dt)
-$('#hint').textContent=o.n+' • '+(g.arrived?'Priđi za razgovor':moving?'Prati me!':'Čekam te!')
-if(g.arrived&&Math.abs(o.x-p.x)<.8&&p.z<1.02){P.rotation.y=Math.PI;o.guide=null;interact(o)}
-return following
+ let o=target,g=o?.guide,p=P.position
+ if(!g){
+  const friend=IT[0]
+  if(friend?.standing){
+   let dx=p.x-friend.x,dz=p.z-friend.z,d=Math.hypot(dx,dz)
+   if(d<1.19){
+    let a=Math.atan2(dx,dz)
+    if(path.length){
+     const t=path[0],tx=t.x-friend.x,tz=t.z-friend.z
+     if(Math.hypot(tx,tz)<1.2){
+      let hit=pend;path=[];pend=null;if(hit){interact(hit);return 0}
+     }else{
+      let diff=Math.atan2(tx,tz)-a
+      a+=Math.sign(Math.sin(diff)||1)*dt*4.2
+     }
+    }
+    p.x=friend.x+1.19*Math.sin(a);p.z=friend.z+1.19*Math.cos(a)
+   }
+  }
+  return 0
+ }
+ if(manual||path.length||pend)g.follow=false
+ let dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz)
+ const approach=g.follow||d+.00001<Math.hypot(o.x-g.prevX,o.z-g.prevZ)
+ let moving=0
+ if(g.follow&&d>1.54){
+  const step=Math.min(d-1.54,dt*4.65)
+  p.x+=dx*step/d;p.z+=dz*step/d;P.rotation.y=Math.atan2(dx,dz)
+  moving=1;d-=step
+ }
+ g.prevX=p.x;g.prevZ=p.z
+ if(approach&&d<=1.66){
+  pend=null;path=[];P.rotation.y=Math.atan2(dx,dz)
+  metGuide={level,x:o.x,z:o.z,yaw:Math.atan2(-dx,-dz)}
+  keys={};o.guide=null;interact(o);P.rotation.y=Math.atan2(dx,dz)
+  return 0
+ }
+ if(!g.goal||Math.hypot(g.goal.x-o.x,g.goal.z-o.z)<.78){
+  g.goal={x:g.side*(3.25+Math.random()*2.4),z:Math.random()*3.05}
+  g.side*=-1;g.speed=1.2+Math.random()*.55
+ }
+ let vx=g.goal.x-o.x,vz=g.goal.z-o.z,len=Math.hypot(vx,vz)
+ vx/=len;vz/=len
+ const ahead=dx*vx+dz*vz
+ if(!g.follow&&ahead>0&&ahead<2.8&&Math.abs(dx*vz-dz*vx)<1.65){
+  if(!g.bypass)g.bypass=p.z>1.42?-1:1
+  vz+=g.bypass*1.65
+ }else g.bypass=0
+ const yaw=o.g.rotation.y,turn=Math.atan2(vx,vz)-yaw
+ o.g.rotation.y+=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-5*dt,5*dt)
+ let x=o.x+Math.sin(o.g.rotation.y)*dt*g.speed,z=o.z+Math.cos(o.g.rotation.y)*dt*g.speed
+ if(!g.follow&&Math.hypot(x-p.x,z-p.z)<1.46){
+  const angle=Math.atan2(o.x-p.x,o.z-p.z)+(o.x<p.x?1:-1)*(p.z>1.42?-1:1)*dt*g.speed/1.46
+  x=p.x+1.46*Math.sin(angle);z=p.z+1.46*Math.cos(angle)
+  g.goal=null;g.side=o.x>0?-1:1
+ }
+ locateGuide(o,clamp(x,-6.5,6.5),clamp(z,-.72,3.8))
+ anim(o.g,1,dt)
+ return moving
 }
 function festival(preview=false){
 if(!TEACH&&!unlocked())return
