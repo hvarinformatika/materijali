@@ -69,6 +69,7 @@ function tx(a,b,k,rx,ry){const c=document.createElement('canvas');c.width=c.heig
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t}
 function bx(p,w,h,d,c,x,y,z,o){const m=new T.Mesh(new T.BoxGeometry(w,h,d),MT(c,o));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
 function fl(w,d,x,z,a,b,k){const m=bx(G,w,.2,d,'#ffffff',x,-.1,z);m.material.map=tx(a,b,k,w/4,d/4);return m}
+function classroomTeacher(){return mkAv({s:2,h:4,hc:0,sh:6,p:1,a:2,beard:true})}
 function mkAv(o,hp){
 let g=new T.Group(),hair=HC[o.hc],skin=SK[o.s],shirt=SH[o.sh],pants=PN[o.p],shoe=SH[o.shoe??5],dark='#1a2535'
 let box=(w,h,d,c,x,y,z,p=g)=>bx(p,w,h,d,c,x,y,z),cyl=(r,h,c,x,y,z,p=g)=>{let m=new T.Mesh(new T.CylinderGeometry(r,r,h,24),MT(c));m.position.set(x,y,z);p.add(m);return m}
@@ -89,6 +90,14 @@ if(o.a==1||o.a==3){box(.234,.153,.045,o.a==3?dark:'#7ebddd',a*.145,1.862,.401);b
 if(o.a==4)for(let f=0;f<3;f++)box(.026,.026,.024,'#a75238',a*(.17+.045*f),1.777+(f%2)*.037,.36-f*.025)
 if(o.pack){box(.072,.61,.039,dark,a*.26,1.102,.249);if(a==1)box(.86,.64,.33,SH[o.pack],0,1.11,-.39);if(a==1)box(.64,.31,.16,SH[o.pack],0,1.02,-.6)}
 }
+if(o.beard){
+cyl(.398,.147,hair,0,1.56,0)
+box(.34,.115,.102,hair,0,1.556,.344)
+for(let side of [-1,1]){
+ box(.108,.182,.123,hair,side*.206,1.646,.291)
+ box(.119,.224,.15,hair,side*.297,1.69,.195)
+ box(.133,.041,.039,hair,side*.065,1.752,.384).rotation.z=-side*.13
+}}
 if(o.h!==4){cyl(.413,.186,o.h==3?shirt:hair,0,2.112,0);box(.65,.34,.19,hair,0,1.99,-.26)}
 if(o.h==3)box(.69,.067,.52,shirt,0,2.05,.34)
 if(o.h==1||o.h==5)for(let j=-2;j<=2;j++)box(.154,.19+(j%2)*.065,.51,hair,j*.15,2.24,.03).rotation.z=o.h==1?-.22:0
@@ -188,18 +197,18 @@ function port(i){return '<svg viewBox="0 0 110 81"><rect width="110" height="81"
 '<path d="M55 8v9M39 24v-7h32v7M55 17v7" stroke="white" stroke-width="2" fill="none"/>'+[39,55,71,55].map((x,j)=>'<rect x="'+(x-4)+'" y="'+(j==3?4:21)+'" width="8" height="6" fill="white"/>').join('')+'<path d="M25 34H85V63H69V73H41V63H25Z" stroke="#bfcbd1" stroke-width="4"/>'+Array.from({length:8},(_,j)=>'<path d="M'+(34+6*j)+' 37v14" stroke="#f8c460" stroke-width="3"/>').join(''),
 '<text x="55" y="22" text-anchor="middle" fill="white" font-weight="900" font-size="16">HDMI</text><path d="M14 37H96V53L84 66H26L14 53Z" stroke="#ccd4da" stroke-width="4"/><path stroke="#d99d45" stroke-width="6" d="M25 49h60"/>'][i]+'</svg>'}
 
-const D=$('dialog'),titles=['Lukina soba','Kod Ane','Gradski trg','Učionica','Knjižnica'],people=['Luka','Ana','Mia','Učiteljica','Knjižničarka']
+const D=$('dialog'),titles=['Lukina soba','Kod Ane','Gradski trg','Učionica','Knjižnica'],people=['Luka','Ana','Mia','Učitelj','Knjižničarka']
 const sites=[
 ['Luka','Usmjerivač','Kutija s kabelima','Računalo','Mobitel'],
 ['Ana','Usmjerivač','Konzola','Televizor','Kontroleri'],
 ['Mia','Službena ploča','Klupa','Mobitel','Škola'],
-['Učiteljica','Preklopnik','Računalo 1','Računalo 2','Poslužitelj'],
+['Učitelj','Preklopnik','Računalo 1','Računalo 2','Poslužitelj'],
 ['Knjižničarka','Usmjerivač','Računalo','Pisač','Polica']]
 const jobs=[
 [[0,'Priđi Luki.','talk','Računalo nema mrežu! U kutiji su tri kabela. Treba nam UTP s kopčom i osam kontakata.'],[2,'Uzmi UTP kabel iz kutije.','get1'],[3,'Spoji jedan kraj UTP kabela u Lukino računalo.','plug1'],[1,'Drugi kraj priključi u slobodan LAN priključak usmjerivača.','lan'],[3,'Na računalu otvori kućnu mapu.','folder','Kućna mreža • LAN'],[4,'Uzmi mobitel i poveži slušalice preko Bluetootha.','bt']],
 [[0,'Priđi Ani i dogovorite utakmicu.','talk','Iz konzole viri HDMI kabel. Odnesi ga do televizora da dobijemo sliku i zvuk.'],[2,'Uzmi slobodni kraj HDMI kabela iz konzole.','take','HDMI kabel'],[3,'Spoji HDMI kabel na televizor.','plug2'],[3,'Uključi televizor i odaberi spojeni ulaz HDMI 1.','tv'],[1,'Na Aninu usmjerivaču uključi Wi-Fi.','radio'],[0,'Pitaj Anu za naziv mreže i lozinku. Zapamti ih.','anaKey'],[2,'U postavkama konzole spoji se na Aninu Wi-Fi mrežu i preuzmi igru.','consoleNet'],[4,'Uzmi drugi kontroler s USB kabelom.','take','USB kabel i kontroler'],[2,'Spoji kontroler na konzolu preko USB-a.','plug0'],[3,'Priđi televizoru i odigraj dvoboj s Anom.','play']],
 [[0,'Razgovaraj s Mijom na putu do škole.','talk','Što imamo za zadaću? Pogledaj na ploči kako se zove Wi-Fi na trgu. Zatim otvori stranicu škole.'],[1,'Pročitaj naziv mreže na gradskoj ploči.','sign'],[3,'Na mobitelu odaberi mrežu s ploče.','wifi'],[3,'Otvori stranicu škole. Ne upisuj lozinku.','web'],[3,'U postavkama za Wi-Fi odaberi „Zaboravi ovu mrežu”.','forget'],[4,'Priđi ulazu u školu.','enter']],
-[[0,'Javi se učiteljici.','talk','Prvo računalo nema vezu. Vidiš li kabel na stolu? Spoji ga na preklopnik. To je uređaj s puno jednakih priključaka.'],[2,'Pronađi slobodni kraj kabela uz računalo 1.','take','UTP kabel'],[1,'Spoji kabel na slobodan priključak preklopnika.','switch'],[3,'Na računalu 2 pronađi IP adresu.','inspect'],[2,'Na računalu 1 promijeni zadnji broj IP adrese u 24.','ip'],[4,'Na poslužitelju otvori mapu Zadaće. Dopusti razredu da je čita.','share'],[2,'Na računalu 1 otvori mapu Zadaće. Spremi nacrt na USB.','folder','Zadaće • Nacrt mreže']],
+[[0,'Javi se učitelju.','talk','Prvo računalo nema vezu. Vidiš li kabel na stolu? Spoji ga na preklopnik. To je uređaj s puno jednakih priključaka.'],[2,'Pronađi slobodni kraj kabela uz računalo 1.','take','UTP kabel'],[1,'Spoji kabel na slobodan priključak preklopnika.','switch'],[3,'Na računalu 2 pronađi IP adresu.','inspect'],[2,'Na računalu 1 promijeni zadnji broj IP adrese u 24.','ip'],[4,'Na poslužitelju otvori mapu Zadaće. Dopusti razredu da je čita.','share'],[2,'Na računalu 1 otvori mapu Zadaće. Spremi nacrt na USB.','folder','Zadaće • Nacrt mreže']],
 [[0,'Priđi knjižničarki s nacrtom.','talk','Internet ne radi, ali lokalna mreža radi. Nacrt je na USB memoriji. Spoji pisač na naš Wi-Fi i ispiši jedan primjerak.'],[2,'Umetni USB memoriju u računalo.','plug0'],[1,'Pročitaj podatke o mreži na usmjerivaču.','label'],[3,'Na zaslonu pisača poveži Wi-Fi mrežu knjižnice.','printer'],[2,'Otvori nacrt i pošalji jedan primjerak na lokalni pisač.','print'],[3,'Uzmi ispisani nacrt s pisača.','paper'],[0,'Predaj nacrt knjižničarki.','enter']]]
 const results=["Mobitel i slušalice čine osobnu mrežu (PAN). Lukino računalo sada je dio kućne mreže (LAN).", "HDMI prenosi sliku i zvuk. USB spaja kontroler, a Wi-Fi povezuje konzolu s mrežom.", "Spojio si se na javni Wi-Fi. Ako ne znaš čija je mreža, pitaj odraslu osobu prije spajanja.", "Preko preklopnika računala u razredu dijele podatke. Svako računalo ima svoju IP adresu.", "Katalog i pisač mogu raditi i bez interneta."]
 const TEACH=false;let level=0,done=[0,0,0,0,0],target,keys={},bag='',timer,duel=false,key='avantura3D-12-'+TEACH,saved=true
@@ -248,7 +257,7 @@ for(let z of [.4,3.6])box(7.7,.02,.08,white,0,.035,z)
 for(let j=-4;j<=4;j++){let x=j*3.6,h=4+(j+6)%3;box(3.55,h,3,['#dd976f','#eed8ae','#e8b69f'][(j+6)%3],x,h/2,-7);box(3.7,.3,3.2,'#ac593e',x,h,-7);for(let a of [-1,1])for(let y of [1.2,3.1])box(.9,1.2,.12,ink,x+a*.85,y,-5.45)}
 for(let x of [-7,7]){box(.35,3,.35,wood,x,1.5,-4);for(let y of [3,4]){let m=new T.Mesh(new T.SphereGeometry(1.13,12,10),MT('#53955e'));m.position.set(x,y,-4);G.add(m)}}}
 if(out&&done[5]===jobs[5].length){let friend=mkAv({s:2,h:5,hc:0,sh:7,p:1,a:1,print:2});friend.position.set(4.05,0,-2.8);G.add(friend)}
-let npcG=mkAv({s:[1,1,3,2][level],h:[1,2,7,6][level],hc:[1,3,0,1][level],sh:[2,3,9,6][level],p:0,a:level==3?1:0,pack:level==2?4:0})
+let npcG=level===3?classroomTeacher():mkAv({s:[1,1,3,2][level],h:[1,2,7,6][level],hc:[1,3,0,1][level],sh:[2,3,9,6][level],p:0,a:level==3?1:0,pack:level==2?4:0})
 if(level>=3)npcG.scale.setScalar(1.14)
 it(npcG,xs[0],0,-2.62,2,interact,people[level])
 for(let a=1;a<5;a++){let x=xs[a],name=sites[level][a],desk=(!out||a==3)&&!(level==0&&a==1)&&!(level==1&&a==4)
@@ -316,7 +325,7 @@ if(!level&&!idx()){dx=dz=0}if(dx||dz){pend=null;path=[];let d=5*dt/Math.hypot(dx
 if((level&&level!=5)||P.position.z>=1.38||!(level==5?[-4,4]:walls).some(w=>Math.abs(nx-w)<.66))P.position.x=nx
 if((level&&level!=5)||nz>=1.38||!(level==5?[-4,4]:walls).some(w=>Math.abs(P.position.x-w)<.66))P.position.z=nz;P.rotation.y=Math.atan2(dx,dz);mv=1}
 else if(path.length){mv=step(P,path,5,dt,.065);if(!path.length&&pend){let o=pend;pend=null;P.rotation.y=Math.PI;interact(o)}}
-if(target?.guide){P.position.z=Math.max(.35,P.position.z);if(path.length)path[0].z=Math.max(.35,path[0].z)}anim(P,mv,dt);guideStep(dt,dx||dz);if(level==6&&inHall())rain(dt);camera(.12)
+if(target?.guide){P.position.z=Math.max(.35,P.position.z);if(path.length)path[0].z=Math.max(.35,path[0].z)}mv=guideStep(dt,dx||dz)||mv;anim(P,mv,dt);if(level==6&&inHall())rain(dt);camera(.12)
 if(measuring())scanTick(ck.elapsedTime);if(level==4&&idx()==3){for(let j of [3,6,7]){let h=IT[j];h.mk.position.set(h.x,3.54,-2.16);h.mk.rotation.y+=dt}}else if(target){target.mk.position.set(target.x,target.top+Math.sin(ck.elapsedTime*3)*.13,target.z);target.mk.rotation.y+=dt*2}
 LED.forEach(l=>l.material.emissiveIntensity=l.on?1+Math.sin(ck.elapsedTime*6)*.6:0)}
 R.render(scene,cam)}
@@ -1006,7 +1015,7 @@ if(!target||target!==IT[0]||idx()!=0||![1,2,3].includes(level))return
 let dest=[0,-1.7,-3.95,-.6][level],o=target
 o.guide={dest,arrived:false,follow:false}
 o.g.position.set(-5.65,0,-1.37);o.x=-5.65;o.z=-1.37;o.pos.set(o.x,0,o.z)
-$('#task').textContent=['','Prati Anu do konzole i razgovaraj s njom.','Prati Miju do ploče na trgu i razgovaraj s njom.','Prati učiteljicu do prvog računala.'][level]
+$('#task').textContent=['','Prati Anu do konzole i razgovaraj s njom.','Prati Miju do ploče na trgu i razgovaraj s njom.','Prati učitelja do prvog računala.'][level]
 $('#action').textContent='Prati • '+o.n
 $('#bag').textContent='Hodaj uz lik. Ako ga dodirneš, tvoj će ga lik pratiti.'
 }
@@ -1018,13 +1027,14 @@ function guideStep(dt,manual){
 let o=target,g=o?.guide;if(!g)return
 if(manual||path.length||pend)g.follow=false
 let p=P.position,d=Math.abs(o.x-p.x)
-if(g.follow){let dx=o.x-p.x,dz=.5-p.z,dist=Math.hypot(dx,dz)
-if(dist>.055){let scale=Math.min(1,dt*4.6/dist);p.x+=dx*scale;p.z+=dz*scale;P.rotation.y=Math.atan2(dx,dz);anim(P,1,dt)}}
+let following=0;if(g.follow){let dx=o.x-p.x,dz=.5-p.z,dist=Math.hypot(dx,dz)
+if(dist>.055){let scale=Math.min(1,dt*4.6/dist);p.x+=dx*scale;p.z+=dz*scale;P.rotation.y=Math.atan2(dx,dz);following=1}}
 let moving=!g.arrived&&d<6.4
 if(moving){o.x=Math.min(g.dest,o.x+dt*1.65);o.g.position.x=o.x;o.pos.x=o.x;g.arrived=o.x>=g.dest}
 o.g.rotation.y=moving?1.57:0;anim(o.g,moving,dt)
 $('#hint').textContent=o.n+' • '+(g.arrived?'Priđi za razgovor':moving?'Prati me!':'Čekam te!')
 if(g.arrived&&Math.abs(o.x-p.x)<.8&&p.z<1.02){P.rotation.y=Math.PI;o.guide=null;interact(o)}
+return following
 }
 function festival(preview=false){
 if(!TEACH&&!unlocked())return
@@ -1044,7 +1054,7 @@ for(let x of [-6.9,6.9])for(let n=0;n<5;n++)b(.42,5.8,.4,n%2?'#a23f52':'#c35161'
 b(4,.045,7.6,'#ac3d58',0,.024,.7)
 for(let a of [-1,1])b(.08,.02,7.6,'#ffd56d',a*1.82,.06,.7)
 for(let [x,h,s,sh,acc] of [[-5,2,1,3,0],[-3.4,5,2,7,1],[-1.78,1,0,2,0],[0,6,2,6,1],[1.78,3,1,1,4],[3.4,5,3,7,0],[5,7,0,9,1]]){
-let friend=mkAv({s,h,hc:(sh+1)%5,sh,p:1,a:acc,print:x?1:0})
+let friend=x===0?classroomTeacher():mkAv({s,h,hc:(sh+1)%5,sh,p:1,a:acc,print:x?1:0})
 if(!x)friend.scale.setScalar(1.15)
 friend.position.set(x,0,-2.36+Math.abs(x)*.12);G.add(friend)}
 for(let i=0;i<90;i++){let m=bx(G,.1,.18,.04,SH[i%SH.length],Math.random()*13-6.5,5+Math.random()*5,Math.random()*5-2);party.push(m)}
@@ -1087,11 +1097,11 @@ $('#action').textContent=hall?'Diploma i izvješće':'Uređaji'
 $('#nb').textContent=hall?'Rezultat':'Bilješke'
 if(hall){
 elem(box,'h3','','🏆 Mrežni majstor')
-elem(box,'p','','Učiteljica kaže „Od slušalica do cijele učionice! Pronašao si gdje signal slabi, pomogao prijateljima i osposobio školsku mrežu. Bravo!”')
+elem(box,'p','','Učitelj kaže „Od slušalica do cijele učionice! Pronašao si gdje signal slabi, pomogao prijateljima i osposobio školsku mrežu. Bravo!”')
 control(box,'Preuzmi diplomu',diploma,'go');control(box,'Moje izvješće',report);control(box,'Promijeni igrača',switchPlayer)
 if(previewMode)elem(box,'p','','Učiteljski ogledni prikaz')
 }else{
-elem(box,'h3','','Poruka učiteljice')
+elem(box,'h3','','Poruka učitelja')
 elem(box,'p','','„Premjestili smo računala i sada mreža ne radi. Možeš li je popraviti i ispisati raspored za oglasnu ploču?”')
 elem(box,'p','next',(lab.file?'✓':'○')+' Otvoren raspored<br>'+(lab.printed?'✓':'○')+' Ispisana kopija')
 for(let i of IT)control(box,i.n,()=>walk(i))
@@ -1122,7 +1132,7 @@ key('Mreža › Razred',()=>{if(!lab.linked||!lab.ip)return note('Mapa nije dost
 lab.file=true;save();endHud();page('Razred › Raspored.pdf','1. Informatika • 2. Matematika • 3. Povijest')
 key('Ispis',()=>{page('Školski pisač',lab.printer?'Spreman':'Izvan mreže');let a=elem(elem(w,'label','','Primjerci'),'input','');a.type='number';a.min=1;a.value='1'
 key('Ispiši',()=>{if(!lab.printer)return note('Pisač nije dostupan.');if(a.value!='1')return note('Za oglasnu ploču treba jedan primjerak.')
-lab.printed=true;page('✓ Raspored je ispisan','Učiteljica i prijatelji čekaju te na dodjeli diploma.');save();key('Idi na dodjelu',()=>{awarded=new Date().toLocaleDateString('hr-HR');D.close();endScene()})})})})}
+lab.printed=true;page('✓ Raspored je ispisan','Učitelj i prijatelji čekaju te na dodjeli diploma.');save();key('Idi na dodjelu',()=>{awarded=new Date().toLocaleDateString('hr-HR');D.close();endScene()})})})})}
 }
 function report(){
 panel('Mrežni majstor')
