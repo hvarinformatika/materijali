@@ -49,7 +49,7 @@ header button{font-size:14px;padding:8px 11px}
 #nb{background:#93f2da;color:#083e3c}
 body.reading #notes .currentNote{display:block;background:white;padding:8px;margin:5px 0}
 }
-#cu .menuChoice,#cu .slot{display:block;width:100%;margin:10px 0;padding:14px}#cu .slot{text-align:left;overflow-wrap:anywhere}#cu .slot b{display:block;font-size:18px;color:#075f53}#cu .slot span{font-size:14px;font-weight:500}#cu .menuText{margin:18px 0 0}#cu input:read-only{background:#e8f4f3;color:#224e53}</style></head><body class="cu"><main><header><div class="mission"><div class="meta"><span class="tagline" id="taskLabel">TVOJ ZADATAK</span><small id="where"></small></div><div id="task" role="status" aria-live="polite"></div></div><button id="music" hidden onclick="muted=!muted;music()">Glazba</button><button onclick="view()" aria-label="Promijeni kut kamere">⟳ Pogled</button><button onclick="manual()">Oprema</button><button id="nb" onclick="document.body.classList.toggle('reading')">Bilješke</button><button onclick="mapUI()">Karta</button></header><div id="world"><div id="cu">Učitavam 3D svijet… Za pokretanje je potrebna internetska veza.</div><div id="hint"></div></div><aside id="notes" aria-label="Bilješke"></aside><footer><span id="bag"></span><div id="pads"></div><button id="action" class="go" onclick="measuring()?scanAction():walk(target)">Priđi cilju</button></footer></main><div id="tip"></div><dialog></dialog>
+#cu .menuChoice,#cu .slot{display:block;width:100%;margin:10px 0;padding:14px}#cu .slot{text-align:left;overflow-wrap:anywhere}#cu .slot b{display:block;font-size:18px;color:#075f53}#cu .slot span{font-size:14px;font-weight:500}#cu .menuText{margin:18px 0 0}#cu input:read-only{background:#e8f4f3;color:#224e53}</style></head><body class="cu"><main><header><div class="mission"><div class="meta"><span class="tagline" id="taskLabel">TVOJ ZADATAK</span><small id="where"></small></div><div id="task" role="status" aria-live="polite"></div></div><button id="music" hidden onclick="muted=!muted;music()">Glazba</button><button onclick="view()" aria-label="Promijeni kut kamere">⟳ Pogled</button><button onclick="manual()">Oprema</button><button id="nb" onclick="document.body.classList.toggle('reading')">Bilješke</button><button onclick="mapUI()">Karta</button></header><div id="world"><div id="cu">Učitavam 3D svijet… Za pokretanje je potrebna internetska veza.</div><div id="hint"></div></div><aside id="notes" aria-label="Bilješke"></aside><footer><span id="bag"></span><div id="pads"></div><button id="action" class="go" onclick="measuring()?scanAction():walk(nearestAction())">Priđi cilju</button></footer></main><div id="tip"></div><dialog></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>
@@ -213,7 +213,77 @@ const jobs=[
 const results=["Mobitel i slušalice čine osobnu mrežu (PAN). Lukino računalo sada je dio kućne mreže (LAN).", "HDMI prenosi sliku i zvuk. USB spaja kontroler, a Wi-Fi povezuje konzolu s mrežom.", "Spojio si se na javni Wi-Fi. Ako ne znaš čija je mreža, pitaj odraslu osobu prije spajanja.", "Preko preklopnika računala u razredu dijele podatke. Svako računalo ima svoju IP adresu.", "Katalog i pisač mogu raditi i bez interneta."]
 const TEACH=false;let level=0,done=[0,0,0,0,0],target,keys={},bag='',timer,duel=false,key='avantura3D-12-'+TEACH,saved=true
 let route="Wi-Fi";try{let v=JSON.parse(localStorage.getItem(key)||localStorage.getItem('avantura3D-11-'+TEACH)||localStorage.getItem('avantura3D-08-'+TEACH)||localStorage.getItem('avantura3D-07-'+TEACH)||localStorage.getItem('avantura3D-05-'+TEACH));if(v){({level,done,AV,route}=v);if(v.pickBook==null)done[4]=0;if(!v.anaWifi&&done[1]>4)done[1]=4}}catch{}
-const idx=()=>done[level],job=()=>jobs[level][idx()],clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
+let solved={},focusStep=-1
+const goals=['','Pripremi konzolu i odigraj utakmicu s Anom.','Saznaj zadaću i sigurno se odspoji s javne mreže.','Osposobi mrežu i spremi nacrt na USB.','Pomozi Jakovu pronaći knjigu i Emi ispisati plakat.','Osiguraj internet u Marinovoj kući i spoji tri uređaja.']
+const needs={
+ 1:[[],[0],[1],[2],[0],[0],[4,5],[0],[7],[3,6,8]],
+ 2:[[],[],[0,1],[2],[3],[4]],
+ 3:[[],[0],[1],[0],[2,3],[0],[4,5]],
+ 4:[[],[0],[1],[2],[3],[0],[5],[6],[0],[7,8],[9],[4,10]],
+ 5:[[],[0],[1],[2],[3],[4],[5],[4],[7],[4],[6,8,9]]
+}
+function historyFor(j=level){
+ if(!solved[j]||solved[j].length!==done[j])solved[j]=Array.from({length:done[j]},(_,i)=>i)
+ return solved[j]
+}
+function has(i){return historyFor().includes(i)}
+function choices(){return needs[level].flatMap((deps,i)=>!has(i)&&deps.every(has)?[i]:[])}
+function openMap(j){return TEACH||order.slice(0,order.indexOf(j)).every(i=>done[i]===jobs[i].length)}
+function freePlay(){return !!needs[level]&&!!job()&&!measuring()}
+function objectFor(i){
+ if(level===5)return upstairs?(i===8?IT[1]:IT[0]):i===8?IT[4]:IT[jobs[5][i][0]]
+ if(level===4&&i===3)return IT[[3,6,7]['ABC'.indexOf(stories[pickBook][1])]]
+ return IT[jobs[level][i][0]]
+}
+function actionsFor(o){return choices().filter(i=>objectFor(i)===o||level===4&&i===3&&[3,6,7].includes(IT.indexOf(o)))}
+function selectAction(i){
+ focusStep=i;target=objectFor(i)
+}
+function nearestAction(){
+ if(!freePlay())return target
+ let near=target,dist=2.65
+ for(let o of IT)if(o.on||o.n.startsWith('Stube')){
+ let d=Math.hypot(o.x-P.position.x,o.z-P.position.z)
+ if(d<dist){near=o;dist=d}
+ }
+ return near
+}
+function showGoals(){
+ if(!freePlay())return
+ let active=choices().map(objectFor)
+ if(level===4&&choices().includes(3))active.push(IT[3],IT[6],IT[7])
+ act(active)
+ $('#task').textContent=goals[level]
+ $('#taskLabel').textContent='CILJ • '+done[level]+' / '+jobs[level].length
+ $('#bag').textContent='Odaberi žuti dijamant ili priđi i pritisni E.'
+}
+function updateActions(){
+ for(let o of IT)if(o.on){o.mk.position.set(o.x,o.top+Math.sin(ck.elapsedTime*3)*.1,o.z);o.mk.rotation.y+=.028}
+ let o=nearestAction(),t=(Math.hypot(o.x-P.position.x,o.z-P.position.z)<2.65?'E • ':'Priđi • ')+o.n.split(' • ')[0]
+ if($('#action').textContent!==t)$('#action').textContent=t
+ let hint='◆ '+o.n
+ if(level!==5&&$('#hint').textContent!==hint)$('#hint').textContent=hint
+}
+function freeNotes(box){
+ let list=historyFor()
+ elem(box,'div','notetitle','Bilješke')
+ if(!list.length&&!tipText)elem(box,'p','currentNote','Žuti dijamanti pokazuju što možeš istražiti. Dodirni lik ili uređaj kad želiš početi. Ako vidiš više dijamanata, sam biraš redoslijed.')
+ if(tipText||list.length)elem(box,'p','currentNote',tipText||lessons[level][list.at(-1)])
+ credential(box)
+ if(level===5&&has(1))control(box,'▦ Signal u kući',()=>layout(true))
+ if(level===4&&has(2)&&!has(3))elem(box,'p','next','📚 '+lessons[4][2].split('. ')[0])
+ let hints=elem(box,'details','next')
+ elem(hints,'summary','','Što mogu napraviti?')
+ for(let i of choices())control(hints,jobs[level][i][1],()=>{
+  document.body.classList.remove('reading');selectAction(i);walk(target,true,i)
+ })
+ for(let i of [...list].reverse()){
+ let d=elem(box,'details','');elem(d,'summary','','✓ '+jobs[level][i][1]);elem(d,'p','',lessons[level][i])
+ }
+ $('#nb').textContent='Bilješke ('+list.length+')'
+ box.scrollTop=0
+}
+const idx=()=>needs[level]?(focusStep>=0?focusStep:choices()[0]??jobs[level].length):done[level],job=()=>jobs[level][idx()],clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
 function clean(){if(!scene)return;scene.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});scene.children.forEach(o=>o.shadow?.dispose?.())}
 function cable(x,y,b,h,col='#177ddc',lane=0){
 let z=-3.91,u=2.78-lane*.15
@@ -221,14 +291,14 @@ let pts=[V(x,y,-3.31),V(x,y,z),V(x,u,z),V(b,u,z),V(b,h,z),V(b,h,-3.04)]
 for(let f=Math.min(x,b)+.5;f<Math.max(x,b);f+=1.2)bx(G,.07,.116,.14,white,f,u,z);for(let j=1;j<pts.length;j++){let a=pts[j-1],p=pts[j],c=p.clone().sub(a),m=new T.Mesh(new T.CylinderGeometry(.042,.042,c.length(),10),MT(col));m.position.copy(a).lerp(p,.5);m.quaternion.setFromUnitVectors(V(0,1,0),c.normalize());G.add(m);let joint=new T.Mesh(new T.SphereGeometry(.044,8,8),MT(col));joint.position.copy(p);G.add(joint)}}
 const ink='#1d3045',wood='#bd8354',white='#faf7ee',green='#4df4ab'
 function device(name,id,k){
-let g=new T.Group(),b=(w,h,d,c,x,y,z)=>bx(g,w,h,d,c,x,y,z),on=level==5?(name=='Televizor'?k>=9:k>=7):level==0?k>=4:level==1?k>=4:level==3?id==3||k>=5:true
-if(name=='Usmjerivač'){g=mkRouter(level!==0||k>=4);if(level==1){g.l[3].on=k>=5;b(.27,.1,.05,k>=5?green:'#637487',.53,.19,.51)}for(let n=0;n<4;n++)b(.19,.12,.04,n==3?'#2371c2':'#dfaa32',-.58+n*.33,.08,.51)}
+let g=new T.Group(),b=(w,h,d,c,x,y,z)=>bx(g,w,h,d,c,x,y,z),on=level==5?(name=='Televizor'?has(8):has(6)):level==0?k>=4:level==1?has(3):level==3?id==3||has(4):true
+if(name=='Usmjerivač'){g=mkRouter(level!==0||k>=4);if(level==1){g.l[3].on=has(4);b(.27,.1,.05,has(4)?green:'#637487',.53,.19,.51)}for(let n=0;n<4;n++)b(.19,.12,.04,n==3?'#2371c2':'#dfaa32',-.58+n*.33,.08,.51)}
 else if(name.startsWith('Računalo')||name=='Televizor'){
 let tv=name=='Televizor',w=tv?2.45:1.75;b(w,.08,.6,ink,0,.06,0);b(.21,.6,.18,ink,0,.32,0);b(w,1.22,.19,ink,0,1,0);b(w-.11,1.09,.025,on?'#19899e':'#334254',0,1,.106)
 if(on){b(.55,.41,.035,'#ffc156',0,1,.13);b(.24,.1,.036,'#ffb541',-.155,1.23,.13)}
 if(!tv){b(1.35,.07,.45,'#485969',0,.08,.58);for(let a=0;a<10;a++)for(let r=0;r<3;r++)b(.1,.03,.095,'#bacbd3',-.55+a*.12,.13,.43+r*.13)
 b(.59,1.25,.78,ink,1.24,.63,0);for(let j=0;j<3;j++)b(.24,j==1?.18:.09,.05,['#4097ef','#eabe66','#aab5c2'][j],1.24,1-j*.26,.4)}}
-else if(name=='Konzola'){b(.6,1.5,.9,ink,0,.75,0);for(let x of [-.32,.32])b(.11,1.58,1,white,x,.79,0);b(.08,1.28,.05,k>=7?green:'#619ff8',-.19,.76,.46);for(let a=0;a<3;a++)b(.23,.12,.05,['#459bfa','#deb648','#bbc4d0'][a],.07,.5+a*.28,.46)}
+else if(name=='Konzola'){b(.6,1.5,.9,ink,0,.75,0);for(let x of [-.32,.32])b(.11,1.58,1,white,x,.79,0);b(.08,1.28,.05,has(6)?green:'#619ff8',-.19,.76,.46);for(let a=0;a<3;a++)b(.23,.12,.05,['#459bfa','#deb648','#bbc4d0'][a],.07,.5+a*.28,.46)}
 else if(name=='Kontroleri'){for(let x of [-.49,.49]){b(.79,.24,.46,white,x,.25,0);for(let a of [-1,1]){b(.23,.26,.4,ink,x+a*.27,.15,.23);b(.11,.08,.11,a==1?'#e65345':ink,x+a*.22,.4,0)}}}
 else if(name=='Mobitel'){g.scale.setScalar(.32);b(.7,1.1,.12,ink,0,.63,0);b(.59,.94,.02,'#367bc9',0,.63,.07);for(let n=0;n<6;n++)b(.12,.12,.03,[green,'#fea648',white][n%3],n%3*.17-.17,.9-Math.floor(n/3)*.2,.09);b(.9,.13,.5,ink,0,.07,0)}
 else if(name=='Kutija s kabelima'){b(1.9,.35,1,wood,0,.18,0);for(let n=0;n<3;n++){let m=new T.Mesh(new T.TorusGeometry(.24,.055,8,24),MT([ink,'#168ceb','#eca84f'][n]));m.position.set(-.6+n*.6,.42,0);m.rotation.x=1.35;g.add(m)}}
@@ -266,8 +336,8 @@ it(device(name,a,k),x,desk?1.205:out?0:level==0?1.85:.89,-2.95,2,interact,name)}
 if(level==0){box(2.25,.12,1.65,wood,-4,1.79,-3.15);box(2.94,.5,1.52,'#d7e3ed',-3.98,.28,-2.94);box(2.95,.35,1.54,'#437e9b',-3.98,.67,-2.94);box(.6,.21,1.25,white,-5.05,.96,-2.94)}
 if(level==1){box(3.12,.68,1.39,'#ab593f',5.65,.38,-2.88);box(3.12,.8,.33,'#da7954',5.65,.97,-3.48);box(3,.19,1.16,'#e78a61',5.65,.79,-2.74)}
 if(level==0&&k>=4)cable(-4,1.98,3.64,1.95)
-if(level==1){if(k>=3)cable(-.8,1.83,2.4,2,ink);}
-if(level==3){cable(-4.4,1.43,3.64,1.95);cable(-3.55,1.43,5.6,1.46,'#3b4d69',1);if(k>=3)cable(-4.8,1.42,.44,1.95,'#ed882d',2)}
+if(level==1){if(has(2))cable(-.8,1.83,2.4,2,ink);}
+if(level==3){cable(-4.4,1.43,3.64,1.95);cable(-3.55,1.43,5.6,1.46,'#3b4d69',1);if(has(2))cable(-4.8,1.42,.44,1.95,'#ed882d',2)}
 if(level==4)cable(-4,1.31,.44,1.95)
 S.hp=0
 spawn(0,2.7);refresh();camera(1)
@@ -289,13 +359,13 @@ $('#where').textContent=(AV.n?AV.n+' • ':'')+(order.indexOf(level)+1)+' / 6   
 $('#taskLabel').textContent=q?'TVOJ ZADATAK':'✓ ZAVRŠENO';$('#task').textContent=q?q[1]:'Misija završena!'
 $('#action').textContent=!level&&idx()==8?'☎ Javi se Luki':level==4&&idx()==3?'Odaberi policu':!level&&!idx()?'Ugasi alarm':target?'Priđi • '+target.n:'Rezultat'
 $('#hint').textContent=target?'◆ '+target.n:''
-guideStart();journal();save();rs()
+guideStart();showGoals();journal();save();rs()
 }
 let angle=0
 function view(){angle=(angle+1)%4;camera(1)}
 function camera(blend){let a=cam.aspect,px=P.position.x,pz=P.position.z,dist=clamp(10/a,9,14),center=clamp(px*.78,-5.7,5.7)
 if(mode=='cu'){let narrow=innerWidth<=700&&innerHeight>500;cam.position.set(0,narrow?1.1:1.55,narrow?6.6:4.2);cam.lookAt(0,narrow?-.16:1.1,0);P.position.x=narrow?0:a*.8;return}
-if(level==4){center=clamp(px,-9.6,9.6);$('#hint').textContent=idx()==3?'📚 Odaberi policu A, B ili C':target?(target.x>px+1?'→ ':target.x<px-1?'← ':'◆ ')+target.n:'✓'}
+if(level==4){center=clamp(px,-9.6,9.6);if(!freePlay())$('#hint').textContent=idx()==3?'📚 Odaberi policu A, B ili C':target?(target.x>px+1?'→ ':target.x<px-1?'← ':'◆ ')+target.n:'✓'}
 if(level==5){center=clamp(px,-9.6,9.6);$('#hint').textContent=(upstairs?'Kat':'Prizemlje')+' • '+mRooms[(upstairs?3:0)+(px<-4?0:px<4?1:2)]+'  '+(measuring()?(carrying?'📡 '+(nearPad()>=0?'Odloži ovdje':'U pokretu'):placed>=0?'Signal • '+power(source(),px,pz,+upstairs)+'/100':'Uzmi usmjerivač'):target?(target.x>px+1?'→ ':target.x<px-1?'← ':'◆ ')+target.n:'✓')}
 if(!level){center=clamp(px,-13,13);let r=room(px),to=target?room(target.x):r;$("#hint").textContent=rooms[r]+(r==to?"  •  "+(target?.n||"✓"):to>r?"  →  "+rooms[to]:"  ←  "+rooms[to])}
 let x=center,z=pz*.26,yaw=[0,.47,-.47,0][angle],dx=Math.sin(yaw)*dist*.86,dz=Math.cos(yaw)*dist*.86
@@ -303,19 +373,30 @@ if(angle==3){x=px;z=-1.85;dx=0;dz=2.2}
 cam.position.lerp(V(x+dx,angle==3?Math.max(8,6/a):dist*.76,z+dz),blend)
 cam.lookAt(cam.position.x-dx,1.12,cam.position.z-dz)
 G.children.forEach(m=>{if(m.userData.side)m.visible=Math.abs(cam.position.x)<7||Math.sign(cam.position.x)!=m.userData.side})}
-function walk(o,fromShelf=false){if(!level&&idx()==8&&!D.open)return phoneUI();if(o?.guide)return follow(o);if(target?.guide){$('#hint').textContent=job()[1];return}if(!o&&level==6)return endAction();if(!o&&unlocked())return festival();
+function walk(o,fromShelf=false,chosen=-1){
+ if(freePlay()&&o&&!o.n.startsWith('Stube')){pend=null;path=[];
+ let opts=actionsFor(o)
+ if(opts.length>1&&chosen<0){
+ panel(o.n,'<p>Što želiš napraviti?</p>')
+ for(let i of opts)btn(jobs[level][i][1],()=>{D.close();walk(o,true,i)})
+ return}
+ if(IT[0]?.guide)IT[0].guide.follow=false;
+ if(opts.length)selectAction(opts.includes(chosen)?chosen:opts[0])
+ else if(target?.guide){$('#hint').textContent='◆ '+target.n;return}
+ }
+ if(!level&&idx()==8&&!D.open)return phoneUI();if(o?.guide)return follow(o);if(target?.guide){$('#hint').textContent=job()[1];return}if(!o&&level==6)return endAction();if(!o&&unlocked())return festival();
 if(level==4&&idx()==3&&o===target&&!fromShelf){
 panel('Pronađi knjigu','<p>'+lessons[4][2].split('. ')[0]+'</p>')
 for(let i of [3,6,7])btn(IT[i].n,()=>{D.close();walkShelf(IT[i])})
 return}if(measuring())for(let s of IT)s.visit=null;if(!level&&idx()>0&&idx()<6&&o&&o.x>-8){o=target;$('#hint').textContent='Prvo pokreni pjesmu na mobitelu.'}if(D.open)return;if(!level&&!idx())return interact(target);if(!o)return measuring()?scanAction():finish();if(angle==3){angle=0;camera(1)}pend=o;if(o.standing){path=[V(o.x,0,o.z+1.32)];if(o.z>2.9)path=[V(o.x,0,o.z-1.32)];return}path=level==5?mPath(o.x,-1.05):level?[V(o.x,0,-1.15)]:homePath(o.x,-.98)}
 function walkShelf(o){walk(o,true)}
 function pick(e){let b=R.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)
-let h=ray.intersectObjects(IT.flatMap(o=>o.on?[o.g,o.mk]:[o.g]),true)[0];if(h){let m=h.object;if(m===target?.mk)return target;while(m&&!m.userData.it)m=m.parent;return m?.userData.it}}
-R.domElement.onpointerdown=e=>{if(mode!='play'||D.open)return;if(!level&&!idx())return walk(target);let o=pick(e);if(o)return walkShelf(o);let p=ray.ray.intersectPlane(pl,V(0,0,0));if(p){if(target?.guide)target.guide.follow=false;pend=null;path=level==5?mPath(p.x,p.z):!level?homePath(p.x,p.z):[V(clamp(p.x,level==4?-11.3:-7.3,level==4?11.3:7.3),0,clamp(p.z,-1.15,4.3))]}}
+let h=ray.intersectObjects(IT.flatMap(o=>o.on?[o.g,o.mk]:[o.g]),true)[0];if(h){let m=h.object;if(IT.some(o=>o.mk===m))return IT.find(o=>o.mk===m);while(m&&!m.userData.it)m=m.parent;return m?.userData.it}}
+R.domElement.onpointerdown=e=>{if(mode!='play'||D.open)return;if(!level&&!idx())return walk(target);let o=pick(e);if(o)return walkShelf(o);let p=ray.ray.intersectPlane(pl,V(0,0,0));if(p){if(IT[0]?.guide)IT[0].guide.follow=false;pend=null;path=level==5?mPath(p.x,p.z):!level?homePath(p.x,p.z):[V(clamp(p.x,level==4?-11.3:-7.3,level==4?11.3:7.3),0,clamp(p.z,-1.15,4.3))]}}
 R.domElement.onpointermove=e=>{if(mode!='play')return;let o=pick(e),t=$('#tip');t.style.display=o?'block':'none';if(o){t.textContent=o.n;t.style.left=clamp(e.clientX+8,0,innerWidth-165)+'px';t.style.top=e.clientY-35+'px'}}
 R.domElement.onpointerleave=()=>$('#tip').style.display='none'
 for(let [n,v] of [['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight']]){let b=document.createElement('button');b.textContent=n;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[v]=1};b.onlostpointercapture=()=>keys[v]=0;$('#pads').append(b)}
-onkeydown=e=>{if(e.repeat)return;if(D.open){if(duel&&['KeyA','KeyL'].includes(e.code))hit(e.code=='KeyL'?1:0);return}if(mode!='play')return;if(e.code=='KeyE')measuring()?scanAction():walk(target);else keys[e.code]=1}
+onkeydown=e=>{if(e.repeat)return;if(D.open){if(duel&&['KeyA','KeyL'].includes(e.code))hit(e.code=='KeyL'?1:0);return}if(mode!='play')return;if(e.code=='KeyE')measuring()?scanAction():walk(nearestAction());else keys[e.code]=1}
 onkeyup=e=>keys[e.code]=0;onblur=()=>keys={}
 function tick(){requestAnimationFrame(tick);let dt=Math.min(.05,ck.getDelta());if(!P)return
 if(mode=='cu'){P.position.set(0,0,0);P.rotation.y=.56*Math.sin(ck.elapsedTime*.94);camera(1)}
@@ -326,7 +407,7 @@ if((level&&level!=5)||P.position.z>=1.38||!(level==5?[-4,4]:walls).some(w=>Math.
 if((level&&level!=5)||nz>=1.38||!(level==5?[-4,4]:walls).some(w=>Math.abs(P.position.x-w)<.66))P.position.z=nz;P.rotation.y=Math.atan2(dx,dz);mv=1}
 else if(path.length){mv=step(P,path,5,dt,.065);if(pend?.standing&&Math.hypot(P.position.x-pend.x,P.position.z-pend.z)<1.65)path=[];if(!path.length&&pend){let o=pend;pend=null;P.rotation.y=Math.PI;interact(o)}}
 mv=guideStep(dt,dx||dz)||mv;anim(P,mv,dt);if(level==6&&inHall())rain(dt);camera(.12)
-if(measuring())scanTick(ck.elapsedTime);if(level==4&&idx()==3){for(let j of [3,6,7]){let h=IT[j];h.mk.position.set(h.x,3.54,-2.16);h.mk.rotation.y+=dt}}else if(target){target.mk.position.set(target.x,target.top+Math.sin(ck.elapsedTime*3)*.13,target.z);target.mk.rotation.y+=dt*2}
+if(measuring())scanTick(ck.elapsedTime);if(freePlay())updateActions();else if(level==4&&idx()==3){for(let j of [3,6,7]){let h=IT[j];h.mk.position.set(h.x,3.54,-2.16);h.mk.rotation.y+=dt}}else if(target){target.mk.position.set(target.x,target.top+Math.sin(ck.elapsedTime*3)*.13,target.z);target.mk.rotation.y+=dt*2}
 LED.forEach(l=>l.material.emissiveIntensity=l.on?1+Math.sin(ck.elapsedTime*6)*.6:0)}
 R.render(scene,cam)}
 
@@ -334,9 +415,9 @@ function btn(t,fn,cls=''){let b=document.createElement('button');b.textContent=t
 function panel(title,body=''){D.className='';keys={};pend=null;path=[];$('#tip').style.display='none';clearTimeout(timer);duel=false;D.innerHTML='<small>'+titles[level]+'</small><h2>'+title+'</h2>'+body+'<p id="msg" role="status"></p>';if(!D.open)D.showModal();D.scrollTop=0;btn('← Natrag',()=>D.close())}
 D.onclose=()=>{clearTimeout(timer);duel=false}
 function note(t){if(t&&!/^(Pokreti četkice|Lampica Wi-Fi|Upiši lozinku koju|Odaberi po jednu|Mapa nije dostupna|Pisač nije dostupan)/.test(t))record('errors');$('#msg').textContent=t}
-function mapUI(){panel('Kamo želiš ići?','<p>Ovdje vidiš koliko si zadataka riješio. Igra pamti gdje si stao.</p>');btn('Promijeni igrača',switchPlayer,'go');order.forEach((j,i)=>btn((i+1)+' • '+titles[j]+'   '+done[j]+'/'+jobs[j].length,()=>go(j)));if(unlocked()||TEACH)btn(awarded?'Dodjela diploma':'★ Završni izazov',()=>festival(),'go');if(TEACH)btn('Pregled zadataka',()=>teacher(level==6?0:level));if(level==6){btn('Ponovi izazov',replayEnd);return}btn('Uredi lik',()=>{D.close();cust()});btn('Ponovi ovu lokaciju',()=>{if(awarded){awarded='';lab=blankLab()}if(level==4){pickBook=(pickBook+1)%3;loadStory()}done[level]=0;go(level)})}
+function mapUI(){panel('Kamo želiš ići?','<p>Završi lokaciju da otključaš sljedeću. Igra pamti gdje si stao.</p>');btn('Promijeni igrača',switchPlayer,'go');order.forEach((j,i)=>{let locked=!openMap(j),b=btn((locked?'🔒 ':'')+(i+1)+' • '+titles[j]+'   '+done[j]+'/'+jobs[j].length,()=>go(j));b.disabled=locked;if(locked)b.style.opacity='.58'});if(unlocked()||TEACH)btn(awarded?'Dodjela diploma':'★ Završni izazov',()=>festival(),'go');if(TEACH)btn('Pregled zadataka',()=>teacher(level==6?0:level));if(level==6){btn('Ponovi izazov',replayEnd);return}btn('Uredi lik',()=>{D.close();cust()});btn('Ponovi ovu lokaciju',()=>{if(awarded){awarded='';lab=blankLab()}if(level==4){pickBook=(pickBook+1)%3;loadStory()}delete solved[level];done[level]=0;go(level)})}
 function manual(){if(level===6&&!inHall())help();panel('Kako se igra?','<p>Hodaj tipkama WASD ili strelicama. Na tabletu dodirni pod. Klikni predmet ispod žutog dijamanta ili pritisni E. Kad mu priđeš, možeš ga koristiti.</p><p>Za spajanje uzmi kabel i odnesi kraj do odgovarajućeg priključka. Kabel će se položiti uz zid.</p>'+Object.entries(book).map(([k,[n,t]])=>hardwareArt(k,true)+'<p><b>'+n+'</b> • '+t+'</p>').join('')+'<p><b>PAN • osobna mreža</b><br>Primjer su tvoj mobitel i slušalice.</p><p><b>LAN • lokalna mreža</b><br>Računala u učionici povezana su u jednu mrežu.</p><p><b>WLAN • bežična lokalna mreža</b><br>Tablet se spaja na kućnu mrežu preko Wi-Fija.</p><p><b>WAN • veza s drugim mrežama</b><br>Na kućnom usmjerivaču to je priključak za vezu prema internetu.</p><p><b>IP adresa</b><br>To je adresa uređaja u mreži. Primjer je 192.168.1.12.</p>')}
-function go(j){metGuide=null;if(j==6){if(TEACH||unlocked())return festival();j=0}previewMode=false;D.close();tipText='';showBook=false;document.body.classList.remove('reading')
+function go(j){if(j!==6&&!openMap(j))j=order.find(i=>done[i]<jobs[i].length)??0;focusStep=-1;metGuide=null;if(j==6){if(TEACH||unlocked())return festival();j=0}previewMode=false;D.close();tipText='';showBook=false;document.body.classList.remove('reading')
 upstairs=false;freshRadio()
 if(j==5){if(done[5]>=5&&!practice)practice='MoreOtok42';if(done[5]<5)practice=''}
 level=j;angle=0;mode='play';document.body.className='';$('#cu').innerHTML='';rs();build();music();if(!job()){finish();if(unlocked())$('#action').textContent=awarded?'Diploma':'★ Završni izazov'}else if(!level&&idx()==8)phoneUI();else if(!level&&!idx())interact(target)}
@@ -513,9 +594,9 @@ jobs.push([
 [3,'Spoji drugi kraj na računalo u radnoj sobi.','pc','Odaberi UTP / LAN na računalu.'],
 [1,'Spoji kabel za televizor na preostali LAN priključak.','lantv','Odaberi preostali slobodni LAN priključak.'],
 [4,'Popni se na kat i spoji televizor u Marinovoj sobi.','tvwire','Klikni na stube pa odaberi UTP / LAN na televizoru.'],
-[5,'Siđi do tableta u dnevnom boravku. Provjeri signal i spoji ga na Wi-Fi.','tab','Odaberi Marin_Dom i upiši sastavljenu lozinku. U postavkama usmjerivača možeš je ponovno vidjeti.'],
+[5,'Spoji tablet u dnevnom boravku na Wi-Fi.','tab','Odaberi Marin_Dom i upiši sastavljenu lozinku. U postavkama usmjerivača možeš je ponovno vidjeti.'],
 [0,'Javi Marinu da mreža radi pa zajedno krenite u školu.','leave','Priđi Marinu u prizemlju.']])
-lessons.push(["Marin kaže „Dobili smo internet! Čujem da znaš spajati uređaje. Možeš mi pomoći da Wi-Fi radi u cijeloj kući?”", "Zidovi i stropovi slabe signal. Iz hodnika Wi-Fi dobro dopire do svih soba.", "Telefonski kabel ima uži utikač od mrežnog kabela. Na modemu ga spoji na mjesto s oznakom DSL.", "Modem dovodi internet u kuću. Kabel iz modema ide u priključak WAN na usmjerivaču.", "Na popisu pronađi naziv svoje mreže. Za spajanje će ti trebati lozinka koju si sastavio.", "Jedan priključak LAN sada je zauzet. Drugi možeš iskoristiti za televizor.", "Računalo je spojeno kabelom pa mu ne treba Wi-Fi.", "Kabel za televizor ide uz zid sve do kata.", "Mrežni kabel spaja televizor na mrežu. HDMI kabel služi za sliku i zvuk.", "Jak Wi-Fi znači da tablet ima dobru vezu s usmjerivačem. Kad otvoriš stranicu škole, znaš da radi i internet.", "Marin kaže „Radi i gore i dolje! Hvala ti. Idemo na trg po Miju pa u školu.”"])
+lessons.push(["Marin kaže „Dobili smo internet! Čujem da znaš spajati uređaje. Možeš mi pomoći da Wi-Fi radi u cijeloj kući?”", "Zidovi i stropovi slabe signal. Iz hodnika Wi-Fi dobro dopire do svih soba.", "Telefonski kabel ima uži utikač od mrežnog kabela. Na modemu ga spoji na mjesto s oznakom DSL.", "Modem dovodi internet u kuću. Kabel iz modema ide u priključak WAN na usmjerivaču.", "Na popisu pronađi naziv svoje mreže. Za spajanje će ti trebati lozinka koju si sastavio.", "Svaki uređaj spojen kabelom treba svoj LAN priključak.", "Računalo je spojeno kabelom pa mu ne treba Wi-Fi.", "Kabel za televizor ide uz zid sve do kata.", "Mrežni kabel spaja televizor na mrežu. HDMI kabel služi za sliku i zvuk.", "Jak Wi-Fi znači da tablet ima dobru vezu s usmjerivačem. Kad otvoriš stranicu škole, znaš da radi i internet.", "Marin kaže „Radi i gore i dolje! Hvala ti. Idemo na trg po Miju pa u školu.”"])
 let upstairs=false,pcSlot=1,practice='',showBook=false,tipText='',trial=new Set()
 try{let m=JSON.parse(localStorage.getItem(key)||localStorage.getItem('avantura3D-11-'+TEACH)||localStorage.getItem("avantura3D-08-"+TEACH))||{};practice=m.practice||'';pcSlot=m.pcSlot||1}catch{}
 done[5]=done[5]||0
@@ -690,7 +771,7 @@ loadStory()
 medals[4]='Majstor knjižnične mreže'
 results[4]='Jakov ima knjigu, Ema svoj plakat, a ti nacrt mreže. Poslužitelj i pisač bili su dostupni u knjižnici iako internet nije radio.'
 function credential(p){
-let data=level==1&&idx()>=6?['Ana_Dom','More2026']:level==5&&idx()>=5&&practice?['Marin_Dom',practice]:level==4&&idx()>=7?['Knjiznica','knjiga26']:null
+let data=level==1&&has(5)?['Ana_Dom','More2026']:level==5&&idx()>=5&&practice?['Marin_Dom',practice]:level==4&&has(6)?['Knjiznica','knjiga26']:null
 if(!data)return
 let d=elem(p,'details','secret');d.ontoggle=()=>{if(d.open)help()}
 elem(d,'summary','','Bilješke • prikaži Wi-Fi podatke')
@@ -731,7 +812,7 @@ reader(-7.65,{s:0,h:3,hc:1,sh:1,p:4,a:4,print:1,pack:4},'Jakov',.93)
 desk(-5.09,3.07);add(device('Računalo',2,k),-5.22,1.21,'Katalog')
 shelf(-2.39,0,0)
 reader(4.14,{s:3,h:5,hc:0,sh:7,p:3,a:0,print:3,pack:2},'Ema',.99)
-desk(8.32,3.12);add(device('Pisač',3,k>=11?4:k==10?5:k>=8?4:0),8.32,1.21,'Pisač')
+desk(8.32,3.12);add(device('Pisač',3,has(10)?4:has(9)?5:has(7)?4:0),8.32,1.21,'Pisač')
 shelf(0,0,1);shelf(2.39,0,2)
 for(let x of [5.65,10.72]){
 b(1.61,.62,1.41,'#cd6844',x,.37,-2.76);b(1.64,.95,.32,'#df8055',x,1.04,-3.36)
@@ -740,14 +821,14 @@ b(1.15,.18,1.11,'#fac575',x,.78,-2.54)
 b(1.72,1.72,.1,white,x,3.28,-3.9)
 b(1.53,1.53,.1,'#93d1df',x,3.28,-3.8)
 b(.08,1.6,.15,white,x,3.28,-3.7)}
-if(k==4){let g=IT[1].g;bx(g,.75,.44,.12,'#fcbe50',0,.93,.34)}
+if(has(4)){let g=IT[1].g;bx(g,.75,.44,.12,'#fcbe50',0,.93,.34)}
 S.hp=0;spawn(-8,2.7);refresh();camera(1)}
 function libraryUse(o){
 let n=idx(),choice=[3,6,7].indexOf(IT.indexOf(o)),story=stories[pickBook]
 if(n==3&&choice>=0){
 if(['A','B','C'][choice]!=story[1])record('errors');if(['A','B','C'][choice]!=story[1])return advice('Ovdje su '+['bajke','pustolovine','knjige o znanosti'][choice]+'. U bilješkama pronađi oznaku police za traženi naslov.')
 }else if(o!==target){
-if(o===IT[0]&&n>=7){help();advice('Vera kaže „Otvori Wi-Fi podatke u bilješkama. Mreža je Knjiznica, a lozinka knjiga26.”');return}
+if(o===IT[0]&&has(6)){help();advice('Vera kaže „Otvori Wi-Fi podatke u bilješkama. Mreža je Knjiznica, a lozinka knjiga26.”');return}
 return advice(job()?.[1]||results[4])}
 if([0,1,4,5,11].includes(n)){advance();return}
 if(n==6){panel('Vera • kartica za ispis','<p>„Pisač spoji na mrežu <b>Knjiznica</b>. Lozinka za igru je <b>knjiga26</b>. Spremi je u bilješke.”</p>');btn('Spremi u bilješke',advance,'go');return}
@@ -768,10 +849,11 @@ if(n==10){page('Red čekanja','1. Emin plakat • 2. Nacrt mreže');key('Pokreni
 
 function journal(){
 let box=$('#notes');box.innerHTML=''
+if(freePlay())return freeNotes(box)
 let k=idx()
 if(measuring()){box.scrollTop=0;scanPanel(box);meterKey='';return}
 elem(box,'div','notetitle','Bilješke')
-if(!job()){elem(box,'h3','','🏅 '+medals[level]);elem(box,'p','',results[level]);let next=order.find((j,i)=>i>order.indexOf(level)&&done[j]<jobs[j].length)??order.find(j=>done[j]<jobs[j].length)
+if(!job()){elem(box,'h3','','🏅 '+medals[level]);elem(box,'p','',results[level]);if(!level)elem(box,'p','next','Uvod je gotov! Od sada biraš što ćeš prvo istražiti. Žuti dijamanti označavaju dostupne zadatke. Za pomoć otvori Bilješke.');let next=order.find((j,i)=>openMap(j)&&i>order.indexOf(level)&&done[j]<jobs[j].length)??order.find(j=>done[j]<jobs[j].length)
 if(next!=null)control(box,'Nastavi • '+titles[next],()=>go(next),'go');else {elem(box,'b','','Svih šest misija je završeno!');control(box,awarded?'🏆 Dodjela diploma':'★ Otključaj završni izazov',()=>festival(),'award')}}
 else if(tipText||k){let card=elem(box,'div','currentNote');card.setAttribute('role','status')
 elem(card,'b','tag',tipText?'Pomoć':level==5&&k==1?'Marin':'✓ Korak '+k)
@@ -784,7 +866,7 @@ if(k){control(box,showBook?'Sakrij popis':'Sve bilješke ('+k+')',()=>{showBook=
 if(showBook)for(let i=k-1;i>=0;i--){let d=elem(box,'details','');elem(d,'summary','',(i+1)+'. '+jobs[level][i][1]);elem(d,'p','',lessons[level][i])}}
 box.scrollTop=0;$('#nb').textContent=job()?(k?'Bilješke ('+k+')':'Bilješke'):'🏅 Rezultat'
 }
-function advice(t){tipText=t;journal();document.body.classList.add('reading')}
+function advice(t){tipText=t;journal();if(!level)document.body.classList.add('reading')}
 function layout(){
 let w=shell('Marinova kuća • pokrivenost'),plan=elem(w,'div','plan')
 elem(plan,'p','','Usmjerivač je na polici u hodniku. Brojevi pokazuju koliko je jak signal u svakoj sobi.')
@@ -816,7 +898,7 @@ add(stairs,2.27,0,'Stube ↓');desk(8,4)
 add(device('Televizor',4,k),8,1.21,'Televizor')
 b(3.6,.75,2,wood,-8.25,.4,-2.81);b(3.6,.24,2,white,-8.25,.9,-2.81);b(2.5,.23,2,'#2d73a3',-7.7,1.12,-2.81)
 b(1.7,1.2,.95,'#dd8b43',-1,.6,-3.25)
-if(k>=9){b(.079,2.8,.079,'#2854bf',-.4,1.4,-3.91);cable(-.4,2.6,8,2,'#2854bf',2)}
+if(has(8)){b(.079,2.8,.079,'#2854bf',-.4,1.4,-3.91);cable(-.4,2.6,8,2,'#2854bf',2)}
 }else{
 add(mkAv({s:2,h:5,hc:0,sh:7,p:1,a:1,print:2}),-2.55,0,'Marin')
 desk(-.35,2.1);let router=k>=2?mkRouter(k>=4):new T.Group()
@@ -832,8 +914,8 @@ desk(5.83,1.76);let pad=device('Mobitel',3,k);pad.scale.set(.93,.68,.68);add(pad
 b(2.94,.65,1.58,'#ab503c',9.86,.33,-2.97);b(2.94,.86,.4,'#c77345',9.86,1,-3.61);b(2.86,.24,1.25,'#ed935f',9.86,.77,-2.79)
 if(k>=3){b(.94,.058,.06,white,-5.65,1.56,-3.77);b(.06,.06,.71,white,-6.1,1.56,-3.47)}
 if(k>=4)cable(-6.1,1.45,-.35,1.35,'#1579c1')
-if(k>=7)cable(-.6,1.32,-8.54,1.95,'#f8c13b',1)
-if(k>=9){b(.08,3.61,.08,'#2854bf',-.4,3.2,-3.91);b(.08,.08,.68,'#2854bf',-.4,1.4,-3.59)}
+if(has(6))cable(-.6,1.32,-8.54,1.95,'#f8c13b',1)
+if(has(8)){b(.08,3.61,.08,'#2854bf',-.4,3.2,-3.91);b(.08,.08,.68,'#2854bf',-.4,1.4,-3.59)}
 }
 S.hp=0;spawn(0,2.26);mountTest();refresh();camera(1)}
 
@@ -857,8 +939,8 @@ control(s,port(0)+'USB',()=>note('USB ne prima telefonsku liniju.'))}
 if(['wan','lanpc','lantv'].includes(op)){
 page('Stražnja strana usmjerivača',op=='wan'?'Jedan kraj kabela već je u modemu. Na usmjerivaču potraži oznaku WAN.':job()[1])
 let row=elem(w,'div','sockets')
-for(let j of [1,2,0]){let taken=!j?op!='wan':op=='lantv'&&pcSlot==j
-control(row,port(1)+(j?'LAN '+j:'WAN')+(taken?' • zauzeto':''),()=>{if(taken)return note('Taj je priključak već zauzet.');if(op=='wan'&&j)return note('LAN je za kućne uređaje. Modem spajamo na WAN.');if(op=='lanpc')pcSlot=j;advance()},(j?'':'wan ')+(taken?'used':''))}}
+for(let j of [1,2,0]){let taken=!j?op!='wan':(op=='lantv'&&has(5)&&pcSlot==j||op=='lanpc'&&has(7)&&pcSlot!=j)
+control(row,port(1)+(j?'LAN '+j:'WAN')+(taken?' • zauzeto':''),()=>{if(taken)return note('Taj je priključak već zauzet.');if(op=='wan'&&j)return note('LAN je za kućne uređaje. Modem spajamo na WAN.');if(op=='lanpc')pcSlot=j;if(op=='lantv')pcSlot=3-j;advance()},(j?'':'wan ')+(taken?'used':''))}}
 if(op=='setup'){
 page('Marin_Dom','Wi-Fi je isključen. Uključi ga i zaštiti mrežu.')
 key('Uključi Wi-Fi',()=>{page('Odaberi zaštitu','Koristi izmišljenu lozinku samo za ovu igru.');key('Otvorena mreža',()=>note('Bez lozinke se može spojiti bilo tko u blizini.'));for(let v of ['Mreža s lozinkom'])key(v,()=>{
@@ -872,16 +954,17 @@ for(let net of ['Marin_Gosti','Marin_Dom','Susjedi'])key(net,()=>{if(net!='Marin
 page(net,'Upiši lozinku iz igre.');let a=elem(w,'input','');a.type='password';a.autocomplete='off';a.autocapitalize='none';a.setAttribute('aria-label','Lozinka za vježbu')
 credential(w);key('Prikaži ili sakrij unos',()=>a.type=a.type=='password'?'text':'password')
 key('Poveži tablet',()=>{if(a.value!==practice||!practice)return note('Provjeri velika slova i broj. Možeš se vratiti do usmjerivača.');page('✓ Povezano • Marin_Dom','Wi-Fi je povezan. Provjeri možeš li otvoriti stranicu škole.');key('Učitaj školsku stranicu',advance)})
-key('Provjeri na usmjerivaču',()=>{D.close();walk(IT[1])})})}
+key('Provjeri lozinku',()=>note('Lozinka za igru • '+practice))})}
 }
 function advance(){
+if(needs[level]&&!choices().includes(idx()))return
 if(!job()||(measuring()&&!canInstall()))return
-let p=P.position.clone(),n=idx(),current=job()[2];done[level]++;tipText='';showBook=false
-build();P.position.copy(p);camera(1);music()
+let facing=P.rotation.y,p=P.position.clone(),n=idx(),current=job()[2];if(needs[level])historyFor().push(n);done[level]++;focusStep=-1;tipText='';showBook=false
+build();P.position.copy(p);if(level)P.rotation.y=facing;camera(1);music()
 if(!job()){D.close();document.body.classList.add('reading');if(unlocked()){$('#action').textContent=awarded?'Diploma':'★ Završni izazov';$('#task').textContent='Šest znački! Vrijeme je za povratak u školu.'}return}
 if((!level&&[1,2,3,4,7].includes(n))||(level==2&&['wifi','web'].includes(current))){phoneUI();return}
 if(level==5&&n==0){D.close();return}
-if(level==5&&[3,4].includes(n)){marinUse(target);return}
+
 D.close()
 }
 function finish(){journal();document.body.classList.add('reading')}
@@ -1017,11 +1100,11 @@ function locateGuide(o,x,z){
 function guideStart(){
  if(![1,2,3].includes(level))return
  const o=IT[0]
- if(idx()!==0){
+ if(has(0)){
   if(metGuide?.level===level){locateGuide(o,metGuide.x,metGuide.z);o.g.rotation.y=metGuide.yaw;o.standing=true}
   return
  }
- if(o!==target)return
+ if(o!==target&&level!==2)return
  metGuide=null
  const side=Math.random()<.5?-1:1
  locateGuide(o,side*(4+Math.random()*1.7),.2+Math.random()*2.6)
@@ -1036,7 +1119,7 @@ function follow(o){
  pend=null;path=[];o.guide.follow=true
 }
 function guideStep(dt,manual){
- let o=target,g=o?.guide,p=P.position
+ let o=IT[0],g=o?.guide,p=P.position
  if(!g){
   const friend=IT[0]
   if(friend?.standing){
@@ -1067,7 +1150,7 @@ function guideStep(dt,manual){
   moving=1;d-=step
  }
  g.prevX=p.x;g.prevZ=p.z
- if(approach&&d<=1.66){
+ if(g.follow&&d<=1.66){
   pend=null;path=[];P.rotation.y=Math.atan2(dx,dz)
   metGuide={level,x:o.x,z:o.z,yaw:Math.atan2(-dx,-dz)}
   keys={};o.guide=null;interact(o);P.rotation.y=Math.atan2(dx,dz)
@@ -1087,6 +1170,9 @@ function guideStep(dt,manual){
  const yaw=o.g.rotation.y,turn=Math.atan2(vx,vz)-yaw
  o.g.rotation.y+=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-5*dt,5*dt)
  let x=o.x+Math.sin(o.g.rotation.y)*dt*g.speed,z=o.z+Math.cos(o.g.rotation.y)*dt*g.speed
+ if(!g.follow&&d<1.38){
+  let a=Math.atan2(dx,dz);p.x=o.x-1.38*Math.sin(a);p.z=o.z-1.38*Math.cos(a)
+ }
  if(!g.follow&&Math.hypot(x-p.x,z-p.z)<1.46){
   const angle=Math.atan2(o.x-p.x,o.z-p.z)+(o.x<p.x?1:-1)*(p.z>1.42?-1:1)*dt*g.speed/1.46
   x=p.x+1.46*Math.sin(angle);z=p.z+1.46*Math.cos(angle)
@@ -1263,11 +1349,11 @@ return [...list].sort((a,b)=>b[1].when-a[1].when)
 }
 function save(){
 if(!key||previewMode)return
-let data={level,done,AV,route,anaWifi:true,practice,pcSlot,pickBook,lab,awarded,stats,partial,when:Date.now()}
+let data={level,done,solved,AV,route,anaWifi:true,practice,pcSlot,pickBook,lab,awarded,stats,partial,when:Date.now()}
 let str=JSON.stringify(data)
 try{localStorage.setItem(key,str);saved=true;temporary.delete(key)}catch{temporary.set(key,JSON.parse(str));saved=false;$('#bag').textContent='Igra se čuva samo dok je ova stranica otvorena.'}
 }
-function defaults(){
+function defaults(){solved={};focusStep=-1;
 level=0;done=[0,0,0,0,0,0];route='Wi-Fi';AV={s:1,h:0,hc:0,sh:1,p:0,a:0,n:'',print:0,pack:0,shoe:5}
 key='';lab=blankLab();awarded='';stats=Array.from({length:7},mark);partial=false;party=[];partyTime=0;previewMode=false
 pickBook=0;loadStory();pcSlot=1;practice='';freshRadio();upstairs=false;tipText='';showBook=false;muted=false;keys={};target=null;angle=0;clearTimeout(timer);duel=false
@@ -1281,7 +1367,7 @@ function restoreSlot(id){
 let entry=readSlots().find(([k])=>k===id)
 if(!entry)return lobby(true)
 let state=JSON.parse(JSON.stringify(entry[1]));defaults()
-key=id;level=state.level;done=state.done;AV=state.AV;route=state.route;pcSlot=state.pcSlot;practice=state.practice;pickBook=state.pickBook;loadStory()
+key=id;level=state.level;done=state.done;solved=state.solved||{};AV=state.AV;route=state.route;pcSlot=state.pcSlot;practice=state.practice;pickBook=state.pickBook;loadStory()
 lab=state.lab;awarded=state.awarded;stats=state.stats;partial=state.partial
 go(level)
 }
