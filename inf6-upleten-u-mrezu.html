@@ -1,4 +1,4 @@
-<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Upleten u mrežu</title><style>
+<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"><title>Upleten u mrežu</title><style>
 *{box-sizing:border-box}body{margin:0;color:#17324b;font:16px/1.4 system-ui;background:#d3eaf4}main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}header,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer{padding:10px 2%;background:#102f47;color:white}header div{flex:1;min-width:190px}small{color:#7fe6ce;font-weight:800;letter-spacing:1px}button,input{font:inherit;border:1px solid #aac2d0;border-radius:12px;padding:10px;min-height:44px;background:white;color:#16344d;font-weight:650;cursor:pointer}button:hover,button:focus-visible,.sel{outline:3px solid #ffc950;outline-offset:1px}.go{background:#087567;color:white;border:0;padding:13px 20px}footer span{flex:1}#world{overflow:hidden;position:relative}canvas{display:block;touch-action:none}dialog{border:none;border-radius:22px;padding:22px;width:min(480px,95vw);max-height:92dvh;color:inherit}dialog::backdrop{background:#0b294995}h2,h3,p{margin:0 0 14px}dialog button{margin:4px}dialog small{color:#007361}dialog svg{width:100%;max-height:145px}#msg{color:#953d16;margin-top:8px}#ports{display:flex;gap:6px}#ports button{flex:1;min-width:0;margin:0;padding:6px;overflow-wrap:anywhere}#ports svg{display:block;margin-bottom:8px}#cu{position:absolute;left:2%;top:3%;max-height:94%;overflow:auto;background:#fff;padding:15px;width:min(435px,47%);border-radius:18px}#cu:empty{display:none}.row{margin:8px 0}.row b{width:100%}.sq{width:34px;min-height:34px}#tip{position:fixed;pointer-events:none;background:#132d44;color:white;padding:7px;border-radius:9px;display:none}#pads{display:flex;gap:4px}#pads button{touch-action:none;min-width:44px}input{max-width:100%}#led{padding:23px;background:#16344d;color:white;text-align:center;border-radius:12px}body.cu footer,body.cu header{display:none}body.cu main{grid-template-rows:1fr}#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#102f47dd;color:white;border-radius:14px;padding:8px 15px;max-width:95%;pointer-events:none}#hint:empty{display:none}
 @media(max-width:700px){body{font-size:14px}#cu{width:96%;top:auto;bottom:1%;max-height:51%}header,footer{padding:6px;gap:5px}header button,footer button{padding:6px}#pads{display:none}footer span{min-width:100px}#hint{width:max-content}}@media(max-height:500px){#cu{width:48%;max-height:95%}#hint{display:none}header,footer{padding:4px}}
 .next{background:#e5f5f1;color:#15493e;padding:14px;margin:12px 0;border-radius:14px}.next p{margin:9px 0}.screen{background:#153953;padding:15px;border-radius:18px;color:white;margin-bottom:12px}.screen small{color:#8debd9}#teeth{background:linear-gradient(white,white) no-repeat #f0dcad;background-size:0 100%;height:90px;position:relative;touch-action:none;border:9px solid #d47974;border-radius:25px}#teeth:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 11%,#acada7 11% 11.6%)}#brush{position:absolute;font-size:44px;left:40%;transition:left .2s}button:disabled{opacity:.55}dialog{overscroll-behavior:contain}.teacher{background:#ffdf8d}#hint{white-space:normal;text-align:center}body.cu #cu small{display:block}@media(max-width:700px){header div{flex-basis:100%}header button{min-height:34px;padding:4px 7px}footer span{font-size:12px}#hint{font-size:12px}#action{max-width:52%}}@media(max-height:500px){header div{flex:1;min-width:170px}header{font-size:12px}#pads{display:none}}
@@ -49,16 +49,113 @@ header button{font-size:14px;padding:8px 11px}
 #nb{background:#93f2da;color:#083e3c}
 body.reading #notes .currentNote{display:block;background:white;padding:8px;margin:5px 0}
 }
-#cu .menuChoice,#cu .slot{display:block;width:100%;margin:10px 0;padding:14px}#cu .slot{text-align:left;overflow-wrap:anywhere}#cu .slot b{display:block;font-size:18px;color:#075f53}#cu .slot span{font-size:14px;font-weight:500}#cu .menuText{margin:18px 0 0}#cu input:read-only{background:#e8f4f3;color:#224e53}</style></head><body class="cu"><main><header><div class="mission"><div class="meta"><span class="tagline" id="taskLabel">TVOJ ZADATAK</span><small id="where"></small></div><div id="task" role="status" aria-live="polite"></div></div><button id="music" hidden onclick="muted=!muted;music()">Glazba</button><button onclick="view()" aria-label="Promijeni kut kamere">⟳ Pogled</button><button onclick="manual()">Oprema</button><button id="nb" onclick="document.body.classList.toggle('reading')">Bilješke</button><button onclick="mapUI()">Karta</button></header><div id="world"><div id="cu">Učitavam 3D svijet… Za pokretanje je potrebna internetska veza.</div><div id="hint"></div></div><aside id="notes" aria-label="Bilješke"></aside><footer><span id="bag"></span><div id="pads"></div><button id="action" class="go" onclick="measuring()?scanAction():walk(nearestAction())">Priđi cilju</button></footer></main><div id="tip"></div><dialog></dialog>
+#cu .menuChoice,#cu .slot{display:block;width:100%;margin:10px 0;padding:14px}#cu .slot{text-align:left;overflow-wrap:anywhere}#cu .slot b{display:block;font-size:18px;color:#075f53}#cu .slot span{font-size:14px;font-weight:500}#cu .menuText{margin:18px 0 0}#cu input:read-only{background:#e8f4f3;color:#224e53}main,#world,#cu,dialog,.window,.worktop,.phone,.sockets>*{min-width:0}
+#world{min-height:0}
+#world canvas{position:absolute;inset:0;width:100%;height:100%}
+#cu,#hint{z-index:1}
+dialog[open]{max-height:min(94dvh,calc(var(--visibleHeight,100dvh) - 16px))!important}dialog,#cu,#notes{overscroll-behavior:contain;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch}
+button,summary{touch-action:manipulation}
+#pads,#pads button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pads button:active,#pads button.held{background:#ffde78;color:#133552}
+#pads button{font-size:21px;padding:4px;line-height:1}
+input,dialog input,#cu input{font-size:16px}
+#action{overflow-wrap:anywhere}
+@media (pointer:coarse),(max-width:940px){
+ #cu .sq{width:44px;min-height:44px}
+ #cu .row{gap:7px}
+ button,summary,#notes button,.window button,.phone button{min-height:44px}
+ summary{display:flex;align-items:center;cursor:pointer}
+ summary:before{content:'▸';margin-right:6px}
+ details[open]>summary:before{content:'▾'}
+ #tip{display:none!important}
+ dialog{max-height:92vh;max-height:92dvh;overflow:auto;padding:14px}
+ .window>*{min-width:0;max-width:100%}
+ .chrome,.dock{flex-wrap:wrap}
+ header,footer{padding-inline:max(7px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-right))}
+ footer{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ #pads{display:flex;gap:4px}
+ #pads button{min-width:46px;min-height:46px}
+ #action{padding:9px 10px;line-height:1.16;min-height:46px}
+}
+@media(max-width:940px),(max-height:500px){
+ body:not(.cu) main,body:not(.cu):not(.reading) main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+ #nb{display:block}
+ body:not(.cu) #notes{display:none}
+ body:not(.cu).reading #notes{display:block;position:relative;grid-column:1;grid-row:2;align-self:stretch;justify-self:end;width:min(390px,94vw);max-height:none;z-index:4;box-shadow:-6px 0 22px #14334b40;padding:12px;overflow:auto;font-size:15px}
+ body.reading #nb{background:#ffde78;color:#102f47}
+ #world{grid-column:1;grid-row:2}
+ footer{grid-row:3;flex-wrap:nowrap;justify-content:space-between}
+ #action{max-width:44vw}
+ header{gap:5px;padding-block:5px}
+ header button{min-height:44px;padding:5px 9px}
+ header .mission{flex:1 1 100%;min-width:0}
+ .mission .meta{flex-wrap:nowrap}
+ .mission #where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mission .tagline{flex:none}
+ #hint{bottom:4px;padding:4px 10px;font-size:13px;width:max-content;text-align:center}
+}
+@media(max-width:700px),(max-height:500px){
+ #bag{display:none}
+ #action{flex:1;max-width:none;min-width:0;font-size:14px}
+ header button{flex:1 1 auto;padding:4px;font-size:13px;letter-spacing:0}
+ header .mission{padding:6px 9px}
+ .mission #task{font-size:16px;line-height:1.18}
+ #cu{padding:12px}
+ .window{padding:9px}
+ .sockets{gap:5px}
+ .sockets button{padding:5px 2px}
+ .phone .bar{flex-wrap:wrap}
+ #notes .readouts button{min-width:0}
+}
+@media(max-width:420px){
+ #pads button{width:44px;min-width:44px}
+ #pads{gap:2px}
+ header{gap:3px}
+ header button{font-size:12px;padding:2px}
+ #action{font-size:13px;padding:5px}
+ .phone{padding:10px;border-width:5px}
+}
+@media(max-height:500px) and (min-width:620px){
+ header .mission{flex:1 1 205px}
+ header button{flex:0 1 auto;padding-inline:6px}
+ .mission .meta{display:none}
+ .mission #task{font-size:14px}
+ #action{max-width:45vw}
+ #cu{top:2%;bottom:auto;width:47%}
+}
+body.cu main{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+body.cu #world{grid-row:1;grid-column:1}
+@media(max-width:940px),(max-height:500px){
+ body:not(.cu) #world{grid-row:2;grid-column:1}
+ body:not(.cu) header{grid-row:1;grid-column:1}
+ #nb{max-width:35vw}
+ #notes button{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:375px){
+ #pads button{font-size:18px}
+ header button{font-size:11.5px}
+ .mission #task{font-size:15px}
+}
+</style></head><body class="cu"><main><header><div class="mission"><div class="meta"><span class="tagline" id="taskLabel">TVOJ ZADATAK</span><small id="where"></small></div><div id="task" role="status" aria-live="polite"></div></div><button id="music" hidden onclick="muted=!muted;music()">Glazba</button><button onclick="view()" aria-label="Promijeni kut kamere">⟳ Pogled</button><button onclick="manual()">Oprema</button><button id="nb" onclick="document.body.classList.toggle('reading')">Bilješke</button><button onclick="mapUI()">Karta</button></header><div id="world"><div id="cu">Učitavam 3D svijet… Za pokretanje je potrebna internetska veza.</div><div id="hint"></div></div><aside id="notes" aria-label="Bilješke"></aside><footer><span id="bag"></span><div id="pads"></div><button id="action" class="go" onclick="measuring()?scanAction():walk(nearestAction())">Priđi cilju</button></footer></main><div id="tip"></div><dialog></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>
+function problem(t){let box=document.querySelector('#cu');box.innerHTML='<h2>Upleten u mrežu</h2><p>'+t+'</p><button class="go" onclick="location.reload()">Pokušaj ponovno</button>'}
+if(!window.THREE&&typeof THREE==='undefined')problem('Ne mogu učitati 3D prikaz. Provjeri internetsku vezu.')
 const T=THREE,$=s=>document.querySelector(s),V=(x,y,z)=>new T.Vector3(x,y,z);
-const R=new T.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));$('#world').prepend(R.domElement);
+const touchDevice=!!window.matchMedia?.('(pointer:coarse)').matches
+let R
+try{R=new T.WebGLRenderer({antialias:!touchDevice})}catch(err){problem('Preglednik ne može pokrenuti WebGL. Otvori igru u novijoj verziji Chromea ili Safarija.');throw err}
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,touchDevice?1.35:2));$('#world').prepend(R.domElement);
 const cam=new T.PerspectiveCamera(45,1,.1,200),ck=new T.Clock();
 
-function rs(){let {clientWidth:w,clientHeight:h}=$('#world');R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function rs(){let {clientWidth:w,clientHeight:h}=$('#world');if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(rs).observe($('#world'));rs()
+window.addEventListener?.('resize',()=>{keys={};rs()})
+window.visualViewport?.addEventListener('resize',()=>{
+ document.documentElement.style.setProperty('--visibleHeight',window.visualViewport.height+'px')
+ if(document.activeElement?.tagName==='INPUT')document.activeElement.scrollIntoView({block:'nearest'})
+})
 let scene,G,P,mode='cu',busy=0,IT=[],NP=[],FL=[],RG=[],LED=[],path=[],pend=null,W,O={},S={},TM=0,AV={s:1,h:0,hc:0,sh:1,p:0,a:0,n:''};
 const SK=['#ffdbac','#f1c27d','#c68642','#8d5524','#ffe0d0'],HC=['#2b1b0e','#8b5a2b','#e6c15a','#c0392b','#222222','#7e57c2'],SH=['#e53935','#1e88e5','#43a047','#8e24aa','#fb8c00','#ffffff'],PN=['#37474f','#3949ab','#5d4037','#212121'];
 const MT=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.75,...o});
@@ -174,7 +271,7 @@ for(let leg of [u.l,u.r]){
 u.al.rotation.x=-w;u.ar.rotation.x=w}
 function reAv(){const p=P?P.position.clone():V(0,0,0),r=P?P.rotation.y:0;if(P&&P.parent)P.parent.remove(P);P=mkAv(AV,S.hp);P.position.copy(p);P.rotation.y=r;G.add(P)}
 function newScene(bg,ex=16){scene=new T.Scene();scene.background=new T.Color(bg);scene.fog=new T.Fog(bg,45,100);scene.add(new T.HemisphereLight('#ffffff','#8899aa',.9));
- const d=new T.DirectionalLight('#fff4e0',.7);d.position.set(6,16,10);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.bias=-.0006;const c=d.shadow.camera;c.left=-ex;c.right=ex;c.top=ex*.7;c.bottom=-ex*.7;c.near=1;c.far=50;scene.add(d);
+ const d=new T.DirectionalLight('#fff4e0',.7);d.position.set(6,16,10);d.castShadow=true;d.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);d.shadow.bias=-.0006;const c=d.shadow.camera;c.left=-ex;c.right=ex;c.top=ex*.7;c.bottom=-ex*.7;c.near=1;c.far=50;scene.add(d);
  G=new T.Group();scene.add(G);IT=[];NP=[];FL=[];RG=[];LED=[];path=[];pend=null;O={};P=null}
 function spawn(x,z){reAv();P.position.set(x,0,z);P.rotation.y=Math.PI}
 function it(g,x,y,z,r,fn,n='',inf=''){g.position.set(x,y,z);G.add(g);const b=new T.Box3().setFromObject(g),mk=new T.Mesh(new T.OctahedronGeometry(.28),new T.MeshBasicMaterial({color:'#ffd600'}));mk.visible=false;G.add(mk);
@@ -255,11 +352,11 @@ function showGoals(){
  act(active)
  $('#task').textContent=goals[level]
  $('#taskLabel').textContent='CILJ • '+done[level]+' / '+jobs[level].length
- $('#bag').textContent='Odaberi žuti dijamant ili priđi i pritisni E.'
+ $('#bag').textContent='Dodirni žuti dijamant ili priđi i odaberi gumb desno.'
 }
 function updateActions(){
  for(let o of IT)if(o.on){o.mk.position.set(o.x,o.top+Math.sin(ck.elapsedTime*3)*.1,o.z);o.mk.rotation.y+=.028}
- let o=nearestAction(),t=(Math.hypot(o.x-P.position.x,o.z-P.position.z)<2.65?'E • ':'Priđi • ')+o.n.split(' • ')[0]
+ let o=nearestAction(),t=(!touchDevice&&Math.hypot(o.x-P.position.x,o.z-P.position.z)<2.65?'E • ':'Priđi • ')+o.n.split(' • ')[0]
  if($('#action').textContent!==t)$('#action').textContent=t
  let hint='◆ '+o.n
  if(level!==5&&$('#hint').textContent!==hint)$('#hint').textContent=hint
@@ -354,7 +451,7 @@ if(level==4&&idx()==3)act(IT[3],IT[6],IT[7])
 bag=level==5?(idx()==6?"UTP • računalo":idx()==8?"UTP • televizor":""):([['','','UTP kabel','UTP • drugi kraj'],['','','HDMI kabel','','','','','','USB i kontroler'],[],['','','UTP kabel'],['USB memorija','USB memorija','','','','','Ispisani nacrt']][level][idx()]||'')
 if(level==4)bag=idx()==4?stories[pickBook][0]:idx()==11?'Ispisani nacrt':idx()<9?'USB memorija':''
 if(!level)bag=idx()==11?'UTP kabel':idx()==12?'UTP • drugi kraj':idx()>=2&&idx()<9?'Mobitel • '+(idx()>=3?route:'izvan mreže'):''
-$('#bag').textContent=bag?'🎒 '+bag:'Klikni na pod ili predmet • WASD / strelice'
+$('#bag').textContent=bag?'🎒 '+bag:'Dodirni pod ili predmet • WASD / strelice'
 $('#where').textContent=(AV.n?AV.n+' • ':'')+(order.indexOf(level)+1)+' / 6   •   '+titles[level]+'   •   '+idx()+' / '+jobs[level].length
 $('#taskLabel').textContent=q?'TVOJ ZADATAK':'✓ ZAVRŠENO';$('#task').textContent=q?q[1]:'Misija završena!'
 $('#action').textContent=!level&&idx()==8?'☎ Javi se Luki':level==4&&idx()==3?'Odaberi policu':!level&&!idx()?'Ugasi alarm':target?'Priđi • '+target.n:'Rezultat'
@@ -373,7 +470,7 @@ if(angle==3){x=px;z=-1.85;dx=0;dz=2.2}
 cam.position.lerp(V(x+dx,angle==3?Math.max(8,6/a):dist*.76,z+dz),blend)
 cam.lookAt(cam.position.x-dx,1.12,cam.position.z-dz)
 G.children.forEach(m=>{if(m.userData.side)m.visible=Math.abs(cam.position.x)<7||Math.sign(cam.position.x)!=m.userData.side})}
-function walk(o,fromShelf=false,chosen=-1){
+function walk(o,fromShelf=false,chosen=-1){if(innerWidth<=940||innerHeight<=500)document.body.classList.remove('reading');
  if(freePlay()&&o&&!o.n.startsWith('Stube')){pend=null;path=[];
  let opts=actionsFor(o)
  if(opts.length>1&&chosen<0){
@@ -393,10 +490,12 @@ function walkShelf(o){walk(o,true)}
 function pick(e){let b=R.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)
 let h=ray.intersectObjects(IT.flatMap(o=>o.on?[o.g,o.mk]:[o.g]),true)[0];if(h){let m=h.object;if(IT.some(o=>o.mk===m))return IT.find(o=>o.mk===m);while(m&&!m.userData.it)m=m.parent;return m?.userData.it}}
 R.domElement.onpointerdown=e=>{if(mode!='play'||D.open)return;if(!level&&!idx())return walk(target);let o=pick(e);if(o)return walkShelf(o);let p=ray.ray.intersectPlane(pl,V(0,0,0));if(p){if(IT[0]?.guide)IT[0].guide.follow=false;pend=null;path=level==5?mPath(p.x,p.z):!level?homePath(p.x,p.z):[V(clamp(p.x,level==4?-11.3:-7.3,level==4?11.3:7.3),0,clamp(p.z,-1.15,4.3))]}}
-R.domElement.onpointermove=e=>{if(mode!='play')return;let o=pick(e),t=$('#tip');t.style.display=o?'block':'none';if(o){t.textContent=o.n;t.style.left=clamp(e.clientX+8,0,innerWidth-165)+'px';t.style.top=e.clientY-35+'px'}}
+R.domElement.onpointermove=e=>{if(e.pointerType==='touch')return;if(mode!='play')return;let o=pick(e),t=$('#tip');t.style.display=o?'block':'none';if(o){t.textContent=o.n;t.style.left=clamp(e.clientX+8,0,innerWidth-165)+'px';t.style.top=e.clientY-35+'px'}}
 R.domElement.onpointerleave=()=>$('#tip').style.display='none'
-for(let [n,v] of [['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight']]){let b=document.createElement('button');b.textContent=n;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[v]=1};b.onlostpointercapture=()=>keys[v]=0;$('#pads').append(b)}
-onkeydown=e=>{if(e.repeat)return;if(D.open){if(duel&&['KeyA','KeyL'].includes(e.code))hit(e.code=='KeyL'?1:0);return}if(mode!='play')return;if(e.code=='KeyE')measuring()?scanAction():walk(nearestAction());else keys[e.code]=1}
+for(let [n,v] of [['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight']]){let b=document.createElement('button');b.textContent=n;b.setAttribute('aria-label',({ArrowLeft:'Lijevo',ArrowUp:'Naprijed',ArrowDown:'Natrag',ArrowRight:'Desno'})[v])
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[v]=1;b.classList.add('held')}
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{keys[v]=0;b.classList.remove('held')};$('#pads').append(b)}
+onkeydown=e=>{if(e.repeat||e.target?.tagName==='INPUT')return;if(D.open){if(duel&&['KeyA','KeyL'].includes(e.code))hit(e.code=='KeyL'?1:0);return}if(mode!='play')return;if(e.code.startsWith('Arrow'))e.preventDefault();if(e.code=='KeyE')measuring()?scanAction():walk(nearestAction());else keys[e.code]=1}
 onkeyup=e=>keys[e.code]=0;onblur=()=>keys={}
 function tick(){requestAnimationFrame(tick);let dt=Math.min(.05,ck.getDelta());if(!P)return
 if(mode=='cu'){P.position.set(0,0,0);P.rotation.y=.56*Math.sin(ck.elapsedTime*.94);camera(1)}
@@ -485,7 +584,7 @@ function music(){
 clearInterval(musicID)
 let t=$('#music');t.hidden=level!=0||idx()<6||idx()>7||mode!='play'
 if(t.hidden)return
-t.textContent=muted?'▶ Glazba':'Ⅱ Glazba'
+t.textContent=innerWidth<600?(muted?'▶':'Ⅱ'):muted?'▶ Glazba':'Ⅱ Glazba';t.setAttribute('aria-label',muted?'Pokreni glazbu':'Pauziraj glazbu')
 if(muted)return
 try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume()
 let n=0,notes=[64,67,71,74,76,71,67,69,72,76,79,76,74,72,67,62,62,66,69,74,73,69,66,64,59,62,67,71,69,67,62,67]
@@ -593,7 +692,7 @@ jobs.push([
 [1,'Spoji kabel za računalo na slobodan LAN priključak.','lanpc','Odaberi LAN 1 ili LAN 2.'],
 [3,'Spoji drugi kraj na računalo u radnoj sobi.','pc','Odaberi UTP / LAN na računalu.'],
 [1,'Spoji kabel za televizor na preostali LAN priključak.','lantv','Odaberi preostali slobodni LAN priključak.'],
-[4,'Popni se na kat i spoji televizor u Marinovoj sobi.','tvwire','Klikni na stube pa odaberi UTP / LAN na televizoru.'],
+[4,'Popni se na kat i spoji televizor u Marinovoj sobi.','tvwire','Dodirni stube pa odaberi UTP / LAN na televizoru.'],
 [5,'Spoji tablet u dnevnom boravku na Wi-Fi.','tab','Odaberi Marin_Dom i upiši sastavljenu lozinku. U postavkama usmjerivača možeš je ponovno vidjeti.'],
 [0,'Javi Marinu da mreža radi pa zajedno krenite u školu.','leave','Priđi Marinu u prizemlju.']])
 lessons.push(["Marin kaže „Dobili smo internet! Čujem da znaš spajati uređaje. Možeš mi pomoći da Wi-Fi radi u cijeloj kući?”", "Zidovi i stropovi slabe signal. Iz hodnika Wi-Fi dobro dopire do svih soba.", "Telefonski kabel ima uži utikač od mrežnog kabela. Na modemu ga spoji na mjesto s oznakom DSL.", "Modem dovodi internet u kuću. Kabel iz modema ide u priključak WAN na usmjerivaču.", "Na popisu pronađi naziv svoje mreže. Za spajanje će ti trebati lozinka koju si sastavio.", "Svaki uređaj spojen kabelom treba svoj LAN priključak.", "Računalo je spojeno kabelom pa mu ne treba Wi-Fi.", "Kabel za televizor ide uz zid sve do kata.", "Mrežni kabel spaja televizor na mrežu. HDMI kabel služi za sliku i zvuk.", "Jak Wi-Fi znači da tablet ima dobru vezu s usmjerivačem. Kad otvoriš stranicu škole, znaš da radi i internet.", "Marin kaže „Radi i gore i dolje! Hvala ti. Idemo na trg po Miju pa u školu.”"])
@@ -956,7 +1055,7 @@ credential(w);key('Prikaži ili sakrij unos',()=>a.type=a.type=='password'?'text
 key('Poveži tablet',()=>{if(a.value!==practice||!practice)return note('Provjeri velika slova i broj. Možeš se vratiti do usmjerivača.');page('✓ Povezano • Marin_Dom','Wi-Fi je povezan. Provjeri možeš li otvoriti stranicu škole.');key('Učitaj školsku stranicu',advance)})
 key('Provjeri lozinku',()=>note('Lozinka za igru • '+practice))})}
 }
-function advance(){
+function advance(){if(innerWidth<=940||innerHeight<=500)document.body.classList.remove('reading');
 if(needs[level]&&!choices().includes(idx()))return
 if(!job()||(measuring()&&!canInstall()))return
 let facing=P.rotation.y,p=P.position.clone(),n=idx(),current=job()[2];if(needs[level])historyFor().push(n);done[level]++;focusStep=-1;tipText='';showBook=false
