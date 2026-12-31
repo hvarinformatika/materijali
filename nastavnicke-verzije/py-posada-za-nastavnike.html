@@ -18,7 +18,7 @@ code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,monospace}pre{margin
 </style></head><body>
 <style>
 header{background:var(--deep)}header .wrap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:8px}header h1{font-size:26px;flex:1 1 130px}
-#me{display:flex;align-items:center;gap:8px;padding:2px 12px 2px 4px}#me img{width:40px;height:40px;object-fit:cover;border-radius:8px}
+#me{display:flex;align-items:center;gap:8px;padding:2px 12px 2px 4px}#me small{display:block;font-size:13px;font-weight:400;line-height:1.2;text-align:left}#me img{width:40px;height:40px;object-fit:cover;border-radius:8px}
 #start{padding-block:28px 40px}#start h2{font-size:clamp(32px,6vw,50px)}#start>p{max-width:60ch;margin:10px 0 18px}
 .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 22px}#wrl{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:680px){.pick,#wrl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pick button{padding:0 0 12px;overflow:hidden;text-align:center;background:var(--panel);border:3px solid transparent}.pick button[aria-pressed=true]{border-color:var(--hot)}.pick img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px}.pick small{display:block;font-size:14px;font-weight:400;padding:4px 8px 0}
@@ -26,9 +26,9 @@ header{background:var(--deep)}header .wrap{display:flex;flex-wrap:wrap;gap:8px 1
 </style>
 <header><div class="wrap"><h1>Py Posada za nastavnike</h1><button id="me" hidden></button><button id="bRes" hidden>Rezultati</button></div></header>
 <main class="wrap">
-<section id="start"><h2>Odaberi lik i planet</h2><p>Portali među planetima su se ugasili. Pythonom vodi svoj lik stazom do svakog od njih. Lik i planet možeš promijeniti kad god želiš.</p>
-<h3>Lik</h3><div id="crew" class="pick"></div><h3>Planet</h3><div id="wrl" class="pick"></div><div id="who"><p style="margin:0"><label for="name">Ime i prezime</label><input id="name" autocomplete="off"></p><p style="margin:0"><label for="pcode">Kod za nastavak (ako ga imaš)</label><input id="pcode" autocomplete="off" autocapitalize="characters"></p></div>
-<p id="nojs" class="card"><strong>Igra se nije pokrenula.</strong> Ako ovo vidiš, datoteka je otvorena samo kao pregled. Spremi je i otvori u pregledniku Chrome, Edge, Firefox ili Safari.</p><div class="row" style="margin-top:16px"><button class="go" id="bGo">Kreni u misiju</button><span id="sm" role="status"></span></div></section>
+<section id="start"><h2 id="sT" tabindex="-1" style="outline:none">Odaberi lik i planet</h2><p id="sP">Portali među planetima su se ugasili. Pythonom vodi svoj lik stazom do svakog od njih. Lik i planet možeš promijeniti kad god želiš.</p>
+<div id="who"><p style="margin:0"><label for="name">Ime i prezime nastavnika</label><input id="name" autocomplete="off"></p><p style="margin:0"><label for="pcode">Kod za nastavak (ako ga imaš)</label><input id="pcode" autocomplete="off" autocapitalize="characters"></p></div><div id="picks" hidden style="margin-top:24px"><h3>Lik</h3><div id="crew" class="pick"></div><h3>Planet</h3><div id="wrl" class="pick"></div></div>
+<p id="nojs" class="card"><strong>Igra se nije pokrenula.</strong> Ako ovo vidiš, datoteka je otvorena samo kao pregled. Spremi je i otvori u pregledniku Chrome, Edge, Firefox ili Safari.</p><div class="row" style="margin-top:16px"><button class="go" id="bGo">Dalje</button><span id="sm" role="status"></span></div></section>
 <style>
 nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding-top:12px}nav button{border-radius:12px 12px 0 0;padding:8px 4px;font-size:15px}nav button[aria-current=true]{background:var(--panel);color:var(--hot)}
 #steps{display:flex;flex-wrap:wrap;gap:8px;background:var(--panel);padding:12px;border-radius:0 0 12px 12px}#steps button{min-width:48px;display:grid;justify-items:center;gap:2px;padding:6px 10px}#steps button[aria-current=true]{background:var(--hot);color:#2b2000}#steps small{font-size:13px;line-height:1}
@@ -575,7 +575,7 @@ function unpack(s){let n=0n;s=s.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[0O]
   return resumeAt(o)}
 function crew(){$('crew').innerHTML=G3.crew.map((c,i)=>`<button data-c="${i}" aria-pressed="${i===pick}"><img src="${G3.faces[i]}" alt="">${c.n}<small>${c.d}</small></button>`).join('');$('wrl').innerHTML=WORLDS.map((c,i)=>`<button data-w="${i}" aria-pressed="${i===pickW}"><img src="${G3.places[i]}" alt="">${c.n}<small>${c.d}</small></button>`).join('')}
 function nav(){const on=view!=='start';$('me').hidden=$('bRes').hidden=!on;$('units').hidden=!on;$('parts').hidden=true;$('steps').hidden=!on||view==='res';if(!on)return;
-  $('me').innerHTML=`<img src="${G3.faces[S.av]}" alt=""><span>${esc(who)}</span>`;$('me').setAttribute('aria-label','Promijeni igrača ili lik');
+  $('me').innerHTML=`<img src="${G3.faces[S.av]}" alt=""><span><small>Nastavnik</small>${esc(who)}</span>`;$('me').setAttribute('aria-label',`Nastavnik ${who}. Promijeni ime, lik ili planet`);
   $('parts').hidden=false;const pt=part??(S.u>5?1:0);$('parts').innerHTML=['1. dio: staze','2. dio: crtanje i igre'].map((x,i)=>`<button data-p="${i}" aria-pressed="${i===pt}">${x}</button>`).join('');$('units').className=pt?'p2':'';
   $('units').innerHTML=ORD.filter(i=>(i>5)===!!pt).map(i=>`<button data-u="${i}" aria-current="${view!=='res'&&i===S.u}" ${open(i,0)?'':'disabled'}>${U[i].n}</button>`).join('');
   $('steps').innerHTML=[...Array(NL(S.u)+(HQ(S.u)?1:0)).keys()].map(i=>`<button data-i="${i}" aria-current="${i===S.i}" ${open(S.u,i)?'':'disabled'}>${i<NL(S.u)?i+1:'Zadaća'}<small>${i<NL(S.u)?stars(S.st[S.u+'-'+i]||0):'20 bod.'}</small></button>`).join('')}
@@ -657,12 +657,19 @@ const total=()=>{const p=V.map((_,i)=>sum(i)),s=p.reduce((a,b)=>a+b),done=V.ever
 const total2=()=>{const p=[...V2.map(u=>[u,sum(u),20]),...PR.map(u=>[u,U[u].L.every((_,i)=>S.st[u+'-'+i])?5:0,5])],s=p.reduce((a,b)=>a+b[1],0);return{p,s,done:V2.every(u=>A(u).p.length>5)&&PR.every(u=>U[u].L.every((_,i)=>S.st[u+'-'+i])),g:GR.find(g=>s>=g[0])[1]}};
 function results(){const r=total(),q=total2();$('rB').innerHTML=`<h3 style="margin-top:14px">1. dio: staze</h3><p class="tot">${r.s} / 100</p><p>${r.done?`Ocjena: <strong>${r.g}</strong>`:'Ocjena se računa kad su gotove sve zadaće.'}</p>`+V.map((u,i)=>`<div class="barr"><span>${u.n}</span><i><b style="width:${r.p[i]*5}%"></b></i><span>${r.p[i]}/20</span></div>`).join('')+`<h3 style="margin-top:26px">2. dio: crtanje i igre</h3><p class="tot">${q.s} / 100</p><p>${q.done?`Ocjena: <strong>${q.g}</strong>`:'Četiri zadaće nose po 20 bodova, a svaka dovršena cjelina s igrama 5.'}</p>`+q.p.map(([u,b,m])=>`<div class="barr"><span>${U[u].n}</span><i><b style="width:${b/m*100}%"></b></i><span>${b}/${m}</span></div>`).join('')+`<p>Zvjezdice iz levela: ${Object.values(S.st).reduce((a,b)=>a+b,0)} / ${U.reduce((a,u)=>a+u.L.length*3,0)}</p>`;$('cont').textContent=pack();$('bAll').disabled=!!S.all;$('rM').textContent='';$('bWipe').textContent='Izbriši napredak'}
 function render(res){halt();document.body.dataset.w=S.w;if(!res){part=null;view='play';if(isM())task()}
-  for(const v of['start','play','quiz','res'])$(v).hidden=view!==v;nav();if(view==='play')play();else if(view==='res')results();else if(view==='start'){pick=S.av;pickW=S.w;crew();$('name').value=who;$('pcode').value='';$('sm').textContent=''}save()}
+  for(const v of['start','play','quiz','res'])$(v).hidden=view!==v;nav();if(view==='play')play();else if(view==='res')results();else if(view==='start'){pick=S.av;pickW=S.w;crew();$('name').value=who;$('pcode').value='';$('sm').textContent='';step(!!who)}save()}
+// početak u dva koraka: prvo ime, zatim lik i planet
+let picking=false;
+function step(on){picking=on;$('picks').hidden=!on;$('sT').textContent=on?'Odaberi lik i planet':'Upiši svoje ime';$('sP').textContent=on?'Portali među planetima su se ugasili. Pythonom vodi svoj lik stazom do svakog od njih. Ime, lik i planet možeš promijeniti kad god želiš.':'Ovo je verzija za nastavnike. Svi leveli su otvoreni, a rješenja su dostupna.';$('bGo').textContent=on?'Kreni u misiju':'Dalje'}
+$('name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('bGo').click()}};
 $('crew').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pick=+b.dataset.c;$('crew').querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===pick))}};
 $('wrl').onclick=e=>{const b=e.target.closest('[data-w]');if(b){pickW=+b.dataset.w;$('wrl').querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===pickW))}};
 $('bGo').onclick=()=>{const n=$('name').value.trim().replace(/\s+/g,' '),c=$('pcode').value.trim();if(!n){$('sm').textContent='Upiši ime i prezime.';$('name').focus();return}
   let o=null;if(c&&!(o=unpack(c))){$('sm').textContent='Kod nije ispravan. Provjeri ga i pokušaj ponovno.';return}
-  const old=Object.keys(DB.p).find(k=>k.toLowerCase()===n.toLowerCase());who=old||n;const had=o||DB.p[who];S=o||load(DB.p[who]);if(!had){S.u=5;S.i=0}if(!o){S.av=pick;S.w=pickW}render()};
+  if(!picking){const k=Object.keys(DB.p).find(k=>k.toLowerCase()===n.toLowerCase()),p=o||DB.p[k];if(p){pick=p.av;pickW=p.w;crew()}step(true);$('sm').textContent='';scrollTo(0,0);$('sT').focus();return}
+  // novo ime preuzima dosadašnji rad nastavnika
+  if(!DB.p[n]&&!Object.keys(DB.p).some(k=>k.toLowerCase()===n.toLowerCase()&&k!==who)){const from=who||(DB.p.Nastavnik?'Nastavnik':'');if(DB.p[from]&&from!==n){DB.p[n]=DB.p[from];delete DB.p[from]}}
+  const old=Object.keys(DB.p).find(k=>k.toLowerCase()===n.toLowerCase());who=old||n;const had=o||DB.p[who];S=o||load(DB.p[who]);if(!had){S.u=5;S.i=0}S.av=pick;S.w=pickW;render();scrollTo(0,0)};
 $('me').onclick=()=>{view='start';render(1)};
 const keep=()=>{if(running){halt();msg('Kod je promijenjen. Klikni Isprobaj ili Korak za novi pokušaj.')}S.code[id()]=fw(ta.value,S.w);save();paint();bar(0)};ta.oninput=keep;ta.onscroll=()=>{sync()};
 ta.onclick=()=>{const p=ta.selectionStart,e=ta.selectionEnd;for(const[a,b]of slots())if(p>=a&&e<=b){setTimeout(()=>ta.setSelectionRange(a,b));return}if(p!==e)return;for(const m of ta.value.matchAll(/(?<!\w)___(?!\w)/g))if(p>=m.index&&p<=m.index+3)ta.setSelectionRange(m.index,m.index+3)};
@@ -739,7 +746,7 @@ $('pad').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a&&e.detai
 $('bGoal').onclick=()=>{if(running)halt();go2('goal')};
 const ro2=new ResizeObserver(()=>paint2());ro2.observe($('st2'));
 G3.mount($('scene'));
-const boot=d=>{try{DB={...DB,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}if(d?.who){who=d.who;DB.p[who]=d.S}else who=DB.last;if(who&&DB.p[who]){S=load(DB.p[who]);view=d?.v==='res'?'res':'play'}else{who='Nastavnik';S=NEW();view='play'}render(view!=='play')};
+const boot=d=>{try{DB={...DB,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}if(d?.who){who=d.who;DB.p[who]=d.S}else who=DB.last==='Nastavnik'?'':DB.last;if(who&&DB.p[who]){S=load(DB.p[who]);view=d?.v==='res'?'res':'play'}else{who='';S=NEW();view='start'}render(view!=='play')};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,who,v:view}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }}</script>
 </body></html>
